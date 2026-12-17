@@ -1,4 +1,4 @@
-[简体中文首页](../../../README.zh-CN.md) · [English](../../../skills/ic-paper-figures/references/briefs.md)
+[简体中文首页](../../../README.zh-CN.md) · [English](../../../skills/figfet/references/briefs.md)
 
 # 从绘图需求到论文插图
 

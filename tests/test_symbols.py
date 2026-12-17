@@ -9,7 +9,7 @@ from pathlib import Path
 from pptx.shapes.connector import Connector
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "skills/ic-paper-figures/scripts"))
+sys.path.insert(0, str(ROOT / "skills/figfet/scripts"))
 import symbols as s  # noqa: E402
 from studio import CATEGORIES, ALL, BUILDERS  # noqa: E402
 

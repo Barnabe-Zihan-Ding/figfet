@@ -1,4 +1,4 @@
-[简体中文首页](../../../README.zh-CN.md) · [English](../../../skills/ic-paper-figures/references/panels.md)
+[简体中文首页](../../../README.zh-CN.md) · [English](../../../skills/figfet/references/panels.md)
 
 # 按单栏或双栏单独导出子图
 

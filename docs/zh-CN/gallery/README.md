@@ -1,6 +1,6 @@
 # FigFET 画廊
 
-[首页](../../../README.zh-CN.md) · [39 张图册](../../../gallery/IC-Paper-Figures.pdf) · [多版构图对照](options.md) · [English](../../../gallery/README.md)
+[首页](../../../README.zh-CN.md) · [39 张图册](../../../gallery/FigFET-gallery.pdf) · [多版构图对照](options.md) · [English](../../../gallery/README.md)
 
 ## 从正交失配到镜像抑制
 
@@ -8,7 +8,7 @@
 
 [![低中频接收机的镜像抑制](../../../examples/quadrature.png)](../../../examples/quadrature.pdf)
 
-[可编辑 PPTX](../../../examples/quadrature.pptx) · [矢量 PDF](../../../examples/quadrature.pdf) · [生成代码](../../../skills/ic-paper-figures/scripts/quadrature.py) · [进入模拟与射频分类](analog.md)
+[可编辑 PPTX](../../../examples/quadrature.pptx) · [矢量 PDF](../../../examples/quadrature.pdf) · [生成代码](../../../skills/figfet/scripts/quadrature.py) · [进入模拟与射频分类](analog.md)
 
 ## 六个分类
 

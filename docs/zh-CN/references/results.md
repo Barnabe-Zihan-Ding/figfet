@@ -1,4 +1,4 @@
-[简体中文首页](../../../README.zh-CN.md) · [English](../../../skills/ic-paper-figures/references/results.md)
+[简体中文首页](../../../README.zh-CN.md) · [English](../../../skills/figfet/references/results.md)
 
 # 性能曲线、版图与数据依据
 

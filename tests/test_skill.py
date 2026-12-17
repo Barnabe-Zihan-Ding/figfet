@@ -13,7 +13,7 @@ from xml.etree import ElementTree as ET
 from pptx import Presentation
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "skills" / "ic-paper-figures"
+SKILL = ROOT / "skills" / "figfet"
 sys.path.insert(0, str(SKILL / "scripts"))
 from check_wiring import audit  # noqa: E402
 from studio import ALL, generate  # noqa: E402

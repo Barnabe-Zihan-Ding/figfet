@@ -23,11 +23,11 @@ jobs:
       - name: Render and verify LDO and ADC alternatives and their comparison sheets
         run: |
           . .venv/bin/activate
-          python skills/ic-paper-figures/scripts/studio.py build/loop --only ldo_nodes --variants --render
-          python skills/ic-paper-figures/scripts/studio.py build/adc --only performance --variants --render
+          python skills/figfet/scripts/studio.py build/loop --only ldo_nodes --variants --render
+          python skills/figfet/scripts/studio.py build/adc --only performance --variants --render
       - name: Check a folded panel and its full-width source
         run: |
           . .venv/bin/activate
-          python skills/ic-paper-figures/scripts/studio.py build/chain --only pipeline --panel a --columns both --render
+          python skills/figfet/scripts/studio.py build/chain --only pipeline --panel a --columns both --render
       - name: Check the standalone skill package
         run: python3 tools/package_skill.py

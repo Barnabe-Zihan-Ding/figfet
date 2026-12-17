@@ -4,17 +4,21 @@
 
 ## 在智能体中使用
 
-仓库提供一个可独立安装的技能 [`ic-paper-figures`](../../skills/ic-paper-figures/SKILL.md)。**FigFET** 是项目名称，安装时请保留 `ic-paper-figures` 这个目录名。
+[FigFET](../../skills/figfet/SKILL.md) 的安装名和目录名均为 `figfet`，调用时使用 `$figfet`。
 
 如果已安装 Node.js，可在要使用 FigFET 的项目目录下运行 [Skills CLI](https://github.com/vercel-labs/skills) 安装命令，然后选择使用的智能体客户端。
 
 ```sh
-npx skills add Barnabe-Zihan-Ding/figfet --skill ic-paper-figures
+npx skills add Barnabe-Zihan-Ding/figfet --skill figfet
 ```
 
-手动安装时，下载并解压[发布版 ZIP](https://github.com/Barnabe-Zihan-Ding/figfet/releases/latest/download/figfet-skill.zip)，把其中的 `ic-paper-figures` 目录整体放到客户端的技能目录中。例如，Codex 的用户技能目录为 `$CODEX_HOME/skills` 或 `~/.codex/skills`。更新前先备份本地改动，安装完成后新开一个会话。若已克隆仓库，也可以直接使用 `skills/ic-paper-figures`。
+手动安装时，下载并解压[发布版 ZIP](https://github.com/Barnabe-Zihan-Ding/figfet/releases/latest/download/figfet-skill.zip)，把其中的 `figfet` 目录整体放到客户端的技能目录中。例如，Codex 的用户技能目录为 `$CODEX_HOME/skills` 或 `~/.codex/skills`。更新前先备份本地改动，安装完成后新开一个会话。若已克隆仓库，也可以直接使用 `skills/figfet`。
 
 智能体需要 Python 3.9 或更高版本，以及 `python-pptx==1.0.2`。选好虚拟环境后，告诉智能体应使用哪个 Python 解释器。生成演示文稿的程序在本地运行，无需启动 PowerPoint 或提供 API 凭据。
+
+## 从 v1 升级
+
+FigFET 2 更改了技能标识。先备份本地改动，在原来使用的项目或用户范围内安装 `figfet`。把常用提示词中的调用名改为 `$figfet`，脚本路径改为 `skills/figfet/scripts/`。新开会话试画一张图，确认正常后把旧版移出技能目录，或使用原安装工具卸载旧版，只保留一份有效安装。需要按原路径复现旧项目时，可使用 [v1.2.0 发布包](https://github.com/Barnabe-Zihan-Ding/figfet/releases/tag/v1.2.0)。
 
 ## 复现一张示例图
 
@@ -26,9 +30,9 @@ cd figfet
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
-python skills/ic-paper-figures/scripts/studio.py build --only comparator
-python skills/ic-paper-figures/scripts/check_wiring.py build/comparator.json
-python skills/ic-paper-figures/scripts/inspect_pptx.py build/comparator.pptx --native --clean --width-mm 177.8
+python skills/figfet/scripts/studio.py build --only comparator
+python skills/figfet/scripts/check_wiring.py build/comparator.json
+python skills/figfet/scripts/inspect_pptx.py build/comparator.pptx --native --clean --width-mm 177.8
 ```
 
 打开 `build/comparator.pptx` 即可编辑晶体管和时序波形。建议每次修订使用新的输出目录。手工编辑过的文件请另存，避免下次生成时被覆盖。
@@ -52,16 +56,16 @@ sudo apt-get install python3-venv make libreoffice-impress poppler-utils fonts-l
 其他系统请确保能从 PATH 找到 `soffice`、`pdftocairo`、`pdftotext`、`pdffonts` 和 `pdfimages`。配置完成后，在克隆的仓库根目录运行导出命令。
 
 ```sh
-python skills/ic-paper-figures/scripts/render.py --check --proof-px 880 build/comparator.pptx
+python skills/figfet/scripts/render.py --check --proof-px 880 build/comparator.pptx
 ```
 
-导出后，`build` 目录下应有 `comparator.pdf`、`comparator.png` 和 `comparator.proof.png`。示例采用 Arial 粗体，编辑时的字号是印刷字号的两倍。将双栏 PDF 插入论文时，把宽度设为 177.8 mm。若栏宽更窄且内容密集，应重新排布。可以用[矢量图册](../../gallery/IC-Paper-Figures.pdf)核对实际印刷尺寸。
+导出后，`build` 目录下应有 `comparator.pdf`、`comparator.png` 和 `comparator.proof.png`。示例采用 Arial 粗体，编辑时的字号是印刷字号的两倍。将双栏 PDF 插入论文时，把宽度设为 177.8 mm。若栏宽更窄且内容密集，应重新排布。可以用[矢量图册](../../gallery/FigFET-gallery.pdf)核对实际印刷尺寸。
 
 ## 常见问题
 
 | 遇到的问题 | 检查方法 |
 |---|---|
-| 客户端找不到 FigFET | 确认路径以 `ic-paper-figures/SKILL.md` 结尾，再新开会话。调用名为 `ic-paper-figures`。 |
+| 客户端找不到 FigFET | 确认路径以 `figfet/SKILL.md` 结尾，再新开会话。使用 `$figfet` 调用。 |
 | 无法导入 `pptx` 模块 | 用智能体实际使用的 Python 解释器运行 `python -m pip show python-pptx`。 |
 | 导出 PDF 后下标偏小 | 先检查字体是否被替换，再查阅[下标渲染说明](references/templates.md#各项检查的适用范围)。字号补偿只作用于导出时的临时副本。 |
 | 标签未通过检查 | 图内可见标签一律用英文，沿用作者的专业术语，保留希腊字母、符号和单位。 |
@@ -75,6 +79,6 @@ python skills/ic-paper-figures/scripts/render.py --check --proof-px 880 build/co
 按标题或字母选定一幅或多幅子图。`--columns both` 生成单栏和双栏两版，输出按实际印刷宽度设置。参见[独立子图与手工改稿](references/panels.md)。
 
 ```sh
-python skills/ic-paper-figures/scripts/studio.py --only vco --panel list
-python skills/ic-paper-figures/scripts/studio.py build/tank --only vco --panel a --columns both --render
+python skills/figfet/scripts/studio.py --only vco --panel list
+python skills/figfet/scripts/studio.py build/tank --only vco --panel a --columns both --render
 ```

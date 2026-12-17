@@ -1,6 +1,6 @@
 # FigFET gallery
 
-[Home](../README.md) · [39 proofs](IC-Paper-Figures.pdf) · [Compare layouts](options/README.md) · [简体中文](../docs/zh-CN/gallery/README.md)
+[Home](../README.md) · [39 proofs](FigFET-gallery.pdf) · [Compare layouts](options/README.md) · [简体中文](../docs/zh-CN/gallery/README.md)
 
 ## From I/Q imbalance to image rejection
 
@@ -8,7 +8,7 @@ One operating point connects all four panels. Follow the gain and phase errors i
 
 [![Image rejection in a low-IF receiver](../examples/quadrature.png)](../examples/quadrature.pdf)
 
-[Edit the PPTX](../examples/quadrature.pptx) · [Vector PDF](../examples/quadrature.pdf) · [Source](../skills/ic-paper-figures/scripts/quadrature.py) · [Analog and RF collection](analog.md)
+[Edit the PPTX](../examples/quadrature.pptx) · [Vector PDF](../examples/quadrature.pdf) · [Source](../skills/figfet/scripts/quadrature.py) · [Analog and RF collection](analog.md)
 
 ## Six collections
 
@@ -27,4 +27,4 @@ One operating point connects all four panels. Follow the gain and phase errors i
 | [![4T pixel and column sampling](../docs/media/collections/physical.png)](physical.md) | [![6T SRAM cell and noise margins](../docs/media/collections/library.png)](library.md) |
 | **3 figures** · Stacked dies, device cross-sections and capacitor matching | **4 figures** · SRAM, registers, device symbols and annotation weights |
 
-Each figure includes a grouped PPTX, vector PDF, PNG and generator. Values are analytical or synthetic. To make your own, see [choosing a figure](../skills/ic-paper-figures/references/briefs.md) and [setup](../docs/setup.md).
+Each figure includes a grouped PPTX, vector PDF, PNG and generator. Values are analytical or synthetic. To make your own, see [choosing a figure](../skills/figfet/references/briefs.md) and [setup](../docs/setup.md).

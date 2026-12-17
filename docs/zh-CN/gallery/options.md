@@ -8,7 +8,7 @@
 
 ![相同的五条负载响应波形，三种位置安排](../../../gallery/options/ldo/compare.proof.png)
 
-[可编辑对照页](../../../gallery/options/ldo/compare.pptx) · [矢量对照页](../../../gallery/options/ldo/compare.pdf) · [源代码](../../../skills/ic-paper-figures/scripts/ldo_nodes.py)
+[可编辑对照页](../../../gallery/options/ldo/compare.pptx) · [矢量对照页](../../../gallery/options/ldo/compare.pdf) · [源代码](../../../skills/figfet/scripts/ldo_nodes.py)
 
 | 构图 | 适用情形 | 单图 |
 |---|---|---|
@@ -20,7 +20,7 @@
 
 ![同一组 ADC 数据的三种构图](../../../gallery/options/adc/compare.proof.png)
 
-[可编辑对照页](../../../gallery/options/adc/compare.pptx) · [矢量对照页](../../../gallery/options/adc/compare.pdf) · [源代码](../../../skills/ic-paper-figures/scripts/adc_options.py)
+[可编辑对照页](../../../gallery/options/adc/compare.pptx) · [矢量对照页](../../../gallery/options/adc/compare.pdf) · [源代码](../../../skills/figfet/scripts/adc_options.py)
 
 | 构图 | 适用情形 | 单图 |
 |---|---|---|

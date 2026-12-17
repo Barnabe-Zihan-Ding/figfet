@@ -6,7 +6,7 @@ import re
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "skills/ic-paper-figures"
+SKILL = ROOT / "skills/figfet"
 REQUIRED = {"LICENSE", "SKILL.md", "agents/openai.yaml", "scripts/palette.json"}
 PATTERNS = ("references/*.md", "scripts/*.py", "assets/*.svg", "assets/*.png")
 
@@ -44,6 +44,12 @@ def collect_files():
     interface = files["agents/openai.yaml"].decode("utf-8")
     if "interface:" not in interface.splitlines():
         raise ValueError("Expected an interface in agents/openai.yaml")
+    display = re.search(r'^ +display_name: *"([^"]+)" *$', interface, re.M)
+    prompt = re.search(r'^ +default_prompt: *"([^"]+)" *$', interface, re.M)
+    if not display or display[1] != "FigFET":
+        raise ValueError("The skill must be displayed as FigFET")
+    if not prompt or re.findall(r"[$]([a-z0-9-]+)", prompt[1]) != [SKILL.name]:
+        raise ValueError(f"The default prompt must invoke ${SKILL.name}")
     for icon in re.findall(r"^[ \t]*icon_(?:small|large):([^\n]*)", interface, re.M):
         name = icon.split("#")[0].strip().strip("\"'").removeprefix("./")
         if not name.startswith("assets/") or name not in files:

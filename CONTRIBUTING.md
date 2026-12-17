@@ -6,7 +6,7 @@ Use original circuits and analytically reproducible or clearly labeled synthetic
 
 ## Change a symbol or add a figure
 
-1. Work in `skills/ic-paper-figures/scripts`. Keep anchors in print points. When changing a MOS device, verify the returned D/G/S pins and both gate orientations. Treat a new color as a semantic decision shared by every panel using that quantity.
+1. Work in `skills/figfet/scripts`. Keep anchors in print points. When changing a MOS device, verify the returned D/G/S pins and both gate orientations. Treat a new color as a semantic decision shared by every panel using that quantity.
 2. Register new examples in `studio.py`, the Makefile and the model notes. Give each group a functional name. Add tests for electrical invariants and for a deliberately incorrect case. Gate-level or analog simulation claims require separate evidence.
 3. Run `make render`. Review every changed image at actual width and enlarged. Copy only reviewed outputs and the corresponding synthetic CSV or wiring JSON from `build` into `examples`. Check waveform units and sample positions, contact marks, branch polarity, one-elbow routes, text baselines and line weights.
 4. Run `make test`. The rebuild test compares slide XML, not archive timestamps. Rendered pixels can differ with font availability or LibreOffice versions. Check the actual export before merging. Update both READMEs and indicate which files need to be regenerated.

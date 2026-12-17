@@ -6,7 +6,7 @@ import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "skills/ic-paper-figures/scripts"))
+sys.path.insert(0, str(ROOT / "skills/figfet/scripts"))
 import class_ab as ab  # noqa: E402
 import analog  # noqa: E402
 

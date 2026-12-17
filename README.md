@@ -21,7 +21,7 @@
   <a href="README.zh-CN.md">简体中文</a> &nbsp;·&nbsp;
   <a href="#install">Install</a> &nbsp;·&nbsp;
   <a href="gallery/README.md">Gallery</a> &nbsp;·&nbsp;
-  <a href="gallery/IC-Paper-Figures.pdf">39 proofs</a> &nbsp;·&nbsp;
+  <a href="gallery/FigFET-gallery.pdf">39 proofs</a> &nbsp;·&nbsp;
   <a href="gallery/options/README.md">Layouts</a> &nbsp;·&nbsp;
   <a href="https://github.com/Barnabe-Zihan-Ding/figfet/releases/latest">Downloads</a>
 </p>
@@ -35,7 +35,7 @@
 
 ## Selected works
 
-[![Exploded imager stack, low-IF receiver with image spur and a PAM4 eye with timing margin](docs/media/selected.png)](gallery/IC-Paper-Figures.pdf)
+[![Exploded imager stack, low-IF receiver with image spur and a PAM4 eye with timing margin](docs/media/selected.png)](gallery/FigFET-gallery.pdf)
 
 [Stacked sensor](examples/imager.pdf) · [Image rejection](examples/quadrature.pdf) · [PAM4 timing](examples/link.pdf) · [Editable originals](https://github.com/Barnabe-Zihan-Ding/figfet/releases/latest/download/FigFET-editable-examples.zip)
 
@@ -44,17 +44,17 @@
 From a project directory with Node.js and Python 3.9+ available, use the [Skills CLI](https://github.com/vercel-labs/skills) and select your agent.
 
 ```sh
-npx skills add Barnabe-Zihan-Ding/figfet --skill ic-paper-figures
+npx skills add Barnabe-Zihan-Ding/figfet --skill figfet
 python -m pip install python-pptx==1.0.2
 ```
 
 Use the Python environment your agent will run. For PDF and PNG export, install [LibreOffice and Poppler](docs/setup.md#rendering). To install without Node.js, unpack the [standalone skill](https://github.com/Barnabe-Zihan-Ding/figfet/releases/latest/download/figfet-skill.zip) into your client's skills directory. [Setup and troubleshooting](docs/setup.md)
 
-Start a new session with your pin list, sketch or data. The skill identifier is `ic-paper-figures`.
+Start a new session, attach your pin list, sketch or data and invoke `$figfet`. [Upgrading from v1](docs/setup.md#upgrading-from-v1)
 
 ## One prompt, three layouts
 
-> Use $ic-paper-figures to plot my ADC data across two columns. Make the spur that limits SFDR easy to find. Keep the dynamic performance, DNL and INL. Show three options.
+> Use $figfet to plot my ADC data across two columns. Make the spur that limits SFDR easy to find. Keep the dynamic performance, DNL and INL. Show three options.
 
 [![The same ADC data in three arrangements, with the spectrum-first option selected](docs/media/layouts.png)](gallery/options/README.md)
 
@@ -68,11 +68,11 @@ All three layouts use the same samples. In B, the spectrum spans the top row and
 
 The wide version runs left to right. The narrow version folds the eight stages into two rows. Select one letter, several or all.
 
-[Panel guide](skills/ic-paper-figures/references/panels.md) · [Download both widths](https://github.com/Barnabe-Zihan-Ding/figfet/releases/latest/download/FigFET-panels.zip)
+[Panel guide](skills/figfet/references/panels.md) · [Download both widths](https://github.com/Barnabe-Zihan-Ding/figfet/releases/latest/download/FigFET-panels.zip)
 
 ## Explore the gallery
 
-[All collections](gallery/README.md) · [Featured RF receiver](examples/quadrature.pdf) · [Choose a figure by topic](skills/ic-paper-figures/references/briefs.md)
+[All collections](gallery/README.md) · [Featured RF receiver](examples/quadrature.pdf) · [Choose a figure by topic](skills/figfet/references/briefs.md)
 
 Each drawing includes an editable slide, vector proof, PNG and generator. The examples use analytical models or synthetic data.
 
@@ -96,17 +96,17 @@ Each drawing includes an editable slide, vector proof, PNG and generator. The ex
 From the repository root, [set up Python and the renderer](docs/setup.md), then run the following commands. Omit `--render` to build only the editable decks and review sheet.
 
 ```sh
-python skills/ic-paper-figures/scripts/studio.py --list
-python skills/ic-paper-figures/scripts/studio.py build/adc --only performance --variants --render
-python skills/ic-paper-figures/scripts/studio.py build/panels --only pipeline --panel a --columns both --render
+python skills/figfet/scripts/studio.py --list
+python skills/figfet/scripts/studio.py build/adc --only performance --variants --render
+python skills/figfet/scripts/studio.py build/panels --only pipeline --panel a --columns both --render
 ```
 
-Open `build/adc/compare.pptx`. Each option also has its own clean slide. The CLI includes three-layout presets for ADC performance and LDO node responses. For other figures the agent constructs alternatives with the [drawing primitives and review tool](skills/ic-paper-figures/references/briefs.md#compare-layouts).
+Open `build/adc/compare.pptx`. Each option also has its own clean slide. The CLI includes three-layout presets for ADC performance and LDO node responses. For other figures the agent constructs alternatives with the [drawing primitives and review tool](skills/figfet/references/briefs.md#compare-layouts).
 
 ## Check a figure before submission
 
-- **Connections.** Inspect the [pin and polarity rules](skills/ic-paper-figures/references/circuits.md). The inspector checks for a visible wire at each standard MOS gate. Six examples provide orthogonal wire maps. The checker detects breaks, shorts and missing junctions against declared pins. Verify the source circuit and operating states independently.
-- **Print size.** Use the [geometry and color guide](skills/ic-paper-figures/references/style.md) at the actual inclusion width. The default decks use a 2× editing canvas. The [proof book](gallery/IC-Paper-Figures.pdf) places the examples at 177.8 mm.
-- **Evidence.** Supply the raw values and test conditions for quantitative plots. The [results guide](skills/ic-paper-figures/references/results.md) distinguishes conceptual waveforms from numerical claims.
+- **Connections.** Inspect the [pin and polarity rules](skills/figfet/references/circuits.md). The inspector checks for a visible wire at each standard MOS gate. Six examples provide orthogonal wire maps. The checker detects breaks, shorts and missing junctions against declared pins. Verify the source circuit and operating states independently.
+- **Print size.** Use the [geometry and color guide](skills/figfet/references/style.md) at the actual inclusion width. The default decks use a 2× editing canvas. The [proof book](gallery/FigFET-gallery.pdf) places the examples at 177.8 mm.
+- **Evidence.** Supply the raw values and test conditions for quantitative plots. The [results guide](skills/figfet/references/results.md) distinguishes conceptual waveforms from numerical claims.
 
 [Development and tests](CONTRIBUTING.md) · [Planning evaluation](evals/README.md) · [Citation](CITATION.cff) · [MIT license](LICENSE)

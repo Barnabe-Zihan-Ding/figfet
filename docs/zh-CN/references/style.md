@@ -1,4 +1,4 @@
-[简体中文首页](../../../README.zh-CN.md) · [English](../../../skills/ic-paper-figures/references/style.md)
+[简体中文首页](../../../README.zh-CN.md) · [English](../../../skills/figfet/references/style.md)
 
 # 印刷样式与符号尺寸
 

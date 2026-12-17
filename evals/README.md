@@ -8,7 +8,7 @@ The [English prompts](prompts.json) are translations for readers and future tria
 
 ## Replay
 
-1. Start a fresh session with only the [skill directory](../skills/ic-paper-figures/) and the [original prompt file](../docs/zh-CN/prompts.json). Keep this page, the rubric and the rest of the repository out of the session. For a separate English trial, substitute the [translated file](prompts.json) and record the language with the results.
+1. Start a fresh session with only the [skill directory](../skills/figfet/) and the [original prompt file](../docs/zh-CN/prompts.json). Keep this page, the rubric and the rest of the repository out of the session. For a separate English trial, substitute the [translated file](prompts.json) and record the language with the results.
 2. Send the instruction below with the prompt file. Save the response before revealing the key.
 3. Match responses by ID. Award one point when the plan covers every required detail and avoids every listed error. Accept equivalent wording and layouts. Record omissions and contradictions for each failed item.
 

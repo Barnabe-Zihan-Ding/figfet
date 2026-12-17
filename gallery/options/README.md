@@ -1,6 +1,6 @@
 # Compare layouts
 
-[Home](../../README.md) · [Gallery](../README.md) · [Build instructions](../../skills/ic-paper-figures/references/briefs.md#compare-layouts) · [简体中文](../../docs/zh-CN/gallery/options.md)
+[Home](../../README.md) · [Gallery](../README.md) · [Build instructions](../../skills/figfet/references/briefs.md#compare-layouts) · [简体中文](../../docs/zh-CN/gallery/options.md)
 
 Each option has a clean slide at the same print width. The review sheet groups the complete drawings under A, B and C. All curves are illustrative.
 
@@ -8,7 +8,7 @@ Each option has a clean slide at the same print width. The review sheet groups t
 
 ![Load pulse with three placements of the same five waveforms](ldo/compare.proof.png)
 
-[Editable review](ldo/compare.pptx) · [Vector review](ldo/compare.pdf) · [Source](../../skills/ic-paper-figures/scripts/ldo_nodes.py)
+[Editable review](ldo/compare.pptx) · [Vector review](ldo/compare.pdf) · [Source](../../skills/figfet/scripts/ldo_nodes.py)
 
 | Layout | Best for | Clean figure |
 |---|---|---|
@@ -20,7 +20,7 @@ Each option has a clean slide at the same print width. The review sheet groups t
 
 ![Three compositions of the same ADC data](adc/compare.proof.png)
 
-[Editable review](adc/compare.pptx) · [Vector review](adc/compare.pdf) · [Source](../../skills/ic-paper-figures/scripts/adc_options.py)
+[Editable review](adc/compare.pptx) · [Vector review](adc/compare.pdf) · [Source](../../skills/figfet/scripts/adc_options.py)
 
 | Layout | Best for | Clean figure |
 |---|---|---|

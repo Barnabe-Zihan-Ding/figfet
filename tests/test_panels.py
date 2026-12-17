@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 
 from pptx import Presentation
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/ic-paper-figures/scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/figfet/scripts"))
 from chopper import chopper  # noqa: E402
 from converters import pipeline  # noqa: E402
 from panels import export_panels, isolate  # noqa: E402

@@ -6,7 +6,7 @@ import sys
 import unittest
 from pathlib import Path
 
-SCRIPTS = Path(__file__).resolve().parents[1] / "skills" / "ic-paper-figures" / "scripts"
+SCRIPTS = Path(__file__).resolve().parents[1] / "skills" / "figfet" / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 import amplifier  # noqa: E402
 import comparator  # noqa: E402

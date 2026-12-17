@@ -1,4 +1,4 @@
-[简体中文首页](../../../README.zh-CN.md) · [English](../../../skills/ic-paper-figures/references/circuits.md)
+[简体中文首页](../../../README.zh-CN.md) · [English](../../../skills/figfet/references/circuits.md)
 
 # 电路核对与构图取舍
 

@@ -6,7 +6,7 @@ import sys
 import fitz
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "skills/ic-paper-figures/scripts"))
+sys.path.insert(0, str(ROOT / "skills/figfet/scripts"))
 from studio import CATEGORIES  # noqa: E402
 
 
@@ -35,7 +35,7 @@ def assemble():
             "subject": "Original circuit illustrations and synthetic examples at 177.8 mm",
         }
     )
-    doc.save(ROOT / "gallery/IC-Paper-Figures.pdf", garbage=4, deflate=True)
+    doc.save(ROOT / "gallery/FigFET-gallery.pdf", garbage=4, deflate=True)
     doc.close()
 
 

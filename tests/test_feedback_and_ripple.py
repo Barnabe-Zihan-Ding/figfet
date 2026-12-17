@@ -7,7 +7,7 @@ import unittest
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "skills/ic-paper-figures/scripts"))
+sys.path.insert(0, str(ROOT / "skills/figfet/scripts"))
 from colors import role  # noqa: E402
 from ns_sar import convert, fraction  # noqa: E402
 from multiphase import ripple, extrema, VO, VX, FS, L, DUTY, LOAD  # noqa: E402

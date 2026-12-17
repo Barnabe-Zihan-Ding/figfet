@@ -1,4 +1,4 @@
-[简体中文首页](../../../README.zh-CN.md) · [English](../../../skills/ic-paper-figures/references/annotations.md)
+[简体中文首页](../../../README.zh-CN.md) · [English](../../../skills/figfet/references/annotations.md)
 
 # 标注与器件符号
 

@@ -30,7 +30,7 @@ from colors import GREY, RED as RED, ORANGE as ORANGE
 def canvas(height, width=504):
     prs = Presentation()
     prs.slide_width, prs.slide_height = unit(width), unit(height)
-    prs.core_properties.author = "IC Paper Figures"
+    prs.core_properties.author = "FigFET contributors"
     prs.core_properties.comments = ""
     prs.core_properties.last_modified_by = ""
     return prs, prs.slides.add_slide(prs.slide_layouts[6]).shapes

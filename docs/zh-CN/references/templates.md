@@ -1,4 +1,4 @@
-[简体中文首页](../../../README.zh-CN.md) · [English](../../../skills/ic-paper-figures/references/templates.md)
+[简体中文首页](../../../README.zh-CN.md) · [English](../../../skills/figfet/references/templates.md)
 
 # 生成、改绘与检查
 

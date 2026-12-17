@@ -21,7 +21,7 @@
   <a href="README.md">English</a> &nbsp;·&nbsp;
   <a href="#安装">安装</a> &nbsp;·&nbsp;
   <a href="docs/zh-CN/gallery/README.md">分类画廊</a> &nbsp;·&nbsp;
-  <a href="gallery/IC-Paper-Figures.pdf">39 张图册</a> &nbsp;·&nbsp;
+  <a href="gallery/FigFET-gallery.pdf">39 张图册</a> &nbsp;·&nbsp;
   <a href="docs/zh-CN/gallery/options.md">多版对照</a> &nbsp;·&nbsp;
   <a href="https://github.com/Barnabe-Zihan-Ding/figfet/releases/latest">下载</a>
 </p>
@@ -35,7 +35,7 @@
 
 ## 精选作品
 
-[![堆叠式传感器、低中频接收机与 PAM4 链路](docs/media/selected.png)](gallery/IC-Paper-Figures.pdf)
+[![堆叠式传感器、低中频接收机与 PAM4 链路](docs/media/selected.png)](gallery/FigFET-gallery.pdf)
 
 [堆叠式传感器](examples/imager.pdf) · [镜像抑制](examples/quadrature.pdf) · [PAM4 采样裕量](examples/link.pdf) · [下载可编辑原图](https://github.com/Barnabe-Zihan-Ding/figfet/releases/latest/download/FigFET-editable-examples.zip)
 
@@ -44,17 +44,17 @@
 在项目目录下使用 [Skills CLI](https://github.com/vercel-labs/skills) 选择智能体。以下命令需要 Node.js 和 Python 3.9 或更高版本。
 
 ```sh
-npx skills add Barnabe-Zihan-Ding/figfet --skill ic-paper-figures
+npx skills add Barnabe-Zihan-Ding/figfet --skill figfet
 python -m pip install python-pptx==1.0.2
 ```
 
 将 Python 依赖装在智能体实际使用的环境中。导出 PDF 与 PNG 还需要 [LibreOffice 和 Poppler](docs/zh-CN/setup.md#导出-pdf-和-png)。没有 Node.js 时，可以把[独立技能包](https://github.com/Barnabe-Zihan-Ding/figfet/releases/latest/download/figfet-skill.zip)内的整个文件夹解压到客户端的技能目录。[安装和排错说明](docs/zh-CN/setup.md)
 
-新开一个会话，附上网表、草图或数据。调用名保留为 `ic-paper-figures`，可以用中文提需求，所有图内文字都用英文。
+新开一个会话，附上网表、草图或数据，用 `$figfet` 调用。可以用中文提需求，图内文字统一使用英文。[从 v1 升级](docs/zh-CN/setup.md#从-v1-升级)
 
 ## 一个需求，三种构图
 
-> 用 $ic-paper-figures 把这组 ADC 数据画成双栏图。频谱里要能看清限制 SFDR 的杂散，同时保留动态性能、DNL 和 INL。先给我三个版本。
+> 用 $figfet 把这组 ADC 数据画成双栏图。频谱里要能看清限制 SFDR 的杂散，同时保留动态性能、DNL 和 INL。先给我三个版本。
 
 [![对照同一组数据，选择频谱优先的 B 版](docs/media/layouts.png)](docs/zh-CN/gallery/options.md)
 
@@ -96,9 +96,9 @@ python -m pip install python-pptx==1.0.2
 在仓库根目录下[配置环境](docs/zh-CN/setup.md)，再执行以下命令。只需 PowerPoint 时可以去掉 `--render`。
 
 ```sh
-python skills/ic-paper-figures/scripts/studio.py --list
-python skills/ic-paper-figures/scripts/studio.py build/adc --only performance --variants --render
-python skills/ic-paper-figures/scripts/studio.py build/panels --only pipeline --panel a --columns both --render
+python skills/figfet/scripts/studio.py --list
+python skills/figfet/scripts/studio.py build/adc --only performance --variants --render
+python skills/figfet/scripts/studio.py build/panels --only pipeline --panel a --columns both --render
 ```
 
 打开 `build/adc/compare.pptx` 可以同时看三版，单图另存。ADC 性能图与 LDO 节点响应图有内置三版命令。其他题材由智能体根据电路构图，再用[对照页工具](docs/zh-CN/references/briefs.md#比较多种构图)汇总。
@@ -106,7 +106,7 @@ python skills/ic-paper-figures/scripts/studio.py build/panels --only pipeline --
 ## 投稿前核对
 
 - **电路连接。** 检查器会核对标准 MOS 符号是否引出真实的栅极导线。六张示例附正交布线清单，可据此检查开路、短路和缺少的连接点。仍需结合真实电路核对[端口极性和工作状态](docs/zh-CN/references/circuits.md)。
-- **印刷尺寸。** 示例采用两倍编辑画布，[图册](gallery/IC-Paper-Figures.pdf)按 177.8 mm 排版。请在实际栏宽下检查[线宽、字号、颜色与留白](docs/zh-CN/references/style.md)。
+- **印刷尺寸。** 示例采用两倍编辑画布，[图册](gallery/FigFET-gallery.pdf)按 177.8 mm 排版。请在实际栏宽下检查[线宽、字号、颜色与留白](docs/zh-CN/references/style.md)。
 - **数据口径。** 定量结果要提供原始数据、单位和测试条件。示意波形只用于解释机制。[结果图说明](docs/zh-CN/references/results.md)
 
 [参与开发](docs/zh-CN/contributing.md) · [选图盲测](docs/zh-CN/evaluation.md) · [引用信息](CITATION.cff) · [MIT 许可](LICENSE)

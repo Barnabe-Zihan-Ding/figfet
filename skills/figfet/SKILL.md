@@ -1,5 +1,5 @@
 ---
-name: ic-paper-figures
+name: figfet
 description: Choose, draw or review IEEE-style figures for analog, mixed-signal, power, RF and digital IC papers from plain-language requests, circuits, manuscript claims or data. Use for schematics, imager readout, high-speed links, node waveforms, timing diagrams, ADC decisions, error-feedback SARs, LC oscillators, Class-AB OTAs, 6T SRAM, interleaved converters, PLLs, CMOS transmission gates, LDO feedback, converter phases, performance plots and editable grouped PowerPoint figures with vector PDF export. Extract or reflow individual panels at one- or two-column width.
 license: MIT
 ---
@@ -50,7 +50,7 @@ For a new figure with no other requested format, provide a grouped PPTX, a tight
 Use Python 3.9+ and `python-pptx==1.0.2`. Run this example from the project directory, setting `FIGFET` to the installed skill folder or the copy in a repository checkout.
 
 ```sh
-FIGFET="${FIGFET:-$PWD/skills/ic-paper-figures}"
+FIGFET="${FIGFET:-$PWD/skills/figfet}"
 python3 "$FIGFET/scripts/studio.py" build --only ota
 python3 "$FIGFET/scripts/check_wiring.py" build/ota.json
 python3 "$FIGFET/scripts/inspect_pptx.py" build/ota.pptx --native --clean --width-mm 177.8

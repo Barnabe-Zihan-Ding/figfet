@@ -18,7 +18,7 @@ from PIL import Image, ImageColor
 import resvg_py
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL = ROOT / "skills/ic-paper-figures"
+SKILL = ROOT / "skills/figfet"
 sys.path.insert(0, str(SKILL / "scripts"))
 from symbols import canvas, tg  # noqa: E402
 
@@ -323,7 +323,7 @@ def scene(t):
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
         "<title>FigFET drawing workflow</title>",
         background(),
-        txt(44, 44, "FIGFET", 18, "#A1C3FC", "start", 700, True, 2.5),
+        txt(44, 44, "FigFET", 18, "#A1C3FC", "start", 700, True, 2.5),
         path("M147 26V47", "#50678F", 1.5),
         txt(168, 44, "DRAWING WORKFLOW", 18, "#8BA3C4", "start", 600, True, 1.9),
     ]

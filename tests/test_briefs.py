@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "skills/ic-paper-figures/scripts"))
+sys.path.insert(0, str(ROOT / "skills/figfet/scripts"))
 from adc_options import adc_options  # noqa: E402
 from artwork_text import require_english  # noqa: E402
 from charge import turn_off  # noqa: E402

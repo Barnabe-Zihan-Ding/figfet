@@ -353,7 +353,7 @@ def plot(g, kind):
 def build(kind, folder):
     prs = Presentation()
     prs.slide_width, prs.slide_height = unit(W), unit(H)
-    prs.core_properties.author = "IC Paper Figures"
+    prs.core_properties.author = "FigFET contributors"
     prs.core_properties.last_modified_by = ""
     prs.core_properties.comments = ""
     slide = prs.slides.add_slide(prs.slide_layouts[6])

@@ -5,7 +5,7 @@ import sys
 import fitz
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "skills/ic-paper-figures/scripts"))
+sys.path.insert(0, str(ROOT / "skills/figfet/scripts"))
 from studio import CATEGORIES  # noqa: E402
 
 MEDIA = ROOT / "docs/media"
