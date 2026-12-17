@@ -75,6 +75,23 @@ mode,load_mA,output_V,conduction_mW,inductor_mW,control_mW,gate_mW,switching_mW
 
 Use three mode names (up to ten characters), identical positive current and voltage grids, five nonnegative loss terms and one row per operating point. The selected current must be present for each mode. Pout in mW equals load_mA × output_V. Re-evaluate scale, labels and rounding for real data.
 
+### Star transmission gate
+
+Wire to the returned pin coordinates. `controls=False` hides only the default clock names. All four leads and the inversion bubble remain. Connect `EN` and `EN_BAR` to complementary phases. For a transparent-low latch, drive the plain pin with the inverted clock and the bubble with the true clock. Swap the two clocks on the feedback gate.
+
+```python
+from symbols import canvas, group, tg, line, circle, label, finish_deck
+
+deck, root = canvas(90, 132)
+cell = group(root, "CMOS sampling gate")
+pins = tg(cell, 66, 45)
+for name, x in [("A", 25), ("B", 107)]:
+    line(cell, pins[name], (x, 45))
+    circle(cell, x, 45)
+    label(cell, x, 35, name)
+finish_deck(deck).save("sampling_gate.pptx")
+```
+
 ### Scope of checks
 
 `check_wiring.py` reads the generated JSON for `comparator`, `amplifier`, `ldo_nodes`, `ota`, `pair` and `sampler`. For a new design declare `expected` independently from an authoritative pin list. Use `pins` for exact integer coordinates, `wires` for orthogonal polylines, `dots` for physical junctions and optional `rails` for supply styling. Distinct terminals of a component remain separate. Specify one connected drawn island per expected name. Use separate island keys for remote equal labels or separate grounds and verify their logical equivalence manually.

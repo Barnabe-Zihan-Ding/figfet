@@ -48,7 +48,8 @@ finish_deck(prs).save("arrows.pptx")
 | Primitive | Physical interpretation | Verification |
 |---|---|---|
 | `fet` | S, D, G and optional B anchors. Select `side` for the gate. `horizontal=True` turns the terminal axis. `reverse=True` swaps the direction along that axis. | N-channel source arrow points away from channel, P-channel toward it. The arrow follows S under every reflection. The fourth lead leaves the channel midpoint. Record omitted well ties separately. |
-| `tg` | Two parallel switch devices. The example uses an upper NMOS driven by CK and lower PMOS driven by its complement. | Both sources are on the left in this drawing convention. The two gates remain separate. Verify body bias for the application. |
+| `tg` | Default CMOS transmission gate. The star uses two interlocking open triangles. A and B are bilateral. EN drives the NMOS above. EN_BAR drives the PMOS at the lower bubble. | Conducts with EN high and EN_BAR low. Keep real leads on both controls. Leave triangle crossings unmarked. `vertical=True` rotates the pins clockwise by 90° and keeps lettering upright. |
+| `tg_devices` | Expanded parallel NMOS and PMOS for a device detail. | Wire the two gates to complementary phases. Check the well bias and A/B ordering against the star. |
 | `diode` and `bjt` | Diode bar is K. E carries the BJT arrow. | NPN points out, PNP in. In the buck dead interval the low diode anode is at ground. |
 | `amp` and `comparator_symbol` | `plus_top` locates the positive input independently of `side`. A step mark identifies a comparator. | Perturb one input. Verify gain sign, drive polarity and whether a decision clock is required. |
 | `switch`, `circle` and `dot` | Plain switch contacts and ports are hollow. True junctions are filled. | Call `finish_deck(prs)` before saving to lift contact rings above leads in each group. Check inter-group occlusion at zoom. |

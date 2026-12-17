@@ -6,8 +6,8 @@
 </p>
 
 <p align="center">
-  <strong>Editable figures for integrated circuit papers</strong><br>
-  An agent skill that turns circuits and data into grouped PowerPoint slides, vector PDFs and PNGs.
+  <strong>An agent skill for IEEE-style IC paper figures</strong><br>
+  Turn schematics, timing and data into editable PowerPoint figures, vector PDFs and PNG previews.
 </p>
 
 <p align="center">
@@ -28,7 +28,7 @@
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/workflow.png">
-  <img src="docs/media/workflow.gif" width="100%" alt="A design brief feeds figure selection, symbols and print style. Layers of a stacked sensor assemble, pass through checks and revision, then export in three formats.">
+  <img src="docs/media/workflow.gif" width="100%" alt="A design brief feeds figure selection, symbols and print style. Place devices, route nets and label nodes. Check, refine and export in three formats.">
 </picture>
 
 [Static view](docs/media/workflow.png) · [How the modules work](docs/workflow.md) · [Animation source](tools/demo.py)

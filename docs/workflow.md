@@ -4,17 +4,17 @@
 
 ![The drawing workflow with three inputs to the composition stage and a feedback path from review](media/workflow.png)
 
-The agent interprets a request and makes drawing decisions. The Python modules supply reproducible geometry, electrical checks and export tools. The animation follows a stacked CMOS sensor through those stages.
+The agent interprets a request and makes drawing decisions. The Python modules supply reproducible geometry, electrical checks and export tools. The animation traces the modules that turn a brief into editable artwork.
 
 | Stage | Work | Implementation |
 |---|---|---|
 | Read the brief | Establish the figure's claim, source evidence and column width. Decide whether the reader needs topology, event order, or a numerical result. | [Brief guide](../skills/ic-paper-figures/references/briefs.md) |
 | Choose the view | Select a figure type, device conventions and scaled strokes. The three paths in the diagram are inputs to one composition. | [Template selection](../skills/ic-paper-figures/scripts/studio.py) · [Symbols](../skills/ic-paper-figures/scripts/symbols.py) · [Style](../skills/ic-paper-figures/references/style.md) |
-| Compose | Lay out nets, devices, labels and actual traces as independent PowerPoint groups. Recompose alternatives from the same inputs. | [Stacked sensor builder](../skills/ic-paper-figures/scripts/imager.py) · [Review sheet builder](../skills/ic-paper-figures/scripts/options.py) |
+| Compose | Lay out nets, devices, labels and actual traces as independent PowerPoint groups. Recompose alternatives from the same inputs. | [Register builder](../skills/ic-paper-figures/scripts/register.py) · [Review sheet builder](../skills/ic-paper-figures/scripts/options.py) |
 | Check and refine | Compare line endpoints with declared pins when a map exists. Inspect object types and text, render the page, then examine the proof at final size and enlarged. Fix the source and recheck. | [Wiring](../skills/ic-paper-figures/scripts/check_wiring.py) · [Slides](../skills/ic-paper-figures/scripts/inspect_pptx.py) · [Proofs](../skills/ic-paper-figures/scripts/render.py) |
-| Export | Save the grouped PPTX, vector PDF and PNG. Keep the pin map or data that supports the drawing. | [Editable example](../examples/imager.pptx) · [PDF](../examples/imager.pdf) · [PNG](../examples/imager.png) |
+| Export | Save the grouped PPTX, vector PDF and PNG. Keep the pin map or data that supports the drawing. | [Editable example](../examples/register.pptx) · [PDF](../examples/register.pdf) · [PNG](../examples/register.png) |
 
-The animated die stack uses the first three native groups from the [sensor drawing](../examples/imager.pdf). Its blue and amber paths show the progression between modules and the return from review to composition. The reviewer checks spacing and circuit behavior against the design.
+The three choices on the left feed the same drawing. The center shows placement, routing and labeling in sequence. The amber path takes a failed check back to composition. After a second check, the green paths carry the drawing to all three file formats. The symbol icon comes from the [transmission gate](../examples/register.pdf) used in the device library.
 
 ## Make your own revision
 

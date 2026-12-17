@@ -4,17 +4,17 @@
 
 ![选图、器件符号和印刷样式共同决定构图，复核中发现的问题再反馈到绘图环节](../media/workflow.png)
 
-智能体负责理解需求和决定画法，Python 模块负责按确定的几何参数绘图、检查电路连接和导出文件。动图以一张堆叠式 CMOS 图像传感器插图为例，展示从读懂需求到生成文件的全过程。
+智能体负责理解需求和决定画法，Python 模块负责按确定的几何参数绘图、检查电路连接和导出文件。动图展示各个绘图模块如何协同工作。
 
 | 阶段 | 具体工作 | 相关指南与工具 |
 |---|---|---|
 | 理解需求 | 明确图要支撑的论点、依据和栏宽。判断读者需要看清的是电路拓扑、事件顺序，还是定量结果。 | [从绘图需求到论文插图](references/briefs.md) |
 | 选择画法 | 确定图的类型、器件符号约定和印刷线宽。流程图里的三条路径共同决定同一幅图的构图。 | [示例选择](../../skills/ic-paper-figures/scripts/studio.py) · [器件符号](../../skills/ic-paper-figures/scripts/symbols.py) · [印刷样式](references/style.md) |
-| 组织画面 | 将电路连线、器件、标签和实际波形编排成独立的 PowerPoint 形状组。用相同的输入设计不同构图。 | [图像传感器绘图脚本](../../skills/ic-paper-figures/scripts/imager.py) · [对照页脚本](../../skills/ic-paper-figures/scripts/options.py) |
+| 组织画面 | 将电路连线、器件、标签和实际波形编排成独立的 PowerPoint 形状组。用相同的输入设计不同构图。 | [寄存器绘图脚本](../../skills/ic-paper-figures/scripts/register.py) · [对照页脚本](../../skills/ic-paper-figures/scripts/options.py) |
 | 检查与修订 | 有引脚清单时，对照端子坐标检查导线端点。检查对象类型与文字，渲染页面，再按实际尺寸和放大尺寸查看校样。回到源文件修正并复查。 | [检查布线](../../skills/ic-paper-figures/scripts/check_wiring.py) · [检查幻灯片](../../skills/ic-paper-figures/scripts/inspect_pptx.py) · [导出校样](../../skills/ic-paper-figures/scripts/render.py) |
-| 导出 | 保存分组的 PPTX、矢量 PDF 和 PNG，保留绘图依据所对应的引脚清单或原始数据。 | [可编辑示例](../../examples/imager.pptx) · [PDF](../../examples/imager.pdf) · [PNG](../../examples/imager.png) |
+| 导出 | 保存分组的 PPTX、矢量 PDF 和 PNG，保留绘图依据所对应的引脚清单或原始数据。 | [可编辑示例](../../examples/register.pptx) · [PDF](../../examples/register.pdf) · [PNG](../../examples/register.png) |
 
-动图中央的芯片堆叠取自[传感器图](../../examples/imager.pdf)的前三个原生对象组。外围的蓝色和琥珀色路径表示模块之间的推进与修订。审阅时还要对照实际电路，核对图元间距和电路行为。
+左侧三个模块共同决定一张图的画法。中央依次完成器件放置、布线和标注。检查发现问题时，橙色路径返回构图环节。复核通过后，绿色路径分流到三种文件。器件模块的图标取自[传输门示例](../../examples/register.pdf)。
 
 ## 修改自己的图
 

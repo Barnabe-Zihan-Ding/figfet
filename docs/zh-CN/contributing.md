@@ -22,7 +22,7 @@
 
 ## 重新生成演示动画与发布包
 
-首页动画通过 FigFET 的图像传感器脚本读取像素阵列、铜键合层和读出芯片的原生图形。深色流程图使用独立于论文插图的配色。若需重新渲染动画，先安装常规依赖，再从仓库根目录执行下列命令。字体优先选用 Avenir Next 和 Menlo，也可使用 DejaVu Sans 和 DejaVu Sans Mono。
+首页动画展示制图流程，器件图标直接读取 `symbols.tg` 生成的两个三角形、导线和反相圆圈。深色流程图使用独立于论文插图的配色。若需重新渲染动画，先安装常规依赖，再从仓库根目录执行下列命令。字体优先选用 Avenir Next 和 Menlo，也可使用 DejaVu Sans 和 DejaVu Sans Mono。
 
 ```sh
 python -m pip install resvg-py==0.5.0 "Pillow>=10"

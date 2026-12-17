@@ -77,6 +77,23 @@ mode,load_mA,output_V,conduction_mW,inductor_mW,control_mW,gate_mW,switching_mW
 
 使用三个模式名，每个最多十个字符。各模式的电流和电压采样网格相同，且取值均为正。五个损耗分项均须非负，每个工作点一行。选定的电流值在每种模式下都要有记录。输出功率 Pout 以 mW 计，等于 load_mA × output_V。换成真实数据后，重新检查刻度、标签和舍入。
 
+## 星形传输门
+
+按返回的引脚坐标接线。`controls=False` 只隐藏默认的时钟名称，四条引线和反相圆圈仍然保留。`EN` 与 `EN_BAR` 分别接同一个使能信号及其反相。对于低电平跟踪的锁存器，上端接反相时钟，带圆圈端接原时钟。反馈传输门的两条时钟线对调。
+
+```python
+from symbols import canvas, group, tg, line, circle, label, finish_deck
+
+deck, root = canvas(90, 132)
+cell = group(root, "CMOS sampling gate")
+pins = tg(cell, 66, 45)
+for name, x in [("A", 25), ("B", 107)]:
+    line(cell, pins[name], (x, 45))
+    circle(cell, x, 45)
+    label(cell, x, 35, name)
+finish_deck(deck).save("sampling_gate.pptx")
+```
+
 ## 各项检查的适用范围
 
 `check_wiring.py` 读取 `comparator`、`amplifier`、`ldo_nodes`、`ota`、`pair` 和 `sampler` 生成的 JSON。对新设计，应根据可信的引脚清单独立填写 `expected`。用 `pins` 指定精确的整数坐标，`wires` 指定正交折线，`dots` 标出真实连接点，`rails` 可选，用于指定电源轨样式。器件的不同端子分别记录。每个预期网络名对应图上一片连续相连的导线。异地同名端口或分开绘制的地符号应分别使用独立的键，再人工核对其逻辑等价性。

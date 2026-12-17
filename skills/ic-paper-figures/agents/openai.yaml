@@ -1,6 +1,6 @@
 interface:
   display_name: "FigFET"
-  short_description: "Draw editable IC schematics, waveforms and paper figures"
+  short_description: "Draw editable IEEE-style IC schematics, timing diagrams and plots"
   icon_small: "./assets/figfet.png"
   icon_large: "./assets/figfet.svg"
   brand_color: "#193FE8"

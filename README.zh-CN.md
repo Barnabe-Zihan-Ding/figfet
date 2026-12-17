@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  <strong>面向集成电路论文的可编辑绘图技能</strong><br>
+  <strong>面向 IEEE 风格集成电路论文的绘图技能</strong><br>
   从电路与数据出发，生成可编辑的 PowerPoint、矢量 PDF 和 PNG 预览。
 </p>
 
@@ -28,7 +28,7 @@
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/workflow.png">
-  <img src="docs/media/workflow.gif" width="100%" alt="从需求、选图、器件符号和印刷样式，到芯片分层构图、检查、修订与导出。">
+  <img src="docs/media/workflow.gif" width="100%" alt="从需求、选图、器件符号和印刷样式，到放置器件、布线、标注、检查、修订与导出。">
 </picture>
 
 [静态流程图](docs/media/workflow.png) · [各模块如何配合](docs/zh-CN/workflow.md) · [动图源码](tools/demo.py)

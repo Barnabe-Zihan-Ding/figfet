@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use FigFET in your research, please cite this software."
 type: software
-title: "FigFET: Editable figures for integrated circuit papers"
+title: "FigFET: An agent skill for IEEE-style IC paper figures"
 authors:
   - name: "FigFET contributors"
 repository-code: "https://github.com/Barnabe-Zihan-Ding/figfet"

@@ -16,7 +16,7 @@ All drawings use editable PowerPoint groups. Values come from analytical models 
 
 [PowerPoint](../examples/register.pptx) · [PDF](../examples/register.pdf) · [PNG](../examples/register.png) · [register source](../skills/ic-paper-figures/scripts/register.py)
 
-The expanded transmission gate identifies both control polarities. Follow the two feedback loops to see why the master holds as the slave opens. The four rising edges capture `1, 0, 0, 1`. Complementary clocks are ideal and delays are illustrative.
+Match the expanded transistor pair to the four star symbols. The bubble marks the PMOS control. Swapping the two clock connections interchanges track and hold. Follow the two feedback loops to see why the master holds as the slave opens. The four rising edges capture `1, 0, 0, 1`. Complementary clocks are ideal and delays are illustrative.
 
 ## Device library
 

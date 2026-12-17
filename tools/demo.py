@@ -1,4 +1,4 @@
-"""Render the FigFET workflow. The three die layers are native FigFET groups.
+"""Render the FigFET workflow. The symbol comes from the native TG primitive.
 
 Development dependencies beyond requirements.txt: resvg-py and Pillow >= 10.
 Run python tools/demo.py from a checkout. The installed skill needs neither
@@ -20,7 +20,7 @@ import resvg_py
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills/ic-paper-figures"
 sys.path.insert(0, str(SKILL / "scripts"))
-from imager import imager  # noqa: E402
+from symbols import canvas, tg  # noqa: E402
 
 W, H = 1440, 690
 DEST = ROOT / "docs/media"
@@ -187,10 +187,7 @@ def module(i, t):
         for a, b in [(-21, 10), (18, 10), (19, -14)]:
             pic += dot(a, b, 5.6, "#8BC1FF") + dot(a, b, 2.6, "#142640")
     elif i == 1:
-        pic = path("M14 -23V-13H-3M14 23V13H-3M-12 0H-23", "#99C7FF", 3.2) + path(
-            "M-3 -20V20M-12 -13V13", "#99C7FF", 4.1
-        )
-        pic += '<path d="M14 13L4 7V19Z" fill="#99C7FF"/>'
+        pic = transmission_icon()
     else:
         pic = txt(-6, 11, "A", 39, "#C2DDFF", weight=700) + txt(
             13, 16, "1", 19, "#C2DDFF", weight=700
@@ -202,67 +199,70 @@ def module(i, t):
 
 
 @lru_cache(maxsize=1)
-def sensor_layers():
-    """Extract the three real editable die layers from the imager generator."""
-    groups = imager().slides[0].shapes
-    layers = []
-    for g in list(groups)[:3]:
-        shapes = []
-        for obj in g.shapes:
-            if obj.name not in {
-                "Die region",
-                "Facet",
-                "Pixel die",
-                "Column readout die",
-                "Bond interface",
-            }:
-                continue
-            points = " ".join(
-                f"{(obj.left + int(p.get('x'))) / 25400:.2f},{(obj.top + int(p.get('y'))) / 25400:.2f}"
+def transmission_icon():
+    """Reuse native triangles, four wires and the low-active bubble."""
+    _, g = canvas(100, 100)
+    tg(g, 50, 50, controls=False)
+    pic = ""
+
+    def loc(x):
+        return (x / 25400 - 50) * 1.28
+
+    for obj in g:
+        c = "#9ECBFF"
+        if obj.name in ("TG forward", "TG reverse"):
+            points = [
+                (loc(obj.left + int(p.get("x"))), loc(obj.top + int(p.get("y"))))
                 for p in obj._element.xpath(".//a:pt")
+            ]
+            pic += path(poly(points), c, 2.25)
+        elif obj.name == "TG inversion":
+            x, y = loc(obj.left + obj.width / 2), loc(obj.top + obj.height / 2)
+            pic += dot(x, y, 3.7, c) + dot(x, y, 1.6, "#162849")
+        else:
+            pic += path(
+                poly([(loc(obj.begin_x), loc(obj.begin_y)), (loc(obj.end_x), loc(obj.end_y))]),
+                c,
+                2.15,
             )
-            color = obj.fill.fore_color.rgb
-            border = obj.line.color.rgb
-            shapes.append(
-                f'<polygon points="{points}" fill="#{color}" stroke="#{border}" stroke-width="{obj.line.width / 25400:.2f}" />'
-            )
-        if len(shapes) < 60:
-            raise ValueError("check the native imager layers")
-        layers.append("".join(shapes))
-    return layers
+    return pic
 
 
 def composition(t):
-    # Keep each native plane rigid. Separate the three layers to show
-    # their registration, then bring them back to the nominal pitch.
-    k = shine(t, 3.95, 6.35) + shine(t, 8.6, 9.75)
-    assemble = 1 - ease(ramp(t, 3.87, 4.51)) + ease(ramp(t, 4.51, 5.93))
-    pitch = 47 + 37 * assemble + 6 * shine(t, 8.72, 9.22)
-    cx, cy = 764, 265
-    art = halo(cx, cy, 252, "blue", 0.41 + 0.28 * k)
-    # Paths stop at the central registration guides.
-    for side in [-1, 1]:
-        x = cx + side * 128.74
-        art += path(
-            f"M{x} {cy - pitch} V{cy + pitch + 7}", "#71ACE2", 1.8, 'stroke-dasharray="5 7"'
-        )
-    for n, body in enumerate(sensor_layers()):
-        y = cy + (1 - n) * pitch
-        a = 1 - 0.77 * shine(t, 4.10, 4.34 + n * 0.47)
-        art += wrap(
-            body,
-            a,
-            f"translate({cx} {y}) scale(1.49 1.15) translate(-108 {-([183, 108, 32][n] + 31.68)})",
-        )
-    if 8.4 < t < 9.89:
-        for px, py in [
-            (cx - 129, cy - pitch),
-            (cx + 129, cy - pitch),
-            (cx - 129, cy + pitch),
-            (cx + 129, cy + pitch),
-        ]:
-            art += box(px - 5, py - 5, 10, 10, 1, "white", "#2553DC", 2.6)
-    art += txt(cx, 443, "Compose", 28) + txt(cx, 476, "Editable layers", 22, "#94AFD0", weight=500)
+    """Three successive construction steps share one active route."""
+    live = shine(t, 3.94, 6.25)
+    refine = shine(t, 8.60, 9.52)
+    cx, cy = 764, 279
+    art = halo(cx, cy, 230, "blue", 0.3 + 0.48 * live)
+    art += box(626, 148, 276, 262, 23, "url(#module)", "#678BC2", 2.2)
+    art += wrap(
+        box(626, 148, 276, 262, 23, "none", GOLD if refine > 0.2 else BLUE, 3), max(live, refine)
+    )
+    art += path("M688 196V362", "#456B9A", 2.5)
+    art += path("M682 232L688 238L694 232M682 315L688 321L694 315", "#88B3EC", 2.5)
+    for i, (name, pic) in enumerate(
+        [
+            ("Place", "M-13 -12H-3V-2H-13ZM3 -12H13V12H3ZM-13 4H-3V12H-13Z"),
+            ("Route", "M-14 10H-4V-10H14"),
+            ("Label", "M-12 -8V-13H12V-8M0 -12V12M-6 12H6"),
+        ]
+    ):
+        y = 196 + 83 * i
+        a = 3.99 + 0.65 * i
+        active = shine(t, a, a + 0.58)
+        revised = shine(t, 8.63 + 0.18 * i, 8.97 + 0.18 * i)
+        light = max(active, revised)
+        c = GOLD if revised > 0.01 else BLUE
+        art += wrap(box(642, y - 34, 244, 68, 14, c), light * 0.19)
+        art += dot(688, y, 25, c if light > 0.15 else "#4772AF") + dot(688, y, 23, "#0D2145")
+        icon = path(pic, "#B0CEFF" if light < 0.2 else c, 2.7)
+        if i == 1:
+            icon += dot(-14, 10, 3.8, MINT) + dot(14, -10, 3.8, MINT)
+        art += wrap(icon, 1, f"translate(688 {y})")
+        art += txt(736, y + 9, name, 26, ICE, "start", 600)
+        passed = shine(t, a + 0.54, 7.35) + shine(t, 8.85 + 0.18 * i, 13.3)
+        art += wrap(path(f"M853 {y}l5 5 10 -12", MINT, 3.2), passed)
+    art += txt(cx, 443, "Compose", 28) + txt(cx, 476, "Editable groups", 22, "#94AFD0", weight=500)
     return art
 
 
@@ -323,6 +323,9 @@ def scene(t):
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
         "<title>FigFET drawing workflow</title>",
         background(),
+        txt(44, 44, "FIGFET", 18, "#A1C3FC", "start", 700, True, 2.5),
+        path("M147 26V47", "#50678F", 1.5),
+        txt(168, 44, "DRAWING WORKFLOW", 18, "#8BA3C4", "start", 600, True, 1.9),
     ]
     for i in range(3):
         y = 133 + 146 * i
@@ -352,9 +355,9 @@ def scene(t):
                 MINT,
             )
         )
-    parts.append(wire([(899, 279), (981, 279)], t, [(5.88, 6.56), (9.2, 9.95)]))
+    parts.append(wire([(902, 279), (981, 279)], t, [(5.88, 6.56), (9.2, 9.95)]))
     parts.append(
-        wire([(1069, 200), (1069, 82), (764, 82), (764, 133)], t, [(7.38, 8.72)], GOLD, True)
+        wire([(1069, 200), (1069, 82), (764, 82), (764, 139)], t, [(7.38, 8.72)], GOLD, True)
     )
     parts.append(
         box(860, 58, 119, 47, 22, "#121F3B", "#705A46", 1.5) + txt(919.5, 90, "Refine", 23, GOLD)
@@ -373,13 +376,13 @@ def scene(t):
     captions = [
         (0, "Read the brief", "Identify the claim and inspect the supplied circuit or data."),
         (1.55, "Choose the view", "Select a figure type, symbols and print dimensions."),
-        (3.99, "Build the figure", "Align the layers and group the drawing elements."),
-        (6.53, "Check the drawing", "Match the wires to the pin map and inspect the print proof."),
+        (3.99, "Build the figure", "Place devices, route each net and align the labels."),
+        (6.53, "Check the drawing", "Check connections and legibility at column width."),
         (7.70, "Refine the layout", "Adjust spacing, then check the revised figure again."),
         (10.57, "Export the files", "Save the editable slide, vector artwork and preview."),
     ]
     step = max(i for i, v in enumerate(captions) if t >= v[0])
-    idx = min(step, 3) if step < 5 else 4
+    idx = step
     for i, (a, title, sub) in enumerate(captions):
         b = captions[i + 1][0] if i < 5 else DURATION
         if a <= t < b:
@@ -393,11 +396,11 @@ def scene(t):
                     f"translate(0 {(1 - r) * 7})",
                 )
             )
-    parts.append(txt(1378, 619, f"0{idx + 1} / 05", 23, "#BDD5FF", "end", 600, True))
-    for i in range(5):
-        x = 1094 + i * 58
+    parts.append(txt(1378, 619, f"0{idx + 1} / 06", 23, "#BDD5FF", "end", 600, True))
+    for i in range(6):
+        x = 1097 + i * 48
         parts.append(
-            box(x, 640, 51, 6, 3, MINT if i < idx else "#69A3FF" if i == idx else "#314363")
+            box(x, 640, 41, 6, 3, MINT if i < idx else "#69A3FF" if i == idx else "#314363")
         )
     parts.append("</svg>")
     return "".join(parts)

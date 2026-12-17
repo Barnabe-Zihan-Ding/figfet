@@ -21,7 +21,7 @@ Register each key once in `CATEGORIES`. Include its model in the guide and its p
 
 ## Rebuild the walkthrough and package
 
-The homepage uses FigFET's sensor generator to obtain the native shapes of the pixel array, copper bonds and readout die. Its dark workflow colors are separate from the paper palette. Run the optional animation renderer from the root with the normal dependencies already installed. Use Avenir Next and Menlo if available or DejaVu Sans and DejaVu Sans Mono.
+The homepage animation traces the drawing workflow. Its Symbols icon uses the native triangles, control leads and inversion bubble of `symbols.tg`. Its dark workflow colors are separate from the paper palette. Run the optional animation renderer from the root with the normal dependencies already installed. Use Avenir Next and Menlo if available or DejaVu Sans and DejaVu Sans Mono.
 
 ```sh
 python -m pip install resvg-py==0.5.0 "Pillow>=10"

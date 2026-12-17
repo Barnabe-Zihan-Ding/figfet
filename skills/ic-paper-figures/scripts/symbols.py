@@ -228,7 +228,43 @@ def source(g, x, y, controlled=False, voltage=False):
         down(g, x, y - 6.4, 12.8, INK)
 
 
-def tg(g, x, y, controls=True):
+def tg(g, x, y, controls=True, *, c=INK, vertical=False):
+    """Four-terminal CMOS transmission gate. Draw two interlocking triangles.
+
+    A and B are interchangeable data pins. EN (NMOS) takes the high level,
+    EN_BAR (PMOS, bubble) the low level to close the switch. Controls=False
+    suppresses the default clock names only. Vertical rotates the pins clockwise.
+    """
+
+    def point(u, v):
+        return (x - v, y + u) if vertical else (x + u, y + v)
+
+    pins = {
+        "A": point(-17.6, 0),
+        "B": point(17.6, 0),
+        "EN": point(0, -21),
+        "EN_BAR": point(0, 21),
+    }
+    # The two sloped edges intersect at (0, ±4.5). Each crossing is part
+    # of the glyph, independent of the two signal leads.
+    for sign, name in [(1, "TG forward"), (-1, "TG reverse")]:
+        base = -4.5 * sign
+        tip = point(9 * sign, 0)
+        path(g, [tip, point(base, -6.75), point(base, 6.75), tip], c, 1.17, name)
+        line(g, tip, pins["B" if sign == 1 else "A"], c, 0.75, "TG data")
+    line(g, point(0, -4.5), pins["EN"], c, 0.75, "TG enable")
+    line(g, point(0, 8.7), pins["EN_BAR"], c, 0.75, "TG complement")
+    circle(g, *point(0, 6.6), 2.1, WHITE, c, "TG inversion")
+    if controls:
+        for sign in [-1, 1]:
+            tx, ty = point(10, 18 * sign) if not vertical else point(-9, 18 * sign)
+            label(g, tx, ty, "CK", BLUE, size=7.1)
+            if sign == 1:
+                line(g, (tx - 5.5, ty - 4.4), (tx + 5.5, ty - 4.4), BLUE, 0.62, "Complement")
+    return pins
+
+
+def tg_devices(g, x, y, controls=True):
     """Complementary pair. Two separate gates, two shared signal ports."""
     for pm, k in [(False, -1), (True, 1)]:
         fet(g, x, y, pm, k, True, reverse=not pm)

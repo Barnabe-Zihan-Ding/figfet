@@ -1,8 +1,8 @@
 """Static positive-edge D flip-flop, from a CMOS switch to captured data.
 
-A TG block has an active-high E pin. Its PMOS receives the complementary
-control internally. The NMOS bulk is tied to ground and the PMOS well to
-VDD. Both conventional source symbols face A. Signal conduction is bilateral.
+The crossed triangles show a bilateral transmission gate. The upper NMOS
+control and lower PMOS control (bubble) are complementary. The NMOS bulk
+is tied to ground and the PMOS well to VDD. Both source symbols face A.
 
 Each latch has two cascaded inverters, with its feedback TG returning the
 second inverter output to the first inverter input. CLK and its complement
@@ -34,6 +34,7 @@ from symbols import (
     path,
     route,
     signal_path,
+    tg,
     sub,
 )
 
@@ -116,11 +117,11 @@ def _switch(g, x, y, low, feedback):
         + " TG / enabled on CLK "
         + ("low" if low else "high"),
     )
-    block(q, x - 15, y - 10, 30, 20, "TG", c=c)
-    d = 1 if feedback else -1
-    line(q, (x, y + d * 10), (x, y + d * 24), c)
-    circle(q, x, y + d * 24, color=c)
-    _clock_pin(q, x, y + d * 34, "CLK", low, c)
+    pins = tg(q, x, y, False, c=c)
+    for pin, inverted, dy in [("EN", low, -30), ("EN_BAR", not low, 30)]:
+        circle(q, *pins[pin], color=c)
+        _clock_pin(q, x, y + dy, "CLK", inverted, c)
+    return pins
 
 
 def _latch(g, master):
@@ -129,27 +130,27 @@ def _latch(g, master):
     q = group(g, stage + " latch")
     block(q, x, 7, 162, 147, c="989898", dash=True)
     label(q, x + 101, 19, stage + " latch", size=8.4)
-    _switch(q, x + 30, 58, master, False)
-    _switch(q, x + 103, 110, not master, True)
+    front = _switch(q, x + 30, 58, master, False)
+    back = _switch(q, x + 103, 110, not master, True)
     _inverter(q, x + 72, 58)
     _inverter(q, x + 111, 58)
     # The feedback switch returns the non-inverted value to X.
-    line(q, (x + 45, 58), (x + 72, 58))
+    line(q, front["B"], (x + 72, 58))
     line(q, (x + 96, 58), (x + 111, 58))
-    route(q, [(x + 59, 58), (x + 59, 110), (x + 88, 110)])
+    route(q, [(x + 59, 58), (x + 59, 110), back["A"]])
     line(q, (x + 135, 58), (x + 149, 58))
-    route(q, [(x + 149, 58), (x + 149, 110), (x + 118, 110)])
+    route(q, [(x + 149, 58), (x + 149, 110), back["B"]])
     for u in (59, 149):
         dot(q, x + u, 58)
     track, hold = (ORANGE, BLUE) if master else (BLUE, ORANGE)
-    signal_path(q, [(x + 69, 76), (x + 139, 76)], track, width=1.55, head=5.4)
-    signal_path(q, [(x + 139, 93), (x + 69, 93)], hold, width=1.55, head=5.4)
-    label(q, x + 30, 77, "Track", track)
-    label(q, x + 30, 93, "Hold", hold)
+    signal_path(q, [(x + 12, 116), (x + 48, 116)], track, width=1.55, head=5.4)
+    signal_path(q, [(x + 48, 140), (x + 12, 140)], hold, width=1.55, head=5.4)
+    label(q, x + 30, 107, "Track", track)
+    label(q, x + 30, 131, "Hold", hold)
     label(q, x + 59, 45, sub("X", "M" if master else "S"))
     label(q, x + 103, 45, sub("Y", "M" if master else "S"))
     # Input and feedback devices belong to opposite clock phases.
-    return (x + 15, 58), (x + 149, 58)
+    return front["A"], (x + 149, 58)
 
 
 def _register(g):

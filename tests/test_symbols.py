@@ -6,6 +6,8 @@ import sys
 import unittest
 from pathlib import Path
 
+from pptx.shapes.connector import Connector
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "skills/ic-paper-figures/scripts"))
 import symbols as s  # noqa: E402
@@ -53,9 +55,62 @@ class SymbolTests(unittest.TestCase):
             self.assertEqual(g[-1].name, "Cathode")
             self.assertEqual(g[-1].top, 55 * 25400)
 
-    def test_gate_and_comparators(self):
+    def test_transmission_gate_geometry(self):
+        for vertical, controls in itertools.product((False, True), repeat=2):
+            with self.subTest(vertical=vertical, controls=controls):
+                _, g = s.canvas(100)
+                pins = (
+                    s.tg(g, 50, 50)
+                    if controls and not vertical
+                    else s.tg(g, 50, 50, controls=controls, vertical=vertical)
+                )
+
+                def local(x, y):
+                    # Undo the clockwise rotation in screen coordinates.
+                    u, v = (y - 50, 50 - x) if vertical else (x - 50, y - 50)
+                    return round(u, 3), round(v, 3)
+
+                ports = {key: local(*point) for key, point in pins.items()}
+                self.assertEqual(
+                    ports,
+                    {"A": (-17.6, 0), "B": (17.6, 0), "EN": (0, -21), "EN_BAR": (0, 21)},
+                )
+                # Suppressing the clock labels must leave the four physical leads intact.
+                leads = {
+                    frozenset(
+                        (
+                            local(z.begin_x / 25400, z.begin_y / 25400),
+                            local(z.end_x / 25400, z.end_y / 25400),
+                        )
+                    )
+                    for z in g
+                    if isinstance(z, Connector)
+                }
+                for key, point in (
+                    ("A", (-9, 0)),
+                    ("B", (9, 0)),
+                    ("EN", (0, -4.5)),
+                    ("EN_BAR", (0, 8.7)),
+                ):
+                    self.assertIn(frozenset((point, ports[key])), leads)
+                self.assertEqual(sum(z.name == "Complement" for z in g), int(controls))
+                (bubble,) = [z for z in g if z.name == "TG inversion"]
+                self.assertAlmostEqual(bubble.width / 25400, 4.2, places=4)
+                self.assertEqual(bubble.height, bubble.width)
+                cx = (bubble.left + bubble.width / 2) / 25400
+                cy = (bubble.top + bubble.height / 2) / 25400
+                self.assertEqual(local(cx, cy), (0, 6.6))
+                for name, direction in (("TG forward", 1), ("TG reverse", -1)):
+                    (glyph,) = [z for z in g if z.name == name]
+                    start, a, b, end = [local(*pt) for pt in vertices(glyph)]
+                    self.assertEqual(start, (9 * direction, 0))
+                    self.assertEqual(end, start)
+                    base = -4.5 * direction
+                    self.assertEqual({a, b}, {(base, -6.75), (base, 6.75)})
+
+    def test_transmission_gate_devices(self):
         _, g = s.canvas(100)
-        tg = s.tg(g, 50, 50)
+        tg = s.tg_devices(g, 50, 50)
         self.assertEqual(tg["EN"], (50, 29))
         self.assertEqual(tg["EN_BAR"], (50, 71))
         self.assertEqual(sum(z.name == "Complement" for z in g), 1)
@@ -63,6 +118,9 @@ class SymbolTests(unittest.TestCase):
         self.assertEqual(len(arrows), 2)
         self.assertAlmostEqual(arrows[0][0], arrows[1][0])
         self.assertLess(arrows[0][0], 50)
+
+    def test_comparators(self):
+        _, g = s.canvas(100)
         for side, plus in itertools.product([-1, 1], [True, False]):
             pins = s.comparator_symbol(g, 100, 50, side, plus)
             self.assertEqual(pins["+"], (100, 41 if plus else 59))

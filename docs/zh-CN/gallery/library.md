@@ -16,7 +16,7 @@ python skills/ic-paper-figures/scripts/studio.py build --category library
 
 [可编辑 PPTX](../../../examples/register.pptx) · [PDF](../../../examples/register.pdf) · [PNG](../../../examples/register.png) · [生成代码](../../../skills/ic-paper-figures/scripts/register.py)
 
-左侧传输门展开了两个控制端的极性。沿两条反馈支路可见，主锁存器进入保持状态时，从锁存器开始跟踪。四个上升沿依次采到 `1、0、0、1`，时钟理想互补，图中延时用于示意。
+左侧的两管展开图对应右侧四个星形传输门。小圆圈标出 PMOS 控制端，交换两条时钟线即可对调跟踪与保持相位。沿两条反馈支路可见，主锁存器进入保持状态时，从锁存器开始跟踪。四个上升沿依次采到 `1、0、0、1`，时钟理想互补，图中延时用于示意。
 
 ## 器件符号库
 

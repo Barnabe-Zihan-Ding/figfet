@@ -47,6 +47,8 @@ Treat letter case as data. Follow the manuscript for large- versus small-signal 
 
 ## Routing and omission
 
+For a star TG, place each triangle tip 9 pt from center and its base 4.5 pt across the centerline. Use a 6.75 pt half-height, 1.17 pt outlines, 0.75 pt leads and a 2.1 pt radius PMOS inversion bubble. Keep single transistors and generic switches distinct.
+
 Run a solid conductor outward from every MOS gate plate. Extend it at least 6 pt beyond the symbol pin at print size, typically 8–14 pt, before a bend, junction or hollow port. Keep the label clear of the port ring.
 
 - Start by aligning ports. Prefer a straight run. For a branch, slide its junction along the parent net so a single elbow meets the destination orthogonally. Move the label before the wire. Use extra bends only to clear a real obstacle. In the OTA example the X tap feeds the second-stage gate through precisely one elbow.
