@@ -145,6 +145,23 @@ I3 (a b c d) foundryCell
         with self.assertRaisesRegex(ValueError, "only test"):
             draw(graph, dict(view, devices={"R1": [90, 25, "h"]}, omit=["C1"]))
 
+    def test_opposing_input_paths(self):
+        from artwork_audit import audit
+
+        graph = parse(PAIR)
+        _, original = draw(graph)
+        view = dict(original["view"], highlight=["im"], contrast=["ip"])
+        deck, revised = draw(graph, view)
+        for key in ("expected", "logical", "pins", "wires", "dots"):
+            self.assertEqual(revised[key], original[key])
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "pair.pptx"
+            deck.save(path)
+            self.assertEqual(audit(path, 88.9, paths="opposed")["errors"], [])
+        for bad in (["im"], ["vdd"], ["0"], ["missing"], "ip"):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                draw(graph, dict(view, contrast=bad))
+
     def test_visible_edits(self):
         from pptx import Presentation
 

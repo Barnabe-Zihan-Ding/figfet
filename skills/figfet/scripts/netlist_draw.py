@@ -6,6 +6,7 @@ from panels import _leaves, _regroup
 from symbols import (
     BLUE,
     INK,
+    RED,
     bjt,
     block,
     canvas,
@@ -174,7 +175,15 @@ def compose(spec, view=None):
     pins, nets, aliases, rail_set = {}, {}, set(), set()
     names, offsets = view.get("names", {}), view.get("offsets", {})
     net_names = view.get("labels", {})
-    highlight = set(view.get("highlight", []))
+    paths = {}
+    for role, value in (("highlight", BLUE), ("contrast", RED)):
+        selected = view.get(role, [])
+        if not isinstance(selected, list) or not all(isinstance(n, str) for n in selected):
+            raise ValueError(f"{role} must be a list of net names")
+        for net in selected:
+            if net in paths and paths[net] != value:
+                raise ValueError(f"{net} cannot be both highlight and contrast")
+            paths[net] = value
     if set(names) - set(show) or set(offsets) - set(show):
         raise ValueError("names and offsets must refer to visible device IDs")
     visible = {}
@@ -201,7 +210,8 @@ def compose(spec, view=None):
         dev = devices[key]
         name = key.split("/")[-1]
         title = text(
-            names.get(key, name[0] + "_" + name[1:] if len(name) > 1 else name), ("part", key)
+            names.get(key, name[0] + "_" + name[1:] if len(name) > 1 else name),
+            ("part", key),
         )
         symbol = group(slide, key)
         anchors = _stamp(symbol, dev, pose, title, offsets.get(key))
@@ -241,7 +251,12 @@ def compose(spec, view=None):
             anchors[pin] = edge
         if i in view.get("flipped", []):
             anchors["A"], anchors["B"] = anchors["B"], anchors["A"]
-        for pin, net in (("A", d["S"]), ("B", d["D"]), ("EN", d["G"]), ("EN_BAR", b["G"])):
+        for pin, net in (
+            ("A", d["S"]),
+            ("B", d["D"]),
+            ("EN", d["G"]),
+            ("EN_BAR", b["G"]),
+        ):
             add(name + "." + pin, anchors[pin], net)
         controls[name] = {
             "nmos": n,
@@ -269,7 +284,7 @@ def compose(spec, view=None):
         ground(slide, *xy)
     for i, (net, x, y, dx, dy) in enumerate(view.get("ports", [])):
         add(f"@port{i}", (x, y), net, True)
-        color = BLUE if net in highlight else INK
+        color = paths.get(net, INK)
         circle(slide, x, y, color=color)
         label(slide, x + dx, y + dy, signal(net), color)
     for route in view["routes"]:
@@ -277,8 +292,10 @@ def compose(spec, view=None):
     for net, x, y in view.get("tags", []):
         if net not in nets.values():
             raise ValueError(f"unknown net {net}")
-        label(slide, x, y, signal(net), BLUE if net in highlight else INK)
-    if highlight - set(nets.values()) or set(net_names) - set(nets.values()):
+        label(slide, x, y, signal(net), paths.get(net, INK))
+    if set(paths) & (rail_nets | {"0"}):
+        raise ValueError("keep supply rails and ground in black")
+    if set(paths) - set(nets.values()) or set(net_names) - set(nets.values()):
         raise ValueError("labels and highlights must refer to visible nets")
     exposed = {nets[k] for k in aliases}
     boundary = {n for k in omit for n in devices[k]["pins"].values()} & set(nets.values())
@@ -306,13 +323,13 @@ def compose(spec, view=None):
         raise ValueError(" | ".join(errors[:5]))
     for (a, b), root in zip(segments, roots):
         rail = (a, b) in rail_set
-        color = BLUE if ink[root] in highlight and not rail else INK
+        color = paths.get(ink[root], INK)
         line(conductors, a, b, color, 1.45 if rail else 0.75, "Conductor")
     for p in dots:
         i = next(
             i for i, (a, b) in enumerate(segments) if all(a[j] <= p[j] <= b[j] for j in (0, 1))
         )
-        dot(conductors, *p, BLUE if ink[roots[i]] in highlight else INK)
+        dot(conductors, *p, paths.get(ink[roots[i]], INK))
     # Normalize the twofold editing scale to true print size, as for panel exports.
     for obj in _leaves(slide):
         for key in ("left", "top", "width", "height"):

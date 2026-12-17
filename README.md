@@ -64,6 +64,12 @@ Start a new session, attach your pin list, sketch or data and invoke `$figfet`. 
 
 The two load cases share an input polarity. [Swapping the inputs](research/figures/polarity.pdf) leaves gain unchanged and shifts phase by 180°. Explore the [replayable studies](research/README.md) or [change the LO and reference resistor](skills/figfet/references/adapt.md).
 
+## Redraw an existing schematic
+
+> Use $figfet to redraw this circuit for two columns. Preserve the device IDs, show the two opposing paths and keep the caption separate.
+
+[Follow the redraw workflow](skills/figfet/references/redraw.md) to transcribe visible pins and plan a fresh layout. The circuit export checks path and label colors, typography, likely text collisions and unwanted title or footer strips before replacing the proof. Verify ambiguous junctions against the source.
+
 ## Revise a figure after a new run
 
 > Keep my label positions, use the new load sweep and update the unity crossing in the table.

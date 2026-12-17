@@ -13,6 +13,7 @@ from lxml import etree as ET
 
 
 from artwork_text import check_slide, require_english
+from artwork_audit import PATHS, audit as audit_circuit
 
 
 def proof_copy(src, dest, ratio):
@@ -38,7 +39,8 @@ def check_pdf(path):
         return subprocess.check_output(args, timeout=60)
 
     root = ET.fromstring(
-        output("pdftotext", "-bbox", str(path), "-"), ET.XMLParser(resolve_entities=False)
+        output("pdftotext", "-bbox", str(path), "-"),
+        ET.XMLParser(resolve_entities=False),
     )
     pages = root.findall(".//{*}page")
     if len(pages) != 1:
@@ -85,7 +87,27 @@ def check_png(path, width_px):
             raise ValueError(f"{path.name}: expected white margins, check for clipped artwork")
 
 
-def render(folder, keys, ratio=0.675 / 0.58, *, width_px=1600, proof_px=None, check=False):
+def render(
+    folder,
+    keys,
+    ratio=0.675 / 0.58,
+    *,
+    width_px=1600,
+    proof_px=None,
+    check=False,
+    circuit=False,
+    width_mm=None,
+    paths=None,
+):
+    if not circuit and (paths is not None or width_mm is not None):
+        raise ValueError("use --circuit with --width-mm or --paths")
+    check = check or circuit
+
+    def require_artwork(key, proof=None):
+        report = audit_circuit(folder / (key + ".pptx"), width_mm, proof, paths=paths)
+        if report["errors"]:
+            raise ValueError(f"{key}: " + " | ".join(report["errors"][:10]))
+
     if width_px <= 0 or (proof_px is not None and not 0 < proof_px < width_px):
         raise ValueError("width-px must be positive and proof-px must be smaller and positive")
     keys = list(dict.fromkeys(keys))
@@ -93,6 +115,9 @@ def render(folder, keys, ratio=0.675 / 0.58, *, width_px=1600, proof_px=None, ch
         raise ValueError("expected one or more deck names without paths")
     if proof_px and any(key + ".proof" in keys for key in keys):
         raise ValueError("a .proof.png name conflicts with another deck's preview")
+    if circuit:
+        for key in keys:
+            require_artwork(key)
     required = ["soffice", "pdftocairo"]
     if check:
         required.extend(["pdftotext", "pdffonts", "pdfimages"])
@@ -129,6 +154,8 @@ def render(folder, keys, ratio=0.675 / 0.58, *, width_px=1600, proof_px=None, ch
                 raise ValueError(f"{key}.pptx: LibreOffice did not produce a PDF")
             if check:
                 check_pdf(pdf)
+            if circuit:
+                require_artwork(key, pdf)
             outputs.append(pdf)
             for suffix, width in previews:
                 # Draw each size directly from the PDF, even for portrait figures.
@@ -167,10 +194,16 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("decks", nargs="+", type=Path)
     p.add_argument(
-        "--sub-scale", type=float, default=0.675 / 0.58, help="1 disables subscript compensation"
+        "--sub-scale",
+        type=float,
+        default=0.675 / 0.58,
+        help="1 disables subscript compensation",
     )
     p.add_argument(
-        "--width-px", type=int, default=1600, help="preview width in pixels (default: 1600)"
+        "--width-px",
+        type=int,
+        default=1600,
+        help="preview width in pixels (default: 1600)",
     )
     p.add_argument("--proof-px", type=int, help="also export a smaller .proof.png at this width")
     p.add_argument(
@@ -178,6 +211,13 @@ if __name__ == "__main__":
         action="store_true",
         help="require single-page vector PDFs with selectable text and embedded fonts, and opaque PNGs with clear white margins",
     )
+    p.add_argument(
+        "--circuit",
+        action="store_true",
+        help="require native circuit styling and a clean proof before export (implies --check)",
+    )
+    p.add_argument("--width-mm", type=float, help="circuit width at manuscript placement")
+    p.add_argument("--paths", choices=PATHS, help="require matching circuit path and label colors")
     args = p.parse_args()
     if not 0.5 <= args.sub_scale <= 2:
         p.error("sub-scale must be between 0.5 and 2")
@@ -190,6 +230,15 @@ if __name__ == "__main__":
                 width_px=args.width_px,
                 proof_px=args.proof_px,
                 check=args.check,
+                circuit=args.circuit,
+                width_mm=args.width_mm,
+                paths=args.paths,
             )
-    except (BadZipFile, OSError, ValueError, ET.XMLSyntaxError, subprocess.SubprocessError) as exc:
+    except (
+        BadZipFile,
+        OSError,
+        ValueError,
+        ET.XMLSyntaxError,
+        subprocess.SubprocessError,
+    ) as exc:
         p.error(str(exc))

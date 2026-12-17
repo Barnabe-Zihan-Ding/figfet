@@ -45,5 +45,11 @@ jobs:
           python "$S/publish.py" "$T/nominal.json" build/nominal --width transactions
           python "$S/revise.py" build/nominal "$T/loaded.json" --out build/loaded --render
           python "$S/revise.py" build/loaded "$T/loaded.json"
+      - name: Check native circuit colors and print clearances
+        run: |
+          . .venv/bin/activate
+          for key in sha ldo; do
+            python skills/figfet/scripts/artwork_audit.py "research/figures/$key.pptx" --width-mm 177.8 --paths signal --pdf "research/figures/$key.pdf"
+          done
       - name: Check the standalone skill package
         run: python3 tools/package_skill.py

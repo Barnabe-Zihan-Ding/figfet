@@ -1,7 +1,7 @@
 interface:
   display_name: "FigFET"
-  short_description: "Draw editable IEEE-style IC schematics, timing diagrams and plots"
+  short_description: "Draw or redraw IC schematics, waveforms and plots for papers"
   icon_small: "./assets/figfet.png"
   icon_large: "./assets/figfet.svg"
   brand_color: "#193FE8"
-  default_prompt: "Use $figfet to draw this IC design with English labels, then check the connections and show me the print proofs."
+  default_prompt: "Use $figfet to redraw this IC design with its publication palette and English labels, check the connections and show the proofs."

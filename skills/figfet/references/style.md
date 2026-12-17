@@ -4,6 +4,8 @@ Work at the **included size**. A 504 pt canvas occupies 177.8 mm at print. The e
 
 ## How to learn a reference
 
+Use this section for a designated style target. For a drawing supplied as technical content, follow [the redraw workflow](redraw.md) and use the palette below. The mere presence of a figure in a brief does not select its colors or layout.
+
 1. Compare a system overview, a crowded implementation, a local detail and a plot. Read each at the target width, then enlarge transistor terminals, port markers, subscripts, captions and crossings. Measure separately for these uses.
 2. For vector PDF take strokes, fills, embedded text, and scale from the placed figure. Do not sample citation links, anti-aliased edge pixels or the bounding box of an outlined glyph. For a bitmap use the actual placed width in points divided by native pixel width. Measure runs across several straight sections. Inspect solid interiors for color and use the vector palette of adjacent figures to resolve compression artifacts.
 3. Learn the information hierarchy. Write down what is black, what earns color and what the designer omitted. A topology drawing, power breakdown and die photograph have different color jobs. Never transfer identifiers, photos or measured claims from a style reference.

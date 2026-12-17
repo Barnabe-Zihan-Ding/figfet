@@ -8,6 +8,8 @@ python "$S/print_audit.py" build/ota.pptx --width-mm 177.8 --pdf build/ota.pdf
 python "$S/compare_proofs.py" examples/ota.pdf build/ota.pdf build/change.png
 ```
 
+For a standalone trace or schematic redraw use [the circuit proof](redraw.md). Its stricter checks for matched path and label colors, large headings and repeated explanatory rows apply to individual schematics. Use the general check below for multi-panel plates and plots.
+
 ## At print size
 
 Use the actual manuscript width. Without a width, a 1008 pt editing page is placed at 504 pt and other pages use native size. The geometry reader resolves nested group offsets and scales. Use a single native FigFET slide with standard named primitives. Flatten unsupported group transforms in the generator before checking. Run `inspect_pptx.py --native --clean` as well.

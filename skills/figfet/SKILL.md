@@ -1,12 +1,20 @@
 ---
 name: figfet
-description: Choose, draw or review IEEE-style figures for analog, mixed-signal, power, RF and digital IC papers from plain-language requests, SPICE and Spectre netlists, CSV or TSV simulation records and manuscript claims. Use for schematics, imager readout, high-speed links, node waveforms, timing diagrams, ADC decisions, error-feedback SARs, LC oscillators, Gilbert mixers, bandgap references, level shifters, Class-AB OTAs, 6T SRAM, interleaved converters, PLLs, CMOS transmission gates, LDO feedback, converter phases, performance plots and editable grouped PowerPoint figures with vector PDF export. Extract or reflow individual panels at one- or two-column width.
+description: Draw, redraw or review IEEE-style figures for analog, mixed-signal, power, RF and digital IC papers from paper figures, screenshots, PDF pages, plain-language requests, SPICE and Spectre netlists, CSV or TSV simulation records and manuscript claims. Use for schematics, imager readout, high-speed links, node waveforms, timing diagrams, ADC decisions, error-feedback SARs, LC oscillators, Gilbert mixers, bandgap references, level shifters, Class-AB OTAs, 6T SRAM, interleaved converters, PLLs, CMOS transmission gates, LDO feedback, converter phases, performance plots and editable grouped PowerPoint figures with vector PDF export. Extract or reflow individual panels at one- or two-column width.
 license: MIT
 ---
 
 # FigFET · IC paper figures
 
 Start from the paper's claim and the electrical connections. Discuss the work in the user's language. **All visible figure text must be English**, including phase names, headings, legends, callouts, axes, insets, comparisons and option titles. Translate labels supplied in other languages into concise technical English. Preserve conventional variables, Greek symbols, units and subscripts. Review raster and outlined text visually too.
+
+## Redraw a supplied circuit first
+
+When asked to redraw, improve or adapt a paper schematic, screenshot or PDF, follow [the redraw workflow](references/redraw.md) **before sketching**. The input gives visible connections and notation. Use FigFET styling unless the author explicitly names another style target. Never inherit the source screenshot's RGB values, page chrome or spacing by accident.
+
+- Build a visible pin table and a fresh grouped schematic with `scripts/symbols.py`. Import `INK, BLUE, RED, ORANGE` from `colors.py`. For opposite actions use red `#EE0000` and blue `#0000FF` on the paths and their direct labels. Keep ordinary connections black.
+- Allocate room by branch count. Align device rows and the dominant path, then route the returns. Omit stage banners, horizontal dividers and running explanations above or below a standalone circuit. Put prose in the caption outside the artwork.
+- **Run** `python "$S/render.py" --circuit --width-mm 177.8 --paths opposed --proof-px 880 build/figure.pptx` for that two-column comparison. Set `S` to this skill's scripts directory. Choose the actual width and path roles from the guide. Correct failed checks in the source. Inspect the proof and trace the circuit separately before delivery.
 
 ## Interpret the brief
 
@@ -37,7 +45,7 @@ Render every candidate, inspect it and give a common-scale A/B/C preview with th
 ## Pick the right starting point
 
 - For a new drawing, use the closest **functional** example from [the template guide](references/templates.md). Adapt its source in a working directory. Draw the actual circuit even when no template fits. Give the requested files, not only a plan or Python.
-- For any design or revision read [the print style and symbols](references/style.md). When the user gives a reference, inspect the relevant figure **and surrounding figures** at column size and enlarged. Record type, strokes, phase notation, use of color, port styles and what is deferred to detail panels. A recent approved figure from the same paper takes precedence over generic defaults. Reference artwork supplies visual choices, never connectivity or data.
+- For any design or revision read [the print style and symbols](references/style.md). When the user names a separate visual reference, inspect the relevant figure **and surrounding figures** at column size and enlarged. Record type, strokes, phase notation, use of color, port styles and what is deferred to detail panels. A recent approved figure from the same paper takes precedence over generic defaults. A style reference alone supplies no connectivity or data. Keep it distinct from the figure being reconstructed.
 - For transistor schematics, power stages, converters, control logic or timing read [circuit checks](references/circuits.md). For plots, measurements and layout read [results](references/results.md).
 - For editable delivery, verification, tool limits and environment setup see [the build guide](references/templates.md). Run scripts relative to this skill (or use their absolute paths). Write into a fresh project folder, never the installed directory.
 - For flow arrows, pass/fail comparisons, phase shading and mirrored devices use [the annotation recipes](references/annotations.md). Choose from the six categories with `python3 scripts/studio.py --list`. Use the shape library and the closest electrical example together. Reuse the reference’s visual hierarchy on the new problem. Keep its specific composition, artwork and values out of public examples.
