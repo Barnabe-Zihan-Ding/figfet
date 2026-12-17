@@ -28,6 +28,15 @@ Use `scripts/palette.json` for RGB values. `vector` holds colors read from vecto
 
 Prefer black for text. If a colored line already carries the comparison, color only its identifier or closest numerical callout. Use a neutral guide behind data. Keep white gaps between neighboring signals uniform. Omit card backgrounds, bevels, shadows, decorative fills and line-jump humps.
 
+### Choose a pair before drawing
+
+Write down what the reader compares. In the shared-ladder paper, Figs. 4 and 5 use orange for the switched-capacitor stage and red and blue for the two output cells and their controls. Fig. 6 repeats those colors at the marked operating points. Fig. 7 connects opposing paths to a green cancellation result, and Fig. 12 uses mostly black with selective blue annotations. Carry each comparison across all related panels.
+
+- **Opposing directions or conditions.** Pair red `#EE0000` with blue `#0000FF` for sourcing and sinking, opposite tank voltages, write and read, image and desired tones, or the original and compensated response. Assign each color once. Match the port, path arrow, trace and nearest value. Red can identify a normal sourcing current.
+- **Parallel energy paths or sequential samples.** Pair orange `#EA700D` and blue for the reset and signal samples. For a shared switched-capacitor front end with two legs, keep the front end orange and follow the red and blue legs through clocks and currents. If a panel compares schemes as well, use a line style for the second variable. Avoid giving one color two meanings within a signal chain.
+- **A single mechanism.** Keep the circuit black and the tracked path blue. Introduce red when the reader needs to locate an opposing action, residual or failure. Use arrow weight to separate signal and current, leaving the supply rail black.
+- **Proof at publication width.** Cover the legend and follow one quantity across views. Check again in grayscale using direct labels, dashes, squares or circles. Keep red fills small enough for the trace to remain visible. Use `palette.json` and respect the author's approved color assignments.
+
 ## Geometry in points at print
 
 | Part | Starting geometry |

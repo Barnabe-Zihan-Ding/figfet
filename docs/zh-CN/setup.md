@@ -69,3 +69,12 @@ python skills/ic-paper-figures/scripts/render.py --check --proof-px 880 build/co
 | 需要绘制实测结果 | 请提供原始数值、单位和测试条件。画廊中的数据仅用于示意。 |
 
 只渲染来源可信的演示文稿。用本地办公软件处理第三方幻灯片前，先检查文件。
+
+## 单独输出子图
+
+按标题或字母选定一幅或多幅子图。`--columns both` 生成单栏和双栏两版，输出按实际印刷宽度设置。参见[独立子图与手工改稿](references/panels.md)。
+
+```sh
+python skills/ic-paper-figures/scripts/studio.py --only vco --panel list
+python skills/ic-paper-figures/scripts/studio.py build/tank --only vco --panel a --columns both --render
+```

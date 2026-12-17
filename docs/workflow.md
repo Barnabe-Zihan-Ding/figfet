@@ -23,3 +23,12 @@ The three choices on the left feed the same drawing. The center shows placement,
 Once the agent returns a comparison sheet, choose a version and identify one change. For example, “Keep B. Move the clock label off the gate lead and retain the time scale.” The alternatives stay separate from the revised drawing.
 
 For reproducible command-line examples, see [the setup guide](setup.md) and [layout presets](../gallery/options/README.md).
+
+## Standalone panels
+
+Select one or more views by letter. `--columns both` produces native pages at the two print widths. See [individual panels and custom revisions](../skills/ic-paper-figures/references/panels.md).
+
+```sh
+python skills/ic-paper-figures/scripts/studio.py --only vco --panel list
+python skills/ic-paper-figures/scripts/studio.py build/tank --only vco --panel a --columns both --render
+```

@@ -10,6 +10,14 @@ python skills/ic-paper-figures/scripts/studio.py build --category power
 
 All drawings use editable PowerPoint groups. Values come from analytical models or synthetic examples.
 
+## Switched-capacitor divider with interleaved buck stages
+
+[![Switched-capacitor divider with interleaved buck stages](../examples/multiphase.png)](../examples/multiphase.pdf)
+
+[PowerPoint](../examples/multiphase.pptx) · [PDF](../examples/multiphase.pdf) · [PNG](../examples/multiphase.png) · [multiphase source](../skills/ic-paper-figures/scripts/multiphase.py)
+
+An ideal 2:1 stage feeds two buck legs from 4 V. At 2 MHz and 3/8 duty, each 1 µH branch carries 468.75 mA peak-to-peak ripple. A half-period shift reduces the sum to 187.50 mA peak to peak. Both currents feed one output.
+
 ## Ripple cancellation in a two-phase buck
 
 [![Ripple cancellation in a two-phase buck](../examples/interleaved.png)](../examples/interleaved.pdf)
@@ -24,7 +32,7 @@ Each current keeps its color through both switching states. With equal uncoupled
 
 [PowerPoint](../examples/hybrid.pptx) · [PDF](../examples/hybrid.pdf) · [PNG](../examples/hybrid.png) · [hybrid source](../skills/ic-paper-figures/scripts/power.py)
 
-A 2:1 switched-capacitor divider feeds independently regulated buck cells.
+Each buck leg regulates a separate output from a shared 2.4 V rail. The ideal duties of 0.75 and 0.50 give 1.8 and 1.2 V. Trace each feedback wire to its own driver and check that the two load powers add to 960 mW.
 
 ## Energy transfer and ripple
 

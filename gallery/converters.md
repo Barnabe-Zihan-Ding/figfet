@@ -10,6 +10,14 @@ python skills/ic-paper-figures/scripts/studio.py build --category converters
 
 All drawings use editable PowerPoint groups. Values come from analytical models or synthetic examples.
 
+## First-order noise-shaping SAR
+
+[![First-order noise-shaping SAR](../examples/ns_sar.png)](../examples/ns_sar.pdf)
+
+[PowerPoint](../examples/ns_sar.pptx) · [PDF](../examples/ns_sar.pdf) · [PNG](../examples/ns_sar.png) · [ns_sar source](../skills/ic-paper-figures/scripts/ns_sar.py)
+
+A 5-bit conversion starts at 21.10 LSB with 0.25 LSB of stored residue. The five comparisons give 10101. Subtract the code center of 21.50 LSB to recover the next residue of −0.15 LSB. The red squares and blue circles compare integrated error power with a white-error model. At OSR 16 the difference is 18.92 dB.
+
 ## Differential SAR conversion
 
 [![Differential SAR conversion](../examples/adc_system.png)](../examples/adc_system.pdf)
@@ -40,7 +48,7 @@ Trace a six-bit conversion from a held voltage through the comparator decisions 
 
 [PowerPoint](../examples/pipeline.pptx) · [PDF](../examples/pipeline.pdf) · [PNG](../examples/pipeline.png) · [pipeline source](../skills/ic-paper-figures/scripts/converters.py)
 
-Connect stage boundaries to the piecewise transfer of the 1.5-bit stage.
+Follow the same sample across eight 1.5-bit stages. At an input of +0.41 the first residue is −0.18. Align each subcode with the 2-bit flash result before combining them into the 10-bit output 721.
 
 ## Two-phase multiplying DAC
 

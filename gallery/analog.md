@@ -10,6 +10,22 @@ python skills/ic-paper-figures/scripts/studio.py build --category analog
 
 All drawings use editable PowerPoint groups. Values come from analytical models or synthetic examples.
 
+## LC oscillator tuning and phase noise
+
+[![LC oscillator tuning and phase noise](../examples/vco.png)](../examples/vco.pdf)
+
+[PowerPoint](../examples/vco.pptx) · [PDF](../examples/vco.pdf) · [PNG](../examples/vco.png) · [vco source](../skills/ic-paper-figures/scripts/vco.py)
+
+The selected capacitor bank and tuning voltage set the 4.983 GHz carrier. Follow the red and blue node voltages to the complementary branch currents. The separate phase-noise model integrates from 100 kHz to 10 MHz.
+
+## Differential Class-AB OTA and load drive
+
+[![Differential Class-AB OTA and load drive](../examples/class_ab.png)](../examples/class_ab.pdf)
+
+[PowerPoint](../examples/class_ab.pptx) · [PDF](../examples/class_ab.pdf) · [PNG](../examples/class_ab.png) · [class_ab source](../skills/ic-paper-figures/scripts/class_ab.py)
+
+At 4 ns the sourcing and sinking devices each conduct 120 µA, four times the 30 µA idle current. The output-cell model uses prescribed complementary gate voltages. The common-mode sensing path is shown separately from the differential load response.
+
 ## Charge-pump PLL and edge alignment
 
 [![Charge-pump PLL and edge alignment](../examples/pll.png)](../examples/pll.pdf)
@@ -56,7 +72,7 @@ The two phases reverse a constant offset. Changing duty away from 50% leaves a p
 
 [PowerPoint](../examples/ota.pptx) · [PDF](../examples/ota.pdf) · [PNG](../examples/ota.png) · [ota source](../skills/ic-paper-figures/scripts/analog.py) · [Pin map](../examples/ota.json)
 
-Read the same two high-impedance nodes in the transistor view, model and gain curves.
+The first-stage node drives M6 and one plate of the Miller capacitor. Moving from 0 to 2 pF shifts the lower pole from 636.6 to 15.1 kHz and the upper pole from 7.96 to 29.50 MHz in the two-node model.
 
 ## Current steering
 

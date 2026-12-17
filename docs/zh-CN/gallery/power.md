@@ -10,6 +10,14 @@ python skills/ic-paper-figures/scripts/studio.py build --category power
 
 所有图都可在 PowerPoint 中分组编辑。示例采用解析模型或合成数据。
 
+## 开关电容分压与交错降压
+
+[![开关电容分压与交错降压](../../../examples/multiphase.png)](../../../examples/multiphase.pdf)
+
+[可编辑 PPTX](../../../examples/multiphase.pptx) · [PDF](../../../examples/multiphase.pdf) · [PNG](../../../examples/multiphase.png) · [生成代码](../../../skills/ic-paper-figures/scripts/multiphase.py)
+
+理想 2:1 前级给两个降压桥臂供电，母线为 4 V。开关频率 2 MHz、占空比 3/8，每个 1 µH 支路的纹波峰峰值为 468.75 mA。两路相差半周期，共用输出端的合成电流纹波为 187.50 mA。
+
 ## 双相交错降压变换器的纹波抵消
 
 [![双相交错降压变换器的纹波抵消](../../../examples/interleaved.png)](../../../examples/interleaved.pdf)
@@ -24,7 +32,7 @@ python skills/ic-paper-figures/scripts/studio.py build --category power
 
 [可编辑 PPTX](../../../examples/hybrid.pptx) · [PDF](../../../examples/hybrid.pdf) · [PNG](../../../examples/hybrid.png) · [生成代码](../../../skills/ic-paper-figures/scripts/power.py)
 
-共享开关电容分压级，两路降压级各自闭环。
+两个独立降压单元共用 2.4 V 母线。理想占空比 0.75 和 0.50 分别对应 1.8 V 和 1.2 V。沿每条反馈线找到各自的驱动器，两个负载合计消耗 960 mW。
 
 ## 能量传递与电感纹波
 

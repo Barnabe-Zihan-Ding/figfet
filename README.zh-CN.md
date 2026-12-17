@@ -21,7 +21,7 @@
   <a href="README.md">English</a> &nbsp;·&nbsp;
   <a href="#安装">安装</a> &nbsp;·&nbsp;
   <a href="docs/zh-CN/gallery/README.md">分类画廊</a> &nbsp;·&nbsp;
-  <a href="gallery/IC-Paper-Figures.pdf">34 张矢量图册</a> &nbsp;·&nbsp;
+  <a href="gallery/IC-Paper-Figures.pdf">39 张图册</a> &nbsp;·&nbsp;
   <a href="docs/zh-CN/gallery/options.md">多版对照</a> &nbsp;·&nbsp;
   <a href="https://github.com/Barnabe-Zihan-Ding/figfet/releases/latest">下载</a>
 </p>
@@ -33,15 +33,11 @@
 
 [静态流程图](docs/media/workflow.png) · [各模块如何配合](docs/zh-CN/workflow.md) · [动图源码](tools/demo.py)
 
-## 从像素阵列到两次采样
+## 精选作品
 
-> 画一张双栏图。左边展开堆叠式传感器，右边从一个 4T 像素追到列采样电容。让读者一眼看出，复位和信号各在哪个时刻采样。
+[![堆叠式传感器、低中频接收机与 PAM4 链路](docs/media/selected.png)](gallery/IC-Paper-Figures.pdf)
 
-[![堆叠式传感器、四管像素与相关双采样时序](examples/imager.png)](examples/imager.pdf)
-
-[可编辑 PPTX](examples/imager.pptx) · [矢量 PDF](examples/imager.pdf) · [生成代码](skills/ic-paper-figures/scripts/imager.py) · [浏览传感器与版图](docs/zh-CN/gallery/physical.md)
-
-橙色和蓝色分别标出复位与信号采样。两条支路、对应的采样窗口和列电压上的采样点一一对应。芯片分层、像素电路和时序均由原生 PowerPoint 对象组成，能单独调整。
+[堆叠式传感器](examples/imager.pdf) · [镜像抑制](examples/quadrature.pdf) · [PAM4 采样裕量](examples/link.pdf) · [下载可编辑原图](https://github.com/Barnabe-Zihan-Ding/figfet/releases/latest/download/FigFET-editable-examples.zip)
 
 ## 安装
 
@@ -56,9 +52,23 @@ python -m pip install python-pptx==1.0.2
 
 新开一个会话，附上网表、草图或数据。调用名保留为 `ic-paper-figures`，可以用中文提需求，所有图内文字都用英文。
 
-> 用 $ic-paper-figures 画这张电路的两种开关状态。两幅图的器件位置对齐，标出每一相的电流路径，按 177.8 mm 双栏宽度给我三种构图。
+## 一个需求，三种构图
 
-开放式绘图默认比较三版。回复一个字母，智能体会继续改你选中的那版。例如[这三张 ADC 结果图](gallery/options/adc/compare.pdf)用同一组数据，分别突出综合性能、频谱和静态线性度。
+> 用 $ic-paper-figures 把这组 ADC 数据画成双栏图。频谱里要能看清限制 SFDR 的杂散，同时保留动态性能、DNL 和 INL。先给我三个版本。
+
+[![对照同一组数据，选择频谱优先的 B 版](docs/media/layouts.png)](docs/zh-CN/gallery/options.md)
+
+三版使用同一组数据。这里选择 B 版，让频谱占满上排，三次谐波就有了单独标注的空间。
+
+[编辑 B 版](gallery/options/adc/performance_B.pptx) · [查看矢量图](gallery/options/adc/performance_B.pdf) · [对比 ADC 和稳压器的三种构图](docs/zh-CN/gallery/options.md)
+
+## 单独导出子图
+
+> 把流水线 ADC 的 (a) 取出来，单栏和双栏各给一版，去掉 (a)，保留可编辑的器件与连线。
+
+宽版保留横向信号流，窄版分两行排布八级电路。支持按字母多选，也能一次导出全部子图。
+
+[子图用法](docs/zh-CN/references/panels.md) · [下载单栏和双栏子图](https://github.com/Barnabe-Zihan-Ding/figfet/releases/latest/download/FigFET-panels.zip)
 
 ## 分类画廊
 
@@ -68,18 +78,18 @@ python -m pip install python-pptx==1.0.2
 
 | [数据转换器](docs/zh-CN/gallery/converters.md) | [模拟与射频电路](docs/zh-CN/gallery/analog.md) |
 |:---|:---|
-| [![差分 SAR 的逐次逼近过程](docs/media/collections/converters.png)](docs/zh-CN/gallery/converters.md) | [![电荷泵锁相环与边沿对齐](docs/media/collections/analog.png)](docs/zh-CN/gallery/analog.md) |
-| **7 张** · 逐次逼近、动态比较、流水线与电荷注入 | **7 张** · 锁相、正交失配、共模反馈、滤波与补偿 |
+| [![噪声整形 SAR](docs/media/collections/converters.png)](docs/zh-CN/gallery/converters.md) | [![交叉耦合 LC 振荡器](docs/media/collections/analog.png)](docs/zh-CN/gallery/analog.md) |
+| **8 张** · 噪声整形、逐次逼近、流水线与采样 | **9 张** · LC 调谐、推挽驱动、锁相、接收机与滤波 |
 
 | [电源管理](docs/zh-CN/gallery/power.md) | [性能结果与统计](docs/zh-CN/gallery/results.md) |
 |:---|:---|
-| [![双相交错降压变换器的纹波抵消](docs/media/collections/power.png)](docs/zh-CN/gallery/power.md) | [![112 Gb/s PAM4 链路的采样裕量](docs/media/collections/results.png)](docs/zh-CN/gallery/results.md) |
-| **6 张** · 交错并联、混合变换、死区与稳压器响应 | **8 张** · 四电平信号、频谱、建立、失配与功耗分布 |
+| [![交错式混合变换器](docs/media/collections/power.png)](docs/zh-CN/gallery/power.md) | [![112 Gb/s PAM4 眼图](docs/media/collections/results.png)](docs/zh-CN/gallery/results.md) |
+| **7 张** · 交错并联、混合变换、死区与稳压器响应 | **8 张** · 四电平信号、频谱、建立、失配与功耗分布 |
 
 | [传感器与版图](docs/zh-CN/gallery/physical.md) | [数字时序与器件符号](docs/zh-CN/gallery/library.md) |
 |:---|:---|
-| [![堆叠式 CMOS 图像传感器与相关双采样](docs/media/collections/physical.png)](docs/zh-CN/gallery/physical.md) | [![传输门与上升沿触发寄存器](docs/media/collections/library.png)](docs/zh-CN/gallery/library.md) |
-| **3 张** · 芯片堆叠、器件剖面与电容匹配 | **3 张** · 寄存器、可复用器件符号与标注线宽 |
+| [![4T 像素与列采样](docs/media/collections/physical.png)](docs/zh-CN/gallery/physical.md) | [![6T SRAM 位单元与噪声容限](docs/media/collections/library.png)](docs/zh-CN/gallery/library.md) |
+| **3 张** · 芯片堆叠、器件剖面与电容匹配 | **4 张** · SRAM、寄存器、器件符号与标注线宽 |
 
 ## 直接用 Python 出图
 
@@ -88,6 +98,7 @@ python -m pip install python-pptx==1.0.2
 ```sh
 python skills/ic-paper-figures/scripts/studio.py --list
 python skills/ic-paper-figures/scripts/studio.py build/adc --only performance --variants --render
+python skills/ic-paper-figures/scripts/studio.py build/panels --only pipeline --panel a --columns both --render
 ```
 
 打开 `build/adc/compare.pptx` 可以同时看三版，单图另存。ADC 性能图与 LDO 节点响应图有内置三版命令。其他题材由智能体根据电路构图，再用[对照页工具](docs/zh-CN/references/briefs.md#比较多种构图)汇总。

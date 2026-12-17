@@ -22,7 +22,7 @@ from draw_examples import rgb
 from performance import _fft
 from symbols import (
     BLUE,
-    ORANGE,
+    RED,
     INK,
     GRID,
     canvas,
@@ -174,7 +174,7 @@ def _phasor(root):
     end = (left + 2 * b.real * (right - left), top - 2 * b.imag * (right - left))
     arrow(g, (left, top), (right, top), INK, 1.53, 5.65)
     arrow(g, (right, top), end, BLUE, 1.53, 5.65)
-    arrow(g, (left, top), end, ORANGE, 1.76, 5.65)
+    arrow(g, (left, top), end, RED, 1.76, 5.65)
     circle(g, left, top, 1.5, INK, INK, "Origin")
     label(g, 411, 30, "I contribution", INK)
     label(g, 438, 71, "Q contribution", BLUE)
@@ -183,8 +183,8 @@ def _phasor(root):
     path(g, arc, INK, 0.71, "Phase error")
     label(g, 398, 65, "φ")
     arrow(g, (402, 62), (414, 52), INK, 0.6, 3.2)
-    label(g, 352, 74, "Residual β", ORANGE)
-    arrow(g, (350, 67), (350, 55), ORANGE, 0.61, 3.2)
+    label(g, 352, 74, "Residual β", RED)
+    arrow(g, (350, 67), (350, 55), RED, 0.61, 3.2)
     _equation(g, 410, 98, "α", "+", "−jφ")
     _equation(g, 410, 116, "β", "−", "jφ")
     irr = rejection(GAIN_DB, PHASE_DEG)
@@ -211,7 +211,7 @@ def _plot(root):
         if d > -120:
             line(g, (36, y(d)), (312, y(d)), GRID, 0.38)
         label(g, 23, y(d), str(d).replace("-", "−"), size=7.1)
-    for side, ink in [(-1, ORANGE), (1, BLUE)]:
+    for side, ink in [(-1, RED), (1, BLUE)]:
         pts = [(x(f), y(d)) for f, d in data if f * side >= 0]
         path(g, pts, ink, 0.52, "Image" if side < 0 else "Wanted")
     path(g, [(36, 180), (312, 180), (312, 291), (36, 291), (36, 180)], INK, 0.82, "Frame")
@@ -220,7 +220,7 @@ def _plot(root):
     dashed(g, (x(8), y(0)), (174, y(0)), INK)
     arrow(g, (174, y(0)), (174, y(-irr)), INK, 0.7, 3.8, True)
     label(g, 204, 200, f"{irr:.2f} dB")
-    label(g, 105, 197, "Image", ORANGE, size=8.3)
+    label(g, 105, 197, "Image", RED, size=8.3)
     label(g, 285, 197, "Wanted", BLUE, size=8.3)
     label(g, 10, 235, "Magnitude (dBc)").rotation = 270
     label(g, 174, 313, "Complex IF frequency (MHz)")
@@ -263,7 +263,7 @@ def _map(root):
     px, py = x(PHASE_DEG), y(GAIN_DB)
     dashed(g, (350, py), (px, py), INK, 0.65)
     dashed(g, (px, py), (px, 291), INK, 0.65)
-    circle(g, px, py, 2.85, ORANGE, INK, "Selected mismatch")
+    circle(g, px, py, 2.85, RED, INK, "Selected mismatch")
     for k, ink in enumerate(shades):
         b = 291 - k * 12.33
         path(

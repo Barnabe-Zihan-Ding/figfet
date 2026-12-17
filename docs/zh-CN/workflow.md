@@ -23,3 +23,12 @@
 收到对照页后，选定一版并说明要改的地方。例如，“保留 B 版。把时钟标签移开，别压住栅极引线，时间刻度保持不变。” 原来的候选方案会和修订稿分开保存。
 
 如需通过命令行复现示例，可查阅[安装与配置](setup.md)和[多版构图对照](gallery/options.md)。
+
+## 单独输出子图
+
+按标题或字母选定一幅或多幅子图。`--columns both` 生成单栏和双栏两版，输出按实际印刷宽度设置。参见[独立子图与手工改稿](references/panels.md)。
+
+```sh
+python skills/ic-paper-figures/scripts/studio.py --only vco --panel list
+python skills/ic-paper-figures/scripts/studio.py build/tank --only vco --panel a --columns both --render
+```

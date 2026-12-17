@@ -213,87 +213,193 @@ GREY2 = "7F7F7F"
 
 
 def hybrid():
-    """Fixed 2:1 front end and two independent ideal PWM step-down cells."""
-    prs, g = canvas(248)
-    q = group(g, "Two-phase divider")
-    label(q, 73, 8, "2:1 SC divider", size=8.6)
-    line(q, (73, 28), (83, 28), INK, 1.45, "Supply rail")
-    label(q, 78, 19, sub("V", "IN"))
-    y0 = 28
-    for j, y in enumerate((47, 96, 146, 195)):
-        line(q, (78, y0), (78, y - 8))
-        switch(q, 78, y, False, True)
-        label(q, 94, y, sub("Φ", str(1 + (j % 2))), BLUE)
-        y0 = y + 8
-    line(q, (78, 203), (78, 218))
-    ground(q, 78, 218)
-    for y in [72, 171]:
-        dot(q, 78, y, BLUE)
-        line(q, (28, y), (78, y), BLUE)
-    cap(q, 28, 121, True, BLUE)
-    line(q, (28, 72), (28, 118.4), BLUE)
-    line(q, (28, 123.6), (28, 171), BLUE)
-    label(q, 14, 121, sub("C", "F"), BLUE)
-    line(q, (78, 121), (148, 121))
-    for x in [78, 117, 148]:
-        dot(q, x, 121)
-    label(q, 113, 110, sub("V", "X"), BLUE)
-    line(q, (117, 121), (117, 168.4))
-    cap(q, 117, 171)
-    line(q, (117, 173.6), (117, 218))
-    ground(q, 117, 218)
-    label(q, 130, 171, sub("C", "X"))
-    label(q, 76, 238, sub("V", "X") + sub(" ≈ V", "IN") + [(" / 2", 0)], BLUE)
-    q = group(g, "Shared intermediate bus")
-    line(q, (148, 28), (148, 143))
-    label(q, 236, 8, "Synchronous buck cells", size=8.6)
-    label(q, 412, 8, "Independent voltage loops", size=8.6)
-    for i, y in enumerate([28, 143], 1):
+    """2:1 flying-capacitor divider and two closed, ideal buck loops.
+
+    D is the high-side duty. The composite PWM and level-shifting driver
+    provides complementary gates with zero dead time. The error amplifier
+    raises D for positive reference error. Aligned carriers, stiff VX, CCM,
+    negligible output ripple and lossless conversion are assumed. The NMOS
+    high-side source is at SW. Gates need a supply above VX in the on state.
+    """
+    prs, root = canvas(364)
+    power = group(root, "(a) Dual-output hybrid converter")
+    q = group(power, "Two-phase switched-capacitor divider")
+    label(q, 63, 10, "2:1 SC divider", size=8.4)
+    vin = 4.8
+    vx = vin / 2
+    freq, inductance = 2e6, 1.5e-6
+    period = 1e9 / freq
+    channels = []
+    for duty, rl, color in [(0.75, 4.5, BLUE), (0.5, 6.0, ORANGE)]:
+        vo = duty * vx
+        dc = vo / rl
+        ripple = (vx - vo) * duty / (inductance * freq)
+        if dc <= ripple / 2 or abs(ripple - vo * (1 - duty) / (inductance * freq)) > 1e-12:
+            raise ValueError("check CCM and volt-second balance")
+        channels.append((duty, rl, color, vo, dc, ripple))
+
+    line(q, (55, 32), (67, 32), INK, 1.45, "Supply rail")
+    label(q, 61, 23, sub("V", "IN") + [(f" = {vin:g} V", 0)])
+    prev = 32
+    for j, y in enumerate([49, 89, 129, 169]):
+        line(q, (61, prev), (61, y - 8))
+        switch(q, 61, y, False, True)
+        label(q, 76, y, sub("Φ", str(1 + j % 2)))
+        prev = y + 8
+    line(q, (61, 177), (61, 193))
+    ground(q, 61, 193)
+    for y in [69, 149]:
+        line(q, (28, y), (61, y))
+        dot(q, 61, y)
+    cap(q, 28, 109)
+    line(q, (28, 69), (28, 106.4))
+    line(q, (28, 111.6), (28, 149))
+    label(q, 14, 109, sub("C", "F"))
+    label(q, 19, 69, "A")
+    label(q, 19, 149, "B")
+    line(q, (61, 109), (127, 109))
+    for x in [61, 96, 127]:
+        dot(q, x, 109)
+    line(q, (96, 109), (96, 146.4))
+    cap(q, 96, 149)
+    line(q, (96, 151.6), (96, 193))
+    ground(q, 96, 193)
+    label(q, 109, 149, sub("C", "X"))
+    label(q, 100, 101, sub("V", "X") + [(f" = {vx:g} V", 0)])
+    label(q, 62, 210, sub("V", "X") + sub(" = V", "IN") + [(" / 2", 0)])
+    line(q, (127, 24), (127, 134))
+
+    for i, (duty, rl, c, vo, dc, ripple) in enumerate(channels, 1):
         k = str(i)
-        q = group(g, "Buck " + k)
-        line(q, (148, y), (193, y))
-        annotate(q, (160, y), (181, y), "current")
-        label(q, 171, y - 8, sub("I", "X" + k))
-        line(q, (193, y), (193, y + 12))
-        switch(q, 193, y + 20, False, True)
-        line(q, (193, y + 28), (193, y + 52))
-        switch(q, 193, y + 60, False, True)
-        line(q, (193, y + 68), (193, y + 78))
-        ground(q, 193, y + 78)
-        dot(q, 193, y + 40)
-        label(q, 173, y + 20, sub("D", "H" + k))
-        label(q, 173, y + 60, sub("D", "L" + k))
-        line(q, (193, y + 40), (218, y + 40))
-        coil(q, 234, y + 40)
-        label(q, 234, y + 25, sub("L", k))
-        label(q, 206, y + 29, sub("V", "SW" + k), size=7.35)
-        line(q, (250, y + 40), (325, y + 40))
-        for x in [263, 301]:
-            dot(q, x, y + 40)
-            gap = 2.6 if x == 263 else 13
-            line(q, (x, y + 40), (x, y + 62 - gap))
-            line(q, (x, y + 62 + gap), (x, y + 78))
-            ground(q, x, y + 78)
-        cap(q, 263, y + 62)
-        resistor(q, 301, y + 62)
-        label(q, 249, y + 62, sub("C", "O" + k))
-        label(q, 317, y + 62, sub("R", "L" + k))
-        label(q, 304, y + 30, sub("V", "O" + k))
-        circle(q, 325, y + 40)
-        q = group(g, "Controller " + k)
-        block(q, 342, y - 7, 153, 93)
-        label(q, 418, y + 4, sub("V", "O" + k) + [(" controller", 0)], size=8)
-        amp(q, 459, y + 41, -1, False, "EA")
-        for side, suffix in [(-1, "O" + k), (1, "REF" + k)]:
-            line(q, (459, y + 41 + side * 9), (483, y + 41 + side * 9))
-            circle(q, 483, y + 41 + side * 9)
-            label(q, 477, y + 41 + side * 19, sub("V", suffix), size=7.3)
-        arrow(q, (425, y + 41), (406, y + 41))
-        block(q, 370, y + 20, 36, 42)
-        label(q, 388, y + 34, "PWM", size=7.6)
-        label(q, 388, y + 46, "driver", size=7.5)
-        for side, suffix in [(-1, "H" + k), (1, "L" + k)]:
-            arrow(q, (370, y + 41 + side * 9), (349, y + 41 + side * 9))
-            label(q, 358, y + 41 + side * 19, sub("D", suffix), size=7.4)
-        label(q, 417, y + 75, sub("V", "O" + k) + sub(" ≈ D", k) + sub("V", "X"), BLUE, 7.55)
+        y = 24 + 110 * (i - 1)
+        q = group(power, "Synchronous buck " + k)
+        route(q, [(127, y), (261, y), (261, y + 13)])
+        arrow(q, (142, y), (170, y), INK, 1.05, 4.6)
+        label(q, 156, y - 8, sub("i", "X" + k))
+        hi = fet(group(q, "High-side NMOS"), 261, y + 21)
+        lo = fet(group(q, "Low-side NMOS"), 261, y + 63)
+        line(q, hi["S"], lo["D"])
+        line(q, lo["S"], (261, y + 80))
+        ground(q, 261, y + 80)
+        dot(q, 261, y + 42)
+        line(q, (261, y + 42), (283, y + 42))
+        coil(q, 299, y + 42)
+        label(q, 276, y + 30, sub("V", "SW" + k))
+        label(q, 300, y + 26, sub("L", k))
+        line(q, (315, y + 42), (449, y + 42))
+        for x in [338, 374]:
+            dot(q, x, y + 42)
+            gap = 2.6 if x == 338 else 13
+            line(q, (x, y + 42), (x, y + 63 - gap))
+            line(q, (x, y + 63 + gap), (x, y + 80))
+            ground(q, x, y + 80)
+        cap(q, 338, y + 63)
+        label(q, 324, y + 63, sub("C", "O" + k))
+        resistor(q, 374, y + 63)
+        label(q, 401, y + 63, sub("R", "L" + k) + [(f" = {rl:g} Ω", 0)])
+        dot(q, 408, y + 42)
+        line(q, (408, y + 42), (408, y + 21))
+        circle(q, 408, y + 21)
+        label(q, 408, y + 12, sub("V", "O" + k) + [(f" = {vo:g} V", 0)], c)
+        signal_path(q, [(326, y + 34), (366, y + 34)], c)
+        label(q, 346, y + 24, sub("i", "L" + k), c)
+        q = group(power, "Negative feedback " + k)
+        ea = amp(q, 449, y + 51, 1, False, "EA")
+        line(q, (432, y + 60), ea["+"])
+        circle(q, 432, y + 60)
+        label(q, 435, y + 74, sub("V", "REF" + k))
+        arrow(q, (417, y + 42), (442, y + 42), c, 0.88, 4.0)
+        block(q, 162, y + 11, 48, 62)
+        label(q, 186, y + 29, "PWM")
+        label(q, 186, y + 40, "driver")
+        for p, s, d in [(hi, "H", 21), (lo, "L", 63)]:
+            line(q, (210, y + d), p["G"])
+            label(q, 227, y + d - 9, sub("D", s + k), c)
+        # Cross the power rail without a junction when returning to the PWM input.
+        route(q, [ea["out"], (494, y + 51), (494, y - 14), (186, y - 14), (186, y + 3)], c)
+        arrow(q, (186, y + 3), (186, y + 11), c)
+        arrow(q, (399, y - 14), (353, y - 14), c, 1.06, 4.8)
+        label(q, 376, y - 5, sub("V", "C" + k), c)
+        label(q, 186, y + 56, sub("D", k) + [(f" = {100 * duty:.0f}%", 0)], c)
+
+    label(power, 252, 226, "(a)  Dual-output hybrid converter", size=8.5)
+    waves = group(root, "(b) PWM commands and inductor currents")
+    flow = group(root, "(c) Ideal power split")
+
+    def tx(t):
+        return 40 + 115 * t
+
+    def iy(i):
+        return 331 - 95 * i
+
+    for t in range(3):
+        dashed(waves, (tx(t), 238), (tx(t), 333), "AFAFAF", 0.5)
+        label(waves, tx(t), 340, str(int(t * period)), size=7)
+    for i, (duty, _, c, vo, dc, ripple) in enumerate(channels, 1):
+        y = 248 + 16 * (i - 1)
+        k = str(i)
+        pts = []
+        amps = []
+        for j in range(2):
+            x1, x2, x3 = tx(j), tx(j + duty), tx(j + 1)
+            pts.extend(
+                [(x1, y), (x1, y - 9), (x2, y - 9), (x2, y), (x3, y)]
+                if j == 0
+                else [(x1, y - 9), (x2, y - 9), (x2, y), (x3, y)]
+            )
+            amps.extend([(x1, iy(dc - ripple / 2)), (x2, iy(dc + ripple / 2))])
+            dashed(waves, (x2, y), (x2, iy(dc + ripple / 2)), c, 0.45)
+            label(waves, (x1 + x2) / 2, y - 4, f"{duty * period:g} ns", c, size=7)
+        amps.append((tx(2), iy(dc - ripple / 2)))
+        label(waves, 20, y - 4, sub("D", "H" + k), c)
+        path(waves, pts, c, 1.12, "High-side command " + k)
+        label(waves, 20, iy(dc), sub("i", "L" + k), c)
+        dashed(waves, (tx(0), iy(dc)), (tx(2), iy(dc)), c, 0.48)
+        path(waves, amps, c, 1.16, "Inductor current " + k)
+        label(waves, 290, iy(dc), f"{dc * 1000:g} mA", c)
+    line(waves, (tx(0), 332), (tx(2), 332), INK, 0.72, "Time axis")
+    label(waves, 292, 340, "t (ns)")
+    label(waves, 153, 355, "(b)  PWM commands and inductor currents", size=8.4)
+
+    # Vertical ribbon thickness carries power. Both branches use identical
+    # interpolation on their two edges, so the thickness stays exact.
+    powers = [v * i for _, _, _, v, i, _ in channels]
+    total = sum(powers)
+    label(flow, 405, 242, "Lossless conversion")
+    y0 = 268
+    band = 42
+    block(flow, 321, y0, 4, band, c=INK, fill=INK)
+    label(flow, 344, 253, sub("P", "IN") + [(f" = {1000 * total:.0f} mW", 0)])
+    for i, watts in enumerate(powers):
+        c = channels[i][2]
+        yc = [268, 316][i]
+        width = band * watts / total
+        curve = []
+        for n in range(61):
+            f = n / 60
+            t = f * f * (3 - 2 * f)
+            curve.append((325 + 81 * f, y0 + (yc - width / 2 - y0) * t))
+        poly = curve + [(x, y + width) for x, y in curve[::-1]]
+        fill = ["DCDCFF", "FFE4C9"][i]
+        path(flow, poly, fill, 0.01, "Branch power " + str(i + 1), True)
+        for row in (curve, [(x, y + width) for x, y in curve]):
+            path(flow, row, c, 0.56, "Stream boundary")
+        block(flow, 406, yc - width / 2, 4, width, c=c, fill=c)
+        label(
+            flow, 454, yc - 6, sub("P", "O" + str(i + 1)) + [(f" = {watts * 1000:.0f} mW", 0)], c
+        )
+        vo, dc = channels[i][3:5]
+        label(flow, 454, yc + 7, f"{vo:g} V × {1000 * dc:g} mA")
+        y0 += width
+    label(
+        flow,
+        403,
+        339,
+        sub("f", "SW")
+        + [(f" = {freq / 1e6:g} MHz     ", 0)]
+        + sub("L", "1")
+        + sub(" = L", "2")
+        + [(f" = {inductance * 1e6:g} µH", 0)],
+    )
+    label(flow, 405, 355, "(c)  Ideal power split", size=8.4)
     return prs

@@ -14,8 +14,15 @@ Identify the **subject**, the **event or comparison**, and **what must be visibl
 
 Use the nearest starting point from the table. Combine or redraw as needed. None of the example diagrams identifies an unspecified user's design. A new charge pump, PLL, bandgap or switched network can use the shared symbols and plot helpers without a dedicated template.
 
+If the author names an individual panel, a set of views or a new column width, follow [standalone panels](panels.md) on the selected revision.
+
 | What the author means | Best starting point | Keep visible |
 |---|---|---|
+| “Show where the previous conversion error goes and how it changes noise in band.” | `ns_sar` | Match the feedback sign to the residue definition. Show the trial levels, noise transfer and integrated power over the same band. |
+| “Show the tuning range, the selected band and the noise at that bias.” | `vco` | Trace the tank and bank code to the selected point. Distinguish offset frequency from carrier frequency and state the jitter integration band. |
+| “Show why a small bias current can still drive a large load.” | `class_ab` | Mark one instant and draw the active source and sink. Match the current arrows, load polarity and feedback return. |
+| “How do the flying capacitor and two buck legs share a load?” | `multiphase` | Show the intermediate rail, shared output, phase offset and sum of the two inductor currents. Use hybrid for independent outputs. |
+| “Why is read stability lower than hold stability, and when can we sense the bit?” | `sram` | Link the selected cell and its access devices to mirrored transfer curves, margin squares and precharge, word line, sense and write events. |
 | “Show how a selected pixel reaches the two sampling capacitors.” | `imager` | Stacked sensor, 4T pixel, electron transfer, column follower and reset and signal samples |
 | “Which capacitor moves after each SAR decision?” | `adc_system` | Differential arrays, midrail initialization, bit sequence and a zoom of the final comparisons |
 | “Why are there two short pulses when the PLL is locked?” | `pll` | Integer-N charge-pump PLL |

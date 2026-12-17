@@ -21,8 +21,8 @@
   <a href="README.zh-CN.md">简体中文</a> &nbsp;·&nbsp;
   <a href="#install">Install</a> &nbsp;·&nbsp;
   <a href="gallery/README.md">Gallery</a> &nbsp;·&nbsp;
-  <a href="gallery/IC-Paper-Figures.pdf">34 print proofs</a> &nbsp;·&nbsp;
-  <a href="gallery/options/README.md">Layout options</a> &nbsp;·&nbsp;
+  <a href="gallery/IC-Paper-Figures.pdf">39 proofs</a> &nbsp;·&nbsp;
+  <a href="gallery/options/README.md">Layouts</a> &nbsp;·&nbsp;
   <a href="https://github.com/Barnabe-Zihan-Ding/figfet/releases/latest">Downloads</a>
 </p>
 
@@ -33,15 +33,11 @@
 
 [Static view](docs/media/workflow.png) · [How the modules work](docs/workflow.md) · [Animation source](tools/demo.py)
 
-## From pixel array to sampled voltage
+## Selected works
 
-> Draw a two-column figure of a stacked sensor. Explode the die stack on the left. Follow one 4T pixel to both column capacitors on the right and show when each capacitor samples the column voltage.
+[![Exploded imager stack, low-IF receiver with image spur and a PAM4 eye with timing margin](docs/media/selected.png)](gallery/IC-Paper-Figures.pdf)
 
-[![Exploded sensor stack, four-transistor pixel and correlated double sampling](examples/imager.png)](examples/imager.pdf)
-
-[Edit the PPTX](examples/imager.pptx) · [Vector PDF](examples/imager.pdf) · [Generator](skills/ic-paper-figures/scripts/imager.py) · [Sensors and layout](gallery/physical.md)
-
-Orange identifies the reset sample and blue the signal sample. Follow either switch to its timing window and the voltage it captures. The die layers, transistor groups and timing traces can all be edited independently in PowerPoint.
+[Stacked sensor](examples/imager.pdf) · [Image rejection](examples/quadrature.pdf) · [PAM4 timing](examples/link.pdf) · [Editable originals](https://github.com/Barnabe-Zihan-Ding/figfet/releases/latest/download/FigFET-editable-examples.zip)
 
 ## Install
 
@@ -56,9 +52,23 @@ Use the Python environment your agent will run. For PDF and PNG export, install 
 
 Start a new session with your pin list, sketch or data. The skill identifier is `ic-paper-figures`.
 
-> Use $ic-paper-figures to draw the two switching states in this circuit. Align the devices across both panels, mark the paths that carry current and show three layouts at 177.8 mm.
+## One prompt, three layouts
 
-For an open design, compare the alternatives at the same physical width. Reply with a letter to refine only that version. For example, [these three ADC layouts](gallery/options/adc/compare.pdf) use identical samples and give different amounts of space to the spectrum and linearity plots.
+> Use $ic-paper-figures to plot my ADC data across two columns. Make the spur that limits SFDR easy to find. Keep the dynamic performance, DNL and INL. Show three options.
+
+[![The same ADC data in three arrangements, with the spectrum-first option selected](docs/media/layouts.png)](gallery/options/README.md)
+
+All three layouts use the same samples. In B, the spectrum spans the top row and leaves room to mark the third harmonic.
+
+[Edit B](gallery/options/adc/performance_B.pptx) · [Vector PDF](gallery/options/adc/performance_B.pdf) · [Compare ADC and LDO layouts](gallery/options/README.md)
+
+## Export a single panel
+
+> Take panel (a) from the pipeline ADC. Give me single- and double-column versions without the panel letter. Keep the blocks and wires editable.
+
+The wide version runs left to right. The narrow version folds the eight stages into two rows. Select one letter, several or all.
+
+[Panel guide](skills/ic-paper-figures/references/panels.md) · [Download both widths](https://github.com/Barnabe-Zihan-Ding/figfet/releases/latest/download/FigFET-panels.zip)
 
 ## Explore the gallery
 
@@ -68,18 +78,18 @@ Each drawing includes an editable slide, vector proof, PNG and generator. The ex
 
 | [Data converters](gallery/converters.md) | [Analog and RF circuits](gallery/analog.md) |
 |:---|:---|
-| [![Differential SAR conversion](docs/media/collections/converters.png)](gallery/converters.md) | [![Charge-pump PLL and edge alignment](docs/media/collections/analog.png)](gallery/analog.md) |
-| **7 figures** · SAR switching, comparison, pipelining and charge injection | **7 figures** · PLL timing, I/Q imbalance, CMFB, filtering and compensation |
+| [![Noise-shaping SAR](docs/media/collections/converters.png)](gallery/converters.md) | [![Cross-coupled LC oscillator](docs/media/collections/analog.png)](gallery/analog.md) |
+| **8 figures** · Noise shaping, SAR switching, pipelines and sampling | **9 figures** · LC tuning, Class-AB drive, PLLs, receivers and filters |
 
 | [Power management](gallery/power.md) | [Performance and statistics](gallery/results.md) |
 |:---|:---|
-| [![Ripple cancellation in a two-phase buck](docs/media/collections/power.png)](gallery/power.md) | [![Timing margin of a 112 Gb/s PAM4 link](docs/media/collections/results.png)](gallery/results.md) |
-| **6 figures** · Interleaving, hybrid conversion, dead time and LDO response | **8 figures** · PAM4, spectral purity, settling, variation and power budgets |
+| [![Interleaved hybrid converter](docs/media/collections/power.png)](gallery/power.md) | [![112 Gb/s PAM4 eye](docs/media/collections/results.png)](gallery/results.md) |
+| **7 figures** · Interleaving, hybrid conversion, dead time and LDO response | **8 figures** · PAM4, spectral purity, settling, variation and power budgets |
 
 | [Sensors and layout](gallery/physical.md) | [Digital timing and symbols](gallery/library.md) |
 |:---|:---|
-| [![Stacked CMOS sensor and correlated double sampling](docs/media/collections/physical.png)](gallery/physical.md) | [![Transmission gates and a positive-edge register](docs/media/collections/library.png)](gallery/library.md) |
-| **3 figures** · Stacked dies, device cross-sections and capacitor matching | **3 figures** · Registers, reusable device symbols and annotation weights |
+| [![4T pixel and column sampling](docs/media/collections/physical.png)](gallery/physical.md) | [![6T SRAM cell and noise margins](docs/media/collections/library.png)](gallery/library.md) |
+| **3 figures** · Stacked dies, device cross-sections and capacitor matching | **4 figures** · SRAM, registers, device symbols and annotation weights |
 
 ## Run without an agent
 
@@ -88,6 +98,7 @@ From the repository root, [set up Python and the renderer](docs/setup.md), then 
 ```sh
 python skills/ic-paper-figures/scripts/studio.py --list
 python skills/ic-paper-figures/scripts/studio.py build/adc --only performance --variants --render
+python skills/ic-paper-figures/scripts/studio.py build/panels --only pipeline --panel a --columns both --render
 ```
 
 Open `build/adc/compare.pptx`. Each option also has its own clean slide. The CLI includes three-layout presets for ADC performance and LDO node responses. For other figures the agent constructs alternatives with the [drawing primitives and review tool](skills/ic-paper-figures/references/briefs.md#compare-layouts).

@@ -3,6 +3,8 @@
 import math
 from symbols import (
     INK,
+    WHITE,
+    signal_path,
     BLUE,
     RED,
     GRID,
@@ -23,12 +25,29 @@ from symbols import (
 from draw_examples import wiring
 
 
+GM1, GM2 = 1e-4, 1e-3
+G1, G2 = 1 / 1e5, 1 / 5e4
+C1, CL = 2e-13, 5e-12
+MILLER = 2e-12
+
+
 def transfer(f, cc):
-    # Small-signal model in SI units. Only the indicated conductances and caps.
+    # Exact two-node model, including the right-half-plane zero.
     s = 2j * math.pi * f
-    g1, g2 = 1e-4, 1e-3
-    y1, y2 = 1 / 1e5 + s * 2e-13, 1 / 5e4 + s * 5e-12
-    return g1 * (g2 - s * cc) / (y1 * y2 + s * cc * (y1 + y2 + g2))
+    y1, y2 = G1 + s * C1, G2 + s * CL
+    return GM1 * (GM2 - s * cc) / (y1 * y2 + s * cc * (y1 + y2 + GM2))
+
+
+def poles(cc):
+    """Positive frequencies of the negative real poles, in Hz. Cc is in F."""
+    if cc < 0:
+        raise ValueError("choose a nonnegative Miller capacitance")
+    a = C1 * CL + cc * (C1 + CL)
+    b = G1 * CL + G2 * C1 + cc * (G1 + G2 + GM2)
+    c = G1 * G2
+    # The product of the roots avoids cancellation in the slower pole.
+    fast = (b + math.sqrt(b * b - 4 * a * c)) / (2 * a)
+    return c / (a * fast) / (2 * math.pi), fast / (2 * math.pi)
 
 
 def topology():
@@ -48,77 +67,77 @@ def topology():
     }
     expected = {p: n for n, items in nets.items() for p in items.split()}
     pins = {
-        "VDD.L": [41, 21],
-        "VDD.R": [222, 21],
-        "IN-": [10, 128],
-        "IN+": [166, 128],
-        "CC.L": [196, 88],
-        "CC.R": [202, 88],
-        "CL.H": [251, 159],
-        "CL.L": [251, 165],
-        "G5": [88, 215],
-        "G6": [217, 215],
-        "GL": [251, 215],
-        "OUT": [263, 88],
-        "BN": [44, 187],
-        "BP": [175, 49],
+        "VDD.L": [41, 18],
+        "VDD.R": [222, 18],
+        "IN-": [10, 100],
+        "IN+": [166, 100],
+        "CC.L": [196, 72],
+        "CC.R": [202, 72],
+        "CL.H": [251, 115],
+        "CL.L": [251, 121],
+        "G5": [88, 160],
+        "G6": [217, 160],
+        "GL": [251, 160],
+        "OUT": [263, 72],
+        "BN": [44, 138],
+        "BP": [175, 40],
     }
     return dict(
         expected=expected,
         pins=pins,
-        rails=[[[41, 21], [222, 21]]],
+        rails=[[[41, 18], [222, 18]]],
         wires=[
-            [[41, 21], [222, 21]],
-            [[46, 21], [46, 41]],
-            [[130, 21], [130, 41]],
-            [[217, 21], [217, 41]],
-            [[46, 57], [46, 120]],
-            [[61, 49], [115, 49]],
-            [[46, 73], [88, 73], [88, 49]],
-            [[130, 57], [130, 120]],
-            [[130, 88], [196, 88]],
-            [[181, 88], [181, 176], [202, 176]],
-            [[202, 88], [263, 88]],
-            [[217, 57], [217, 168]],
-            [[251, 88], [251, 159]],
-            [[251, 165], [251, 215]],
-            [[217, 184], [217, 215]],
-            [[175, 49], [202, 49]],
-            [[46, 136], [46, 157], [130, 157], [130, 136]],
-            [[88, 157], [88, 179]],
-            [[88, 195], [88, 215]],
-            [[10, 128], [31, 128]],
-            [[145, 128], [166, 128]],
-            [[44, 187], [73, 187]],
+            [[41, 18], [222, 18]],
+            [[46, 18], [46, 32]],
+            [[130, 18], [130, 32]],
+            [[217, 18], [217, 32]],
+            [[46, 48], [46, 92]],
+            [[61, 40], [115, 40]],
+            [[46, 58], [88, 58], [88, 40]],
+            [[130, 48], [130, 92]],
+            [[130, 72], [196, 72]],
+            [[181, 72], [181, 126], [202, 126]],
+            [[202, 72], [263, 72]],
+            [[217, 48], [217, 118]],
+            [[251, 72], [251, 115]],
+            [[251, 121], [251, 160]],
+            [[217, 134], [217, 160]],
+            [[175, 40], [202, 40]],
+            [[46, 108], [46, 117], [130, 117], [130, 108]],
+            [[88, 117], [88, 130]],
+            [[88, 146], [88, 160]],
+            [[10, 100], [31, 100]],
+            [[145, 100], [166, 100]],
+            [[44, 138], [73, 138]],
         ],
         dots=[
-            [46, 21],
-            [130, 21],
-            [217, 21],
-            [46, 73],
-            [88, 49],
-            [130, 88],
-            [181, 88],
-            [217, 88],
-            [251, 88],
-            [88, 157],
+            [46, 18],
+            [130, 18],
+            [217, 18],
+            [46, 58],
+            [88, 40],
+            [130, 72],
+            [181, 72],
+            [217, 72],
+            [251, 72],
+            [88, 117],
         ],
     )
 
 
 def ota():
-    prs, g = canvas(267)
-    q = group(g, "Two-stage OTA")
+    prs, g = canvas(326)
+    q = group(g, "(a) Two-stage OTA")
     s = topology()
     for i, (x, y, z, p) in enumerate(
         [
-            (46, 128, -1, 0),
-            (130, 128, 1, 0),
-            (46, 49, 1, 1),
-            (130, 49, -1, 1),
-            (88, 187, -1, 0),
-            (217, 176, -1, 0),
-            (217, 49, -1, 1),
+            (46, 100, -1, 0),
+            (130, 100, 1, 0),
+            (46, 40, 1, 1),
+            (130, 40, -1, 1),
+            (88, 138, -1, 0),
+            (217, 126, -1, 0),
+            (217, 40, -1, 1),
         ],
         1,
     ):
@@ -127,26 +146,28 @@ def ota():
         label(q, x - z * 13, y, sub("M", str(i)))
     wiring(q, s)
     for key, tag, x, y in [
-        ("IN-", "IN−", 18, 117),
-        ("IN+", "IN+", 158, 117),
-        ("BN", "BN", 44, 177),
-        ("BP", "BP", 175, 38),
-        ("OUT", "O", 260, 78),
+        ("IN-", "IN−", 18, 89),
+        ("IN+", "IN+", 163, 91),
+        ("BN", "BN", 44, 128),
+        ("BP", "BP", 175, 29),
+        ("OUT", "O", 260, 62),
     ]:
         circle(q, *s["pins"][key])
         label(q, x, y, sub("V", tag))
     for x in (88, 217, 251):
-        ground(q, x, 215)
-    label(q, 131, 10, sub("V", "DD"))
-    label(q, 142, 79, sub("V", "X"))
+        ground(q, x, 160)
+    label(q, 131, 8, sub("V", "DD"))
+    label(q, 140, 80, sub("V", "X"))
     for x in (196, 202):
-        line(q, (x, 81), (x, 95), BLUE, 1.38, "Compensation plate")
-    label(q, 199, 74, sub("C", "C"), BLUE)
-    for y in (159, 165):
+        line(q, (x, 65), (x, 79), BLUE, 1.38, "Compensation plate")
+    label(q, 199, 86, sub("C", "C"), BLUE)
+    for y in (115, 121):
         line(q, (244, y), (258, y), INK, 1.38, "Load plate")
-    label(q, 240, 151, sub("C", "L"))
-    label(q, 134, 252, "(a)  Miller-compensated OTA", size=8.6)
-    q = group(g, "Two-node model")
+    label(q, 240, 107, sub("C", "L"))
+    signal_path(q, [(208, 61), (138, 61)], BLUE)
+    label(q, 173, 52, "Miller feedback", BLUE)
+    label(q, 134, 179, "(a)  Miller-compensated OTA", size=8.6)
+    q = group(g, "(b) Two-node model")
     for x in (292, 371, 476):
         source_mode = x == 292
         if source_mode:
@@ -185,41 +206,128 @@ def ota():
         label(q, x, y, sub(a, b), c)
     label(q, 313, 76, sub("G", "m1") + sub("V", "id"), size=7.1)
     label(q, 429, 76, sub("G", "m2") + sub("V", "X"), size=7.1)
-    label(q, 391, 105, "(b)  Small-signal model", size=8.5)
-    q = group(g, "Open-loop magnitude")
+    _equation(q)
+    label(q, 391, 179, "(b)  Small-signal model", size=8.5)
+    _magnitude(group(g, "(c) Open-loop magnitude"))
+    _splitting(group(g, "(d) Pole splitting"))
+    return prs, s
 
-    def xy(z, db):
-        return 302 + (z - 3) * 37.4, 139 + (60 - db) * 0.88
 
-    for z in range(3, 9):
-        line(q, xy(z, 60), xy(z, -20), GRID, 0.37, "Grid")
-        label(q, xy(z, 0)[0], 218, ["1k", "10k", "100k", "1M", "10M", "100M"][z - 3], size=7.1)
-    for db in [-20, 0, 20, 40, 60]:
-        line(q, xy(3, db), xy(8, db), INK if db == 0 else GRID, 0.5, "Grid")
-        label(q, 291, xy(3, db)[1], str(db).replace("-", "−"), size=7.1)
-    path(
-        q,
-        [xy(z, v) for z, v in [(3, 60), (8, 60), (8, -20), (3, -20), (3, 60)]],
-        INK,
-        0.65,
-        "Axes",
+def _equation(g):
+    label(g, 314, 117, "A(s) =")
+    label(g, 410, 108, [*sub("G", "m1"), *sub(" (G", "m2"), *sub(" − sC", "C"), (")", False)])
+    line(g, (341, 117), (479, 117), INK, 0.72, "Fraction")
+    label(
+        g,
+        410,
+        126,
+        [
+            *sub("Y", "1"),
+            *sub("Y", "2"),
+            *sub(" + sC", "C"),
+            *sub(" (Y", "1"),
+            *sub(" + Y", "2"),
+            *sub(" + G", "m2"),
+            (")", False),
+        ],
     )
-    label(q, 319, 128, "Gain (dB)", size=7.5)
-    for cc, c, x, legend in [(0, RED, 387, " = 0"), (2e-12, BLUE, 454, " = 2 pF")]:
-        line(q, (x - 24, 128), (x - 12, 128), c, 1.08, "Key")
-        label(q, x + 7, 128, sub("C", "C") + [(legend, 0)], c, 7.4)
-        pts = []
-        for i in range(251):
-            z = 3 + i / 50
+    label(
+        g,
+        391,
+        140,
+        [
+            *sub("Y", "1"),
+            *sub(" = 1/R", "1"),
+            *sub(" + sC", "1"),
+            *sub("         Y", "2"),
+            *sub(" = 1/R", "2"),
+            *sub(" + sC", "L"),
+        ],
+    )
+    label(g, 391, 152, [*sub("G", "m1"), *sub(" = 0.1 mS         G", "m2"), (" = 1 mS", False)])
+
+    label(g, 391, 164, [*sub("R", "1"), *sub(" = 100 kΩ          R", "2"), (" = 50 kΩ", False)])
+
+
+def _axes(g, left, right, xticks, yticks):
+    for x, tag in xticks:
+        if left < x < right:
+            line(g, (x, 207), (x, 282), GRID, 0.4, "Grid")
+        label(g, x, 291, tag, size=7.1)
+    for y, tag in yticks:
+        if 207 < y < 282:
+            line(g, (left, y), (right, y), GRID, 0.4, "Grid")
+        label(g, left - 13, y, tag, size=7.1)
+    path(g, [(left, 207), (right, 207), (right, 282), (left, 282), (left, 207)], INK, 0.74, "Axes")
+
+
+def _magnitude(g):
+    def x(z):
+        return 26 + (z - 3) * 43
+
+    def y(db):
+        return 207 + (60 - db) * 75 / 80
+
+    _axes(
+        g,
+        x(3),
+        x(8),
+        [(x(i + 3), tag) for i, tag in enumerate(["1k", "10k", "100k", "1M", "10M", "100M"])],
+        [(y(v), str(v).replace("-", "−")) for v in (-20, 0, 20, 40, 60)],
+    )
+    line(g, (x(3), y(0)), (x(8), y(0)), INK, 0.54, "Unity gain")
+    label(g, 44, 197, "Gain (dB)")
+    for cc, c, xx, legend in [(0, RED, 117, " = 0"), (MILLER, BLUE, 200, " = 2 pF")]:
+        line(g, (xx - 29, 197), (xx - 14, 197), c, 1.14, "Key")
+        label(g, xx + 7, 197, sub("C", "C") + [(legend, False)], c)
+        points = []
+        for i in range(301):
+            z = 3 + i / 60
             db = 20 * math.log10(abs(transfer(10**z, cc)))
             if db < -20:
-                x1, y1 = pts[-1]
-                x2, y2 = xy(z, db)
-                floor = xy(z, -20)[1]
-                pts.append((x1 + (x2 - x1) * (floor - y1) / (y2 - y1), floor))
+                x1, y1 = points[-1]
+                points.append((x1 + (x(z) - x1) * (y(-20) - y1) / (y(db) - y1), y(-20)))
                 break
-            pts.append(xy(z, db))
-        path(q, pts, c, 1.14, "Open-loop gain")
-    label(q, 396, 231, "Frequency (Hz)", size=7.65)
-    label(q, 394, 252, "(c)  Open-loop response", size=8.6)
-    return prs, s
+            points.append((x(z), y(db)))
+        path(g, points, c, 1.15, "Open-loop gain")
+        for f in poles(cc):
+            db = 20 * math.log10(abs(transfer(f, cc)))
+            if db > -20:
+                circle(g, x(math.log10(f)), y(db), 2, WHITE, c, "Pole frequency")
+    label(g, 133, 305, "Frequency (Hz)")
+    label(g, 133, 318, "(c)  Open-loop response", size=8.5)
+
+
+def _splitting(g):
+    def x(cc):
+        return 282 + 204 * cc / MILLER
+
+    def y(f):
+        return 207 + (8 - math.log10(f)) * 75 / 4
+
+    _axes(
+        g,
+        x(0),
+        x(MILLER),
+        [(x(n * MILLER / 4), f"{n * 0.5:g}") for n in range(5)],
+        [(y(10 ** (4 + n)), t) for n, t in enumerate(["10k", "100k", "1M", "10M", "100M"])],
+    )
+    label(g, 303, 197, "Pole (Hz)")
+    label(g, 415, 197, [*sub("C", "1"), *sub(" = 0.2 pF       C", "L"), (" = 5 pF", False)])
+    for j in [0, 1]:
+        pts = [(x(MILLER * i / 240), y(poles(MILLER * i / 240)[j])) for i in range(241)]
+        path(g, pts, INK, 1.12, "Dominant pole" if j == 0 else "Second pole")
+        for cc, col in [(0, RED), (MILLER, BLUE)]:
+            f = poles(cc)[j]
+            text = f"{f / 1e3:.1f} kHz" if f < 1e6 else f"{f / 1e6:.2f} MHz"
+            circle(g, x(cc), y(f), 2.15, WHITE, col, "Pole frequency")
+            label(
+                g,
+                x(cc) + (26 if not cc else -25),
+                y(f) + ((5 if j else 3) if not cc else (-10 if j == 0 else 14)),
+                text,
+                col,
+            )
+        label(g, 370, y(poles(MILLER / 2)[j]) + (14 if j else -16), sub("f", "2" if j else "1"))
+    label(g, 384, 305, sub("C", "C") + [(" (pF)", False)])
+    label(g, 384, 318, "(d)  Pole splitting", size=8.5)

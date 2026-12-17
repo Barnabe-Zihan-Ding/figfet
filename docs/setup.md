@@ -69,3 +69,12 @@ The expected outputs are `comparator.pdf`, `comparator.png` and `comparator.proo
 | I need measured results | Bring source values, units and test conditions. The gallery uses illustrative data. |
 
 Only render decks you trust. Inspect any third-party slide files before processing them with a local office suite.
+
+## Standalone panels
+
+Select one or more views by letter. `--columns both` produces native pages at the two print widths. See [individual panels and custom revisions](../skills/ic-paper-figures/references/panels.md).
+
+```sh
+python skills/ic-paper-figures/scripts/studio.py --only vco --panel list
+python skills/ic-paper-figures/scripts/studio.py build/tank --only vco --panel a --columns both --render
+```

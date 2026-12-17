@@ -7,8 +7,8 @@ square micrometres. Account for each shared block once.
 import csv
 import math
 from draw_examples import rgb
-from colors import STACK
-from symbols import INK, WHITE, canvas, group, line, label, path
+from colors import DATA
+from symbols import INK, WHITE, GRID, canvas, group, line, label, path, circle, dashed
 
 # Block, active supply power in µW, active area in µm².
 BUDGET = (
@@ -18,7 +18,8 @@ BUDGET = (
     ("Comparator", 116, 11200),
     ("Clock", 77, 8300),
 )
-FILLS = (STACK[4], STACK[3], STACK[1], STACK[0], STACK[2])
+DARK, MID, LIGHT, PEACH = [v[1:] for v in DATA["raster_samples"]["loss_composition"]]
+FILLS = (DARK, "EA700D", MID, PEACH, LIGHT)
 
 
 def shares(values):
@@ -32,8 +33,8 @@ def _pie(panel, cx, rows, column):
     fractions = shares(amounts)
     if min(fractions) < 0.078 or max(fractions) > 0.47:
         raise ValueError("move small-sector percentages outside or adapt callout positions")
-    cy = 77
-    radius = 55
+    cy = 83
+    radius = 56
     start = -math.pi * sum(fractions[:2])
     for (name, *_), val, f, c in zip(rows, amounts, fractions, FILLS):
         stop = start + math.tau * f
@@ -45,34 +46,65 @@ def _pie(panel, cx, rows, column):
 
         n = math.ceil(240 * f)
         arc = [point(radius, start + (stop - start) * i / n) for i in range(n + 1)]
-        sector = path(q, [(cx, cy), *arc], WHITE, 0.71, name, True)
+        inner = [point(28, start + (stop - start) * i / n) for i in range(n, -1, -1)]
+        sector = path(q, [*inner, *arc], WHITE, 0.86, name, True)
         sector.fill.fore_color.rgb = rgb(c)
-        d = radius * (0.71 if f < 0.115 else 0.60 if f < 0.25 else 0.54)
-        label(q, *point(d, mid), f"{100 * f:.1f}%", WHITE if c == STACK[4] else INK)
+        d = 42
+        label(q, *point(d, mid), f"{100 * f:.1f}%", WHITE if c == DARK else INK)
         sx = 1 if math.cos(mid) > 0 else -1
         # A short radial segment and a horizontal landing. Keep labels outside.
         p0 = point(radius - 2, mid)
         p1 = point(radius + 5, mid)
         x = cx + sx * 68
         line(q, p0, p1, INK, 0.58, "Leader")
+        circle(q, *p0, 1.22, INK, INK, "Leader dot")
         line(q, p1, (x, p1[1]), INK, 0.58, "Landing")
         ty = p1[1]
-        label(q, cx + sx * 96, ty - 5, name)
+        label(q, cx + sx * 96, ty - 5, name, DARK if name == "CDAC" else INK)
         units = "µW" if column == 1 else "µm²"
         label(q, cx + sx * 96, ty + 5, f"{val:,} {units}", size=7.1)
         start = stop
-    title = (
-        f"(a)  Power at 32 MS/s   ({sum(amounts):,} µW)"
-        if column == 1
-        else f"(b)  Active area   ({sum(amounts) / 1e6:.3f} mm²)"
+    label(
+        panel,
+        cx,
+        cy - 6,
+        str(sum(amounts)) if column == 1 else f"{sum(amounts) / 1e6:.3f}",
+        size=8.5,
     )
-    label(panel, cx, 148, title, size=8.5)
+    label(panel, cx, cy + 6, "µW" if column == 1 else "mm²")
+    label(panel, cx, 8, "(a)  Power at 32 MS/s" if column == 1 else "(b)  Active area", size=8.5)
+
+
+def _gap(q, rows):
+    pw, ar = [shares([r[j] for r in rows]) for j in (1, 2)]
+    label(q, 249, 171, "(c)  Share of the total power and active area", size=8.5)
+    label(q, 450, 186, "Power − area")
+    label(q, 450, 196, "(percentage points)", size=7.1)
+    for v in range(0, 41, 5):
+        x = 97 + 7.45 * v
+        dashed(q, (x, 195), (x, 270), GRID, 0.48)
+        label(q, x, 186, str(v) + "%", size=7.1)
+    for j, (a, b) in enumerate(zip(pw, ar)):
+        y = 204 + 15 * j
+        u = 97 + 745 * a
+        v = 97 + 745 * b
+        c = FILLS[j]
+        label(q, 55, y, rows[j][0])
+        dy = 3.25 if abs(u - v) < 7.0 else 0
+        line(q, (v, y + dy), (u, y - dy), c, 1.85, "Difference")
+        circle(q, v, y + dy, 3.1, WHITE, INK, "Area")
+        circle(q, u, y - dy, 3.1, c, INK, "Power")
+        label(q, 449, y, f"{100 * (a - b):+.1f}".replace("-", "−"), c if j < 2 else INK)
+    for x, t, c in [(178, "Power", INK), (266, "Active area", WHITE)]:
+        circle(q, x, 283, 3, c, INK, "Legend marker")
+        label(q, x + 31, 283, t)
 
 
 def budget(rows=BUDGET):
-    prs, g = canvas(159)
+    prs, g = canvas(294)
     for x, j, title in [(125, 1, "Power"), (378, 2, "Area")]:
         _pie(group(g, title), x, rows, j)
+    _gap(group(g, "Share comparison"), rows)
     return prs
 
 

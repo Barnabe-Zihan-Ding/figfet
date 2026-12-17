@@ -72,6 +72,6 @@ The same load links the absolute efficiencies, their difference in percentage po
 
 [PowerPoint](../examples/budget.pptx) · [PDF](../examples/budget.pdf) · [PNG](../examples/budget.png) · [budget source](../skills/ic-paper-figures/scripts/budget.py) · [Data](../examples/budget.csv)
 
-Both pies use one module order and color mapping. Each denominator is independent. Percentages round individually.
+Both rings follow the same block order. Compare the filled power marker with the hollow area marker on each row. Their horizontal separation measures the difference in percentage points. Total active power is 820 µW and area is 0.084 mm².
 
 [Data converters](converters.md) · [Analog and RF circuits](analog.md) · [Power management](power.md) · **Performance and statistics** · [Sensors and layout](physical.md) · [Digital timing and symbols](library.md)

@@ -72,6 +72,6 @@ python skills/ic-paper-figures/scripts/studio.py build --category results
 
 [可编辑 PPTX](../../../examples/budget.pptx) · [PDF](../../../examples/budget.pdf) · [PNG](../../../examples/budget.png) · [生成代码](../../../skills/ic-paper-figures/scripts/budget.py) · [数据](../../../examples/budget.csv)
 
-两张饼图保持模块顺序和颜色，分别以总功耗和有源面积为分母，百分比单独四舍五入。
+两张环图按相同顺序排列各模块。实心点表示功耗占比，空心点表示面积占比，横向距离对应两者的百分点差。总功耗为 820 µW，有源面积为 0.084 mm²。
 
 [数据转换器](converters.md) · [模拟与射频电路](analog.md) · [电源管理](power.md) · **性能结果与统计** · [传感器与版图](physical.md) · [数字时序与器件符号](library.md)

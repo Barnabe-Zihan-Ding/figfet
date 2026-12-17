@@ -162,79 +162,211 @@ def sar(fraction=0.7125):
     return prs
 
 
-def pipeline():
-    prs, g = canvas(250)
-    q = group(g, "Pipeline")
-    label(q, 250, 9, "(a)  10-bit pipeline with eight 1.5-bit stages", size=8.6)
-    starts = [46, 144, 301, 390]
-    for j, x in enumerate(starts):
-        c = BLUE if j == 0 else INK
-        block(q, x, 27, 57, 33, c=c)
-        label(q, x + 28.5, 38, ["Stage 1", "Stage 2", "Stage 8", "Flash"][j], c)
-        label(q, x + 28.5, 50, "1.5 bits" if j < 3 else "2 bits", c, size=7.4)
-        arrow(q, (x + 28, 60), (x + 28, 87), c)
-        line(q, (x + 24, 76), (x + 32, 72), c)
-        label(q, x + 37, 74, "2", c, size=7.2)
-    label(q, 18, 32, sub("V", "IN"))
-    arrow(q, (14, 43), (46, 43))
-    circle(q, 14, 43)
-    arrow(q, (103, 43), (144, 43))
-    label(q, 123, 33, sub("V", "R1"), BLUE)
-    arrow(q, (201, 43), (224, 43))
-    for x in (239, 250, 261):
-        dot(q, x, 43)
-        dot(q, x, 74)
-    arrow(q, (276, 43), (301, 43))
-    arrow(q, (358, 43), (390, 43))
-    block(q, 46, 87, 401, 20, "Time alignment and digital error correction")
-    arrow(q, (447, 97), (495, 97))
-    line(q, (463, 99), (469, 94))
-    label(q, 471, 86, "D[9:0]", BLUE)
-    q = group(g, "One-stage expansion")
-    label(q, 126, 125, "(b)  Residue generation", size=8.6)
-    arrow(q, (13, 163), (44, 163))
-    label(q, 17, 153, sub("V", "i"))
-    block(q, 44, 152, 39, 22, "T/H")
-    dot(q, 97, 163)
-    arrow(q, (83, 163), (125, 163))
-    circle(q, 135, 163, 10, name="Subtract")
-    label(q, 135, 163, "Σ", size=9)
-    label(q, 117, 155, "+")
-    label(q, 146, 180, "−")
-    arrow(q, (145, 163), (166, 163), BLUE)
-    path(q, [(166, 146), (200, 163), (166, 180), (166, 146)], INK, 0.96, "Residue gain")
-    label(q, 178, 163, "2×")
-    arrow(q, (200, 163), (237, 163), BLUE)
-    label(q, 221, 153, sub("V", "i+1"), BLUE)
-    line(q, (97, 163), (97, 206))
-    arrow(q, (97, 206), (77, 206))
-    block(q, 22, 195, 55, 22, "Sub-ADC", size=7.3)
-    line(q, (49, 217), (49, 231))
-    dot(q, 49, 231)
-    line(q, (49, 231), (135, 231))
-    arrow(q, (135, 231), (135, 217))
-    label(q, 94, 240, sub("d", "i") + [(" = −1, 0, +1", 0)], size=7.25)
-    arrow(q, (49, 231), (14, 231))
-    block(q, 110, 195, 50, 22, "Sub-DAC", size=7.35)
-    arrow(q, (135, 195), (135, 173))
-    label(q, 168, 188, sub("d", "i") + sub("V", "REF") + [(" / 2", 0)])
-    q = group(g, "Normalized residue")
-    label(q, 378, 125, "(c)  Three-level transfer characteristic", size=8.6)
+def pipeline_trace(vin):
+    """Return eight normalized MDAC rows, 2-bit flash and corrected 10-bit word.
+
+    The bipolar input is normalized to VREF. Each signed decision d_i
+    becomes the two-bit subcode u_i = d_i + 1. Alignment delays all
+    subcodes for sample k to the same edge before their weighted sum.
+    The output uses offset binary and saturates at the upper endpoint.
+    """
+    from mdac import mdac_transfer
+
+    rows = []
+    x = vin
+    for i in range(1, 9):
+        _, _, digit, residue = mdac_transfer(x)
+        u = digit + 1
+        rows.append((x, digit, residue, u, u << (9 - i)))
+        x = residue
+    flash = min(3, int(2 * (1 + x)))
+    return rows, flash, flash + sum(row[-1] for row in rows)
+
+
+def _chain(root):
+    q = group(root, "(a) Residue chain and subcode alignment")
+    label(q, 252, 8, "(a)  10-bit pipeline with eight 1.5-bit stages and a 2-bit flash", size=8.5)
+    circle(q, 8, 39)
+    arrow(q, (8, 39), (36, 39))
+    label(q, 18, 29, sub("V", "1"))
+    for i in range(9):
+        c = BLUE if i == 0 else INK
+        x = 36 + i * 50
+        cell = group(q, "Stage " + str(i + 1) if i < 8 else "Final flash")
+        block(cell, x, 24, 32, 30, c=c)
+        label(cell, x + 16, 33, sub("S", str(i + 1)) if i < 8 else "Flash", c)
+        label(cell, x + 16, 45, "1.5 b" if i < 8 else "2 b", c)
+        if i < 8:
+            arrow(cell, (x + 32, 39), (x + 50, 39), c)
+            label(cell, x + 41, 30, sub("V", str(i + 2)), c)
+        arrow(cell, (x + 16, 54), (x + 16, 75), c)
+        line(cell, (x + 12, 66), (x + 20, 62), c)
+        label(cell, x + 27, 64, sub("u", str(i + 1)) if i < 8 else "F", c)
+    block(q, 36, 75, 432, 16, "Time alignment and digital error correction")
+    arrow(q, (468, 83), (498, 83), BLUE)
+    label(q, 485, 74, "D[9:0]", BLUE)
+    line(q, (478, 86), (485, 80), BLUE)
+
+
+def _stage(root):
+    q = group(root, "(b) One-stage residue calculation")
+    label(q, 126, 106, "(b)  Residue generation in stage i", size=8.4)
+    arrow(q, (6, 137), (22, 137))
+    label(q, 13, 128, sub("V", "i"))
+    block(q, 22, 127, 30, 20, "T/H")
+    arrow(q, (52, 137), (121, 137))
+    dot(q, 64, 137)
+    circle(q, 131, 137, 10, name="Subtractor")
+    label(q, 131, 137, "Σ", size=8.2)
+    label(q, 113, 130, "+")
+    label(q, 141, 152, "−")
+    arrow(q, (141, 137), (166, 137), BLUE)
+    path(q, [(166, 120), (200, 137), (166, 154), (166, 120)], INK, 1.12, "Residue gain")
+    label(q, 178, 137, "2×")
+    arrow(q, (200, 137), (240, 137), BLUE)
+    label(q, 220, 128, sub("V", "i+1"), BLUE)
+    arrow(q, (64, 137), (64, 166))
+    block(q, 42, 166, 44, 22, "Sub-ADC")
+    arrow(q, (8, 177), (42, 177))
+    label(q, 23, 168, sub("±V", "REF") + [(" / 4", 0)])
+    arrow(q, (86, 177), (109, 177))
+    label(q, 97, 168, sub("u", "i"))
+    dot(q, 97, 177)
+    arrow(q, (97, 177), (97, 196))
+    block(q, 109, 166, 44, 22, "Sub-DAC")
+    arrow(q, (131, 166), (131, 147))
+    label(q, 176, 162, sub("d", "i") + sub("V", "REF") + [(" / 2", 0)])
+    label(q, 97, 204, sub("u", "i") + sub(" = d", "i") + [(" + 1", 0)])
+    label(q, 193, 196, sub("x", "i") + sub(" = V", "i") + sub(" / V", "REF"))
+    label(q, 193, 210, sub("x", "i+1") + sub(" = 2x", "i") + sub(" − d", "i"), BLUE)
+
+
+def _transfer(root, first):
+    from symbols import ORANGE
+
+    q = group(root, "(c) Normalized residue transfer")
+    label(q, 378, 106, "(c)  Normalized residue transfer", size=8.4)
 
     def xy(a, b):
-        return 382 + a * 105, 184 - b * 38
+        return 387 + 104 * a, 162 - 40 * b
 
     for u in [-1, -0.25, 0, 0.25, 1]:
         dashed(q, xy(u, -1), xy(u, 1), GRID if u else INK)
-        label(q, xy(u, 0)[0], 230, ("%g" % u).replace("-", "−"), size=6.95)
-    for u in [-1, 0, 1]:
-        line(q, xy(-1, u), xy(1, u), INK if not u else GRID, 0.58)
-        label(q, 266, xy(0, u)[1], str(u).replace("-", "−"), size=7.2)
+        label(q, xy(u, 0)[0], 211, ("%g" % u).replace("-", "−"), size=7.1)
+    for u in [-1, -0.5, 0, 0.5, 1]:
+        line(q, xy(-1, u), xy(1, u), INK if not u else GRID, 0.55)
+        label(q, 271, xy(0, u)[1], f"{u:g}".replace("-", "−"), size=7.1)
     for a, b, d in [(-1, -0.25, -1), (-0.25, 0.25, 0), (0.25, 1, 1)]:
-        c = BLUE if d == 0 else INK
+        c = BLUE if d == first[1] else INK
         line(q, xy(a, 2 * a - d), xy(b, 2 * b - d), c, 1.24, "Residue")
         for value, closed in [(a, True), (b, b == 1)]:
-            circle(q, *xy(value, 2 * value - d), 1.45, c if closed else WHITE, c, "Threshold")
-    label(q, 377, 242, sub("V", "i") + sub(" / V", "REF"), size=7.6)
-    label(q, 304, 137, sub("V", "i+1") + sub(" / V", "REF"), size=7.4)
+            circle(q, *xy(value, 2 * value - d), 1.55, c if closed else WHITE, c, "Threshold")
+    label(q, 253, 162, sub("x", "i+1")).rotation = 270
+    label(q, 387, 222, sub("x", "i"))
+    mark = xy(first[0], first[2])
+    circle(q, *mark, 2.3, ORANGE, INK, "First stage operating point")
+    arrow(q, (452, 182), (mark[0] + 2, mark[1] + 1), INK, 0.62, 3.4)
+    label(q, 459, 192, f"{first[0]:+.2f} → {first[2]:+.2f}".replace("-", "−"), BLUE)
+    label(q, 316, 131, sub("d", "i") + [(" = −1", 0)])
+    label(q, 400, 131, sub("d", "i") + [(" = 0", 0)])
+    label(q, 471, 152, sub("d", "i") + [(" = +1", 0)], BLUE)
+
+
+def _timing(root, rows, flash, code):
+    """Track one sample. Each residue advances at the next phase boundary.
+
+    Odd stages sample in phase 1 and amplify in phase 2. Even stages do
+    the opposite. Flash resolves in the half-cycle following stage eight.
+    Assume a filled pipeline, ideal clock complements and no output register.
+    """
+    from symbols import ORANGE, GREY, rgb
+
+    q = group(root, "(d) Half-cycle pipeline timing and weighted sum")
+    label(q, 252, 236, "(d)  Sample k through the pipeline and digital correction", size=8.4)
+    # The center of a highlighted cell carries the value at its right edge.
+    start = 44
+    pitch = 32
+    step = 11.5
+    for j in range(5):
+        u = start + pitch * (2 * j + 1)
+        label(q, u, 249, f"Cycle {j + 1}")
+        line(q, (u - pitch + 2, 256), (u + pitch - 2, 256), INK, 0.64)
+    for j in range(10):
+        u = start + j * pitch
+        label(q, u + 16, 264, sub("Φ", str(1 + j % 2)))
+        line(q, (u, 259), (u, 385), GRID, 0.42)
+    line(q, (364, 259), (364, 385), GRID, 0.42)
+    label(q, 21, 264, "Signal")
+    for j in range(10):
+        y = 276 + j * step
+        row = group(q, "Residue " + str(j) if j < 9 else "Flash decision")
+        if j == 0:
+            node = sub("Input  x", "1")
+        elif j == 9:
+            node = "Flash  F"
+        else:
+            node = sub("S", str(j)) + sub(" → x", str(j + 1))
+        label(row, 20, y, node)
+        for n in range(j % 2, 10, 2):
+            shift = (n - j) // 2
+            if abs(shift) > 1:
+                continue
+            mid = start + n * pitch + pitch / 2
+            active = shift == 0
+            fill = "EAF0FF" if active else "F4F5F6"
+            c = BLUE if active else GRID
+            path(
+                row,
+                [
+                    (mid - 16, y),
+                    (mid - 13, y - 5),
+                    (mid + 13, y - 5),
+                    (mid + 16, y),
+                    (mid + 13, y + 5),
+                    (mid - 13, y + 5),
+                ],
+                c,
+                0.65,
+                "Valid cell",
+                True,
+            ).fill.fore_color.rgb = rgb(fill)
+            if active:
+                value = (
+                    f"{rows[j][0] if j < 8 else rows[-1][2]:+.2f}".replace("-", "−")
+                    if j < 9
+                    else f"{flash:02b}"
+                )
+                label(row, mid, y, value, ORANGE if j == 1 else BLUE, size=7.1)
+            else:
+                label(row, mid, y, "k − 1" if shift < 0 else "k + 1", GREY, size=7.1)
+    label(q, 435, 249, "Aligned sample k", BLUE)
+    line(q, (375, 256), (496, 256), INK, 0.64)
+    for x, ttl in [
+        (386, sub("d", "i")),
+        (419, sub("u", "i") + [("[1:0]", 0)]),
+        (467, "Contribution"),
+    ]:
+        label(q, x, 270, ttl)
+    line(q, (375, 281), (496, 281), GRID, 0.55)
+    for i, (_, d, _, u, term) in enumerate(rows):
+        y = 276 + (i + 1) * step
+        label(q, 386, y, ("−1", "0", "+1")[d + 1], size=7.1)
+        label(q, 419, y, f"{u:02b}", size=7.1)
+        label(q, 467, y, f"{u} × {2 ** (8 - i)} = {term}", size=7.1)
+    label(q, 386, 379.5, "F")
+    label(q, 419, 379.5, f"{flash:02b}", size=7.1)
+    label(q, 467, 379.5, str(flash), size=7.1)
+    line(q, (375, 386), (496, 386), INK, 0.64)
+    label(q, 435, 395, f"D[k] = {code:010b}  ({code})", BLUE)
+    label(q, 195, 395, "One sample per cycle       Stage delay = 0.5 cycle", size=7.4)
+
+
+def pipeline():
+    """A two-phase 10-bit pipeline, resolved at x1 = +0.41."""
+    prs, root = canvas(403)
+    rows, flash, code = pipeline_trace(0.41)
+    _chain(root)
+    _stage(root)
+    _transfer(root, rows[0])
+    _timing(root, rows, flash, code)
     return prs

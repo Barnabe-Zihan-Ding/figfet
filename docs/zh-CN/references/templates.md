@@ -10,10 +10,17 @@ python3 scripts/inspect_pptx.py build/hybrid.pptx --width-mm 177.8 --native --cl
 python3 scripts/render.py --check --proof-px 880 build/hybrid.pptx
 ```
 
-用 `python3 scripts/studio.py --list` 查看目录。按类别生成时可运行 `python3 scripts/studio.py build --category results`。六个类别为 `converters`、`analog`、`power`、`results`、`physical` 和 `library`。省略 `--only` 和 `--category` 即生成全部 34 个示例。再次生成会覆盖同名文件，手工修改的版本应另存到其他目录。只导出来源可信的演示文稿，并确认 PNG 和 PDF 与当前源文件对应。多版导出参见[比较多种构图](briefs.md#比较多种构图)。默认预览宽 1600 px。矢量 PDF 使用两倍编辑页面尺寸，在 LaTeX 中插入时应明确指定宽度。
+用 `python3 scripts/studio.py --list` 查看目录。按类别生成时可运行 `python3 scripts/studio.py build --category results`。六个类别为 `converters`、`analog`、`power`、`results`、`physical` 和 `library`。省略 `--only` 和 `--category` 即生成全部 39 个示例。再次生成会覆盖同名文件，手工修改的版本应另存到其他目录。只导出来源可信的演示文稿，并确认 PNG 和 PDF 与当前源文件对应。多版导出参见[比较多种构图](briefs.md#比较多种构图)。默认预览宽 1600 px。矢量 PDF 使用两倍编辑页面尺寸，在 LaTeX 中插入时应明确指定宽度。
+
+单独出图可参阅[单栏和双栏子图](panels.md)。拆出的页面已按实际印刷尺寸设置。
 
 | 示例名 | 修改位置 | 模型与假设 |
 |---|---|---|
+| `ns_sar` | `ns_sar.py` | 输入 21.10 LSB 与上次残差 0.25 LSB 相加。五次比较得到 10101，减去 21.50 LSB 的码中心，留下 −0.15 LSB 残差。红方块和蓝圆圈对比白量化误差模型下的带内功率。过采样率为 16 时两者相差 18.92 dB。 |
+| `vco` | `vco.py` | 电容阵列选码和调谐电压共同确定 4.983 GHz 的载频。顺着红蓝两个节点看互补电压与支路电流。相噪采用独立的示例模型，积分区间为 100 kHz 至 10 MHz。 |
+| `class_ab` | `class_ab.py` | 4 ns 时上拉和下拉管各导通 120 µA，为静态电流 30 µA 的四倍。输出级模型采用给定的互补栅压，分开展示共模检测与差分负载响应。 |
+| `multiphase` | `multiphase.py` | 理想 2:1 前级给两个降压桥臂供电，母线为 4 V。开关频率 2 MHz、占空比 3/8，每个 1 µH 支路的纹波峰峰值为 468.75 mA。两路相差半周期，共用输出端的合成电流纹波为 187.50 mA。 |
+| `sram` | `sram.py` | 匹配的平方律模型给出保持和读取时的静态噪声容限，分别为 354 mV 和 178 mV。直流读测试将两条位线钳在高电平。时序图中预充后位线浮置，读出差分信号，再由写驱动器施加数据。 |
 | `imager` | `imager.py` | 堆叠结构、四管像素、电子转移、列读出和两次采样。SEL 保持高电平，假定完全转移并忽略采样回踢。 |
 | `adc_system` | `adc_system.py` | 差分阵列从中间电平出发，依次判决并放大最后几拍。每侧含固定单元共 32C。各稳态值按电荷守恒计算，过渡过程为示意。 |
 | `pll` | `pll.py` | 整数 N 电荷泵锁相环。逐项对应上下脉冲、边沿顺序、复位延时和净电荷。理想匹配电流在重叠期间相消，无源环路滤波器有两条电容支路。 |
@@ -21,14 +28,14 @@ python3 scripts/render.py --check --proof-px 880 build/hybrid.pptx
 | `interleaved` | `interleaved.py` | 两相降压电路及同步的开关节点波形、电感电流。完全抵消要求电感相等且无耦合、占空比为 50%、相差半周期、连续导通且无死区。 |
 | `link` | `link.py` | 格雷码四电平信号、眼图、幅度分布、浴盆曲线和门限偏移。用模型积分求低概率事件，标明波特率、抖动、噪声和目标误码率。 |
 | `register` | `register.py` | 传输门双极性控制、互补时钟、两条反馈路径、被采样数据和时钟到输出延时。互补时钟为理想信号，延时用于示意。 |
-| `hybrid` | `power.py` | 理想 2:1 前级为两个独立的同步降压单元供电。控制信号用名称标明每个控制器对应的桥臂。 |
+| `hybrid` | `power.py` | 两个独立降压单元共用 2.4 V 母线。理想占空比 0.75 和 0.50 分别对应 1.8 V 和 1.2 V。沿每条反馈线找到各自的驱动器，两个负载合计消耗 960 mW。 |
 | `buck` | `power.py` | 理想连续导通模式（CCM）下的两个状态，D = 3/8，共用时基。忽略死区与寄生参数。 |
 | `ldo_nodes` | `ldo_nodes.py` | 直接驱动 PMOS 或 NMOS，附局部电压和电流波形。可选脉冲、加载或卸载，支持单栏和双栏。参见[绘图需求指南](briefs.md)。 |
 | `charge` | `charge.py` | NMOS 关断时，电荷在信号源与保持端之间的分配，以及重叠电容引起的馈通。总阶跃和两个分量采用相同电压刻度。 |
 | `ldo` | `power.py` | 直接驱动 PMOS 的反馈环路和归一化响应示意 −x exp(−x)，其中 x = t/τ。临界阻尼示例与具体晶体管模型无关。 |
-| `ota` | `analog.py` | 七管电路和双节点模型。R1 = 100 kΩ，R2 = 50 kΩ，C1 = 0.2 pF，CL = 5 pF，Gm1 = 0.1 mS，Gm2 = 1 mS。比较 CC 为 0 和 2 pF 的情况。 |
+| `ota` | `analog.py` | 第一级输出接到 M6 栅极与米勒电容的一端。双节点模型中，电容从 0 增至 2 pF，低频极点由 636.6 降至 15.1 kHz，高频极点由 7.96 升至 29.50 MHz。 |
 | `sar` | `converters.py` | 六次理想同步试探。保持输入为 0.7125 VREF 时，输出码为 101101。改变输入比例后，检查标签位置和两条坐标轴。 |
-| `pipeline` | `converters.py` | 八个冗余级、两位闪速 ADC 和阈值为 ±1/4 的归一化传输特性。 |
+| `pipeline` | `converters.py` | 沿八个 1.5 位级跟踪同一个样本。输入 +0.41 时首级残差为 −0.18。各级子码与末端 2 位闪速结果对齐，再校正得到 10 位输出 721。 |
 | `pair` | `draw_examples.py` | 匹配的弱反型差分对，尾电流源理想，归一化支路电流遵循逻辑斯蒂函数。 |
 | `sampler` | `draw_examples.py` | 理想单极点采集过程，经过 ln(10) 个时间常数达到终值的 90%。 |
 | `losses` | `results.py` | 损耗分项与效率均用合成数据。使用真实数据时，用工作点对应的数据替换生成的 CSV。 |
@@ -44,7 +51,7 @@ python3 scripts/render.py --check --proof-px 880 build/hybrid.pptx
 | `settling` | `settling.py` | LDO 对有限斜率负载变化的响应。二阶阻抗模型，0.33 µF、40 mΩ，负载为 5 和 105 mA。从斜坡结束计时，直到输出最后一次进入新直流电平附近的 ±2 mV 容差带。 |
 | `variation` | `variation.py` | 基准电压在 −40 至 125 °C 的漂移，以及独立生成的 25 °C、TT 角失调分布，后者固定随机种子。盒式法计算温度系数时分母为 V(25 °C)。保留分布两端的尾部。 |
 | `design_map` | `design_map.py` | 压摆率受限的单极点 OTA。可编辑的三维曲面和三条截线均用同一模型求解误差达到 0.1% 的时刻。 |
-| `budget` | `budget.py` | SAR ADC 的两张五扇区饼图。合成数据表使用 µW 和 µm²。修改 `BUDGET` 后重新生成两张饼图和 CSV。比例或名称变化时调整引线。 |
+| `budget` | `budget.py` | 两张环图按相同顺序排列各模块。实心点表示功耗占比，空心点表示面积占比，横向距离对应两者的百分点差。总功耗为 820 µW，有源面积为 0.084 mm²。 |
 | `section` | `section_view.py` | N 阱光电二极管与理想跨阻级。阴极加正电压，入射光为单色光，忽略暗电流。 |
 | `matching` | `matching.py` | 1.20 × 0.96 mm 的布局规划示意图。相同的八单元阵列，节距 10 µm。在本模型中，重心重合可抵消共同的线性空间梯度。 |
 | `notation` | `notation.py` | 可复制的标注样例和按最终尺寸绘制的线宽对照表。参见[标注与器件符号](annotations.md)。 |

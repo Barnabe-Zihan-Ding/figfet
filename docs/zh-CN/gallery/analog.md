@@ -10,6 +10,22 @@ python skills/ic-paper-figures/scripts/studio.py build --category analog
 
 所有图都可在 PowerPoint 中分组编辑。示例采用解析模型或合成数据。
 
+## LC 振荡器调谐与相位噪声
+
+[![LC 振荡器调谐与相位噪声](../../../examples/vco.png)](../../../examples/vco.pdf)
+
+[可编辑 PPTX](../../../examples/vco.pptx) · [PDF](../../../examples/vco.pdf) · [PNG](../../../examples/vco.png) · [生成代码](../../../skills/ic-paper-figures/scripts/vco.py)
+
+电容阵列选码和调谐电压共同确定 4.983 GHz 的载频。顺着红蓝两个节点看互补电压与支路电流。相噪采用独立的示例模型，积分区间为 100 kHz 至 10 MHz。
+
+## 全差分 Class-AB OTA 与负载驱动
+
+[![全差分 Class-AB OTA 与负载驱动](../../../examples/class_ab.png)](../../../examples/class_ab.pdf)
+
+[可编辑 PPTX](../../../examples/class_ab.pptx) · [PDF](../../../examples/class_ab.pdf) · [PNG](../../../examples/class_ab.png) · [生成代码](../../../skills/ic-paper-figures/scripts/class_ab.py)
+
+4 ns 时上拉和下拉管各导通 120 µA，为静态电流 30 µA 的四倍。输出级模型采用给定的互补栅压，分开展示共模检测与差分负载响应。
+
 ## 电荷泵锁相环与边沿对齐
 
 [![电荷泵锁相环与边沿对齐](../../../examples/pll.png)](../../../examples/pll.pdf)
@@ -56,7 +72,7 @@ python skills/ic-paper-figures/scripts/studio.py build --category analog
 
 [可编辑 PPTX](../../../examples/ota.pptx) · [PDF](../../../examples/ota.pdf) · [PNG](../../../examples/ota.png) · [生成代码](../../../skills/ic-paper-figures/scripts/analog.py) · [引脚表](../../../examples/ota.json)
 
-在晶体管电路、两节点模型和幅频响应之间对照两个高阻节点。
+第一级输出接到 M6 栅极与米勒电容的一端。双节点模型中，电容从 0 增至 2 pF，低频极点由 636.6 降至 15.1 kHz，高频极点由 7.96 升至 29.50 MHz。
 
 ## 差分电流分配
 

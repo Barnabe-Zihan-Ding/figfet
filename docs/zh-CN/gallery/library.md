@@ -10,6 +10,14 @@ python skills/ic-paper-figures/scripts/studio.py build --category library
 
 所有图都可在 PowerPoint 中分组编辑。示例采用解析模型或合成数据。
 
+## 6T SRAM 稳定性与读写时序
+
+[![6T SRAM 稳定性与读写时序](../../../examples/sram.png)](../../../examples/sram.pdf)
+
+[可编辑 PPTX](../../../examples/sram.pptx) · [PDF](../../../examples/sram.pdf) · [PNG](../../../examples/sram.png) · [生成代码](../../../skills/ic-paper-figures/scripts/sram.py)
+
+匹配的平方律模型给出保持和读取时的静态噪声容限，分别为 354 mV 和 178 mV。直流读测试将两条位线钳在高电平。时序图中预充后位线浮置，读出差分信号，再由写驱动器施加数据。
+
 ## 传输门与上升沿触发寄存器
 
 [![传输门与上升沿触发寄存器](../../../examples/register.png)](../../../examples/register.pdf)

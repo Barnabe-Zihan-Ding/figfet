@@ -8,10 +8,17 @@ python3 scripts/inspect_pptx.py build/hybrid.pptx --width-mm 177.8 --native --cl
 python3 scripts/render.py --check --proof-px 880 build/hybrid.pptx
 ```
 
-Use `python3 scripts/studio.py --list` for the catalogue. Select a group with `python3 scripts/studio.py build --category results`. The six groups are `converters`, `analog`, `power`, `results`, `physical` and `library`. Omit both selectors to generate all 34 examples. Rebuilding writes files of the same stem. Keep manual revisions in a separate directory. Export only trusted decks. Verify that the PNG and PDF correspond to the current source. For multi-version export, see [Compare layouts](briefs.md#compare-layouts). The default preview is 1600 px wide. The vector PDF uses the 2× working page size. Set explicit inclusion width in LaTeX.
+Use `python3 scripts/studio.py --list` for the catalogue. Select a group with `python3 scripts/studio.py build --category results`. The six groups are `converters`, `analog`, `power`, `results`, `physical` and `library`. Omit both selectors to generate all 39 examples. Rebuilding writes files of the same stem. Keep manual revisions in a separate directory. Export only trusted decks. Verify that the PNG and PDF correspond to the current source. For multi-version export, see [Compare layouts](briefs.md#compare-layouts). The default preview is 1600 px wide. The vector PDF uses the 2× working page size. Set explicit inclusion width in LaTeX.
+
+For [standalone panels](panels.md), use `--panel` and `--columns`. The separate panels use a 1:1 page size.
 
 | Key | Where to adapt | What is modeled |
 |---|---|---|
+| `ns_sar` | `ns_sar.py` | A 5-bit conversion starts at 21.10 LSB with 0.25 LSB of stored residue. The five comparisons give 10101. Subtract the code center of 21.50 LSB to recover the next residue of −0.15 LSB. The red squares and blue circles compare integrated error power with a white-error model. At OSR 16 the difference is 18.92 dB. |
+| `vco` | `vco.py` | The selected capacitor bank and tuning voltage set the 4.983 GHz carrier. Follow the red and blue node voltages to the complementary branch currents. The separate phase-noise model integrates from 100 kHz to 10 MHz. |
+| `class_ab` | `class_ab.py` | At 4 ns the sourcing and sinking devices each conduct 120 µA, four times the 30 µA idle current. The output-cell model uses prescribed complementary gate voltages. The common-mode sensing path is shown separately from the differential load response. |
+| `multiphase` | `multiphase.py` | An ideal 2:1 stage feeds two buck legs from 4 V. At 2 MHz and 3/8 duty, each 1 µH branch carries 468.75 mA peak-to-peak ripple. A half-period shift reduces the sum to 187.50 mA peak to peak. Both currents feed one output. |
+| `sram` | `sram.py` | The largest squares show 354 mV hold and 178 mV read margins for a matched square-law cell. For the DC read test both lines stay high. In the timing panel they float after precharge, develop a differential signal and then receive the write data. |
 | `imager` | `imager.py` | Stacked sensor, 4T pixel, electron transfer, column follower and reset and signal samples. SEL stays high. Assume complete transfer and negligible sampling kickback. |
 | `adc_system` | `adc_system.py` | Differential arrays, midrail initialization, bit sequence and a zoom of the final comparisons. Each side totals 32C including its dummy. Illustrative settling between exact levels. |
 | `pll` | `pll.py` | Integer-N charge-pump PLL. Match UP and DN to edge order, reset delay and net charge. Equal currents cancel during overlap. The passive loop filter has two capacitor branches. |
@@ -19,14 +26,14 @@ Use `python3 scripts/studio.py --list` for the catalogue. Select a group with `p
 | `interleaved` | `interleaved.py` | Two buck states with aligned switch nodes and inductor currents. Exact cancellation assumes equal uncoupled inductors, 50% duty, half-cycle interleaving and continuous conduction without dead time. |
 | `link` | `link.py` | Gray-coded PAM4, eye overlays, level distributions, bathtub curves and shared slicer offset. Use model integrals for rare events. Record symbol rate, jitter, voltage noise and the target BER. |
 | `register` | `register.py` | Transmission gate with both polarities, complementary clocks, two feedback paths, captured data and clock-to-Q delay. Ideal clock complements and illustrative delays. |
-| `hybrid` | `power.py` | Ideal 2:1 front end feeding two independent synchronous buck cells. Named controls link each controller to its own leg. |
+| `hybrid` | `power.py` | Each buck leg regulates a separate output from a shared 2.4 V rail. The ideal duties of 0.75 and 0.50 give 1.8 and 1.2 V. Trace each feedback wire to its own driver and check that the two load powers add to 960 mW. |
 | `buck` | `power.py` | Two ideal CCM states, D = 3/8, shared time base. No dead time or parasitics. |
 | `ldo_nodes` | `ldo_nodes.py` | Direct-drive PMOS or NMOS with local voltage and current traces. Choose a pulse, load increase or release and one or two columns. See [the brief guide](briefs.md). |
 | `charge` | `charge.py` | NMOS turn-off, signal-source charge partition and overlap feedthrough. Show the same voltage scale for the total step and its two components. |
 | `ldo` | `power.py` | Direct PMOS feedback plus an illustrative normalized response −x exp(−x), x = t/τ. This critically damped example is independent of any particular transistor model. |
-| `ota` | `analog.py` | Seven devices and a two-node model. R1 = 100 kΩ, R2 = 50 kΩ, C1 = 0.2 pF, CL = 5 pF, Gm1 = 0.1 mS, Gm2 = 1 mS. Compare CC of zero and 2 pF. |
+| `ota` | `analog.py` | The first-stage node drives M6 and one plate of the Miller capacitor. Moving from 0 to 2 pF shifts the lower pole from 636.6 to 15.1 kHz and the upper pole from 7.96 to 29.50 MHz in the two-node model. |
 | `sar` | `converters.py` | Six ideal synchronous trials. A held input of 0.7125 VREF gives 101101. Change the fraction, then check label placement and both axes. |
-| `pipeline` | `converters.py` | Eight redundant stages, 2-bit flash and a normalized transfer with thresholds ±1/4. |
+| `pipeline` | `converters.py` | Follow the same sample across eight 1.5-bit stages. At an input of +0.41 the first residue is −0.18. Align each subcode with the 2-bit flash result before combining them into the 10-bit output 721. |
 | `pair` | `draw_examples.py` | Matched weak-inversion pair with ideal tail, normalized logistic branch currents. |
 | `sampler` | `draw_examples.py` | Ideal single-pole acquisition, 90% at ln(10) time constants. |
 | `losses` | `results.py` | Synthetic loss components and efficiency. Replace the generated CSV with matched data. |
@@ -42,7 +49,7 @@ Use `python3 scripts/studio.py --list` for the catalogue. Select a group with `p
 | `settling` | `settling.py` | LDO finite-ramp response. Second-order impedance, 0.33 µF, 40 mΩ, 5 and 105 mA. Time from the end of the ramp until last entry into ±2 mV about the new DC level. |
 | `variation` | `variation.py` | Reference voltage drift over −40 to 125 °C and a separate seeded TT offset distribution at 25 °C. Box TC uses V(25 °C) in the denominator. Keep both tails. |
 | `design_map` | `design_map.py` | Slew-limited single-pole OTA. An editable 3D surface and three slices solve the same model for the 0.1% error crossing. |
-| `budget` | `budget.py` | Two five-sector SAR ADC pies. The synthetic table uses µW and µm². Edit BUDGET and regenerate both pies and CSV. Adjust leaders if proportions or names change. |
+| `budget` | `budget.py` | Both rings follow the same block order. Compare the filled power marker with the hollow area marker on each row. Their horizontal separation measures the difference in percentage points. Total active power is 820 µW and area is 0.084 mm². |
 | `section` | `section_view.py` | N-well photodiode and ideal transimpedance stage. Positive cathode bias, monochromatic light and negligible dark current. |
 | `matching` | `matching.py` | Illustrative 1.20 × 0.96 mm floorplan. Identical eight-unit arrays at 10 µm pitch. The matched centroids cancel a common linear spatial gradient in this model. |
 | `notation` | `notation.py` | Copyable annotation specimens and a final-size line-weight key. See [annotation recipes](annotations.md). |

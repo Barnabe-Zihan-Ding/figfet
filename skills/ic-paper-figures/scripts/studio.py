@@ -36,7 +36,18 @@ from link import link
 from imager import imager
 from register import register
 
+from ns_sar import ns_sar
+from class_ab import class_ab
+from vco import vco
+from multiphase import multiphase
+from sram import sram
+
 BUILDERS = {
+    "ns_sar": ns_sar,
+    "class_ab": class_ab,
+    "vco": vco,
+    "multiphase": multiphase,
+    "sram": sram,
     "adc_system": adc_system,
     "pll": pll,
     "quadrature": quadrature,
@@ -101,9 +112,28 @@ def generate(folder, keys, *, ldo_options=None):
 
 
 CATEGORIES = {
-    "converters": ("adc_system", "comparator", "sar", "pipeline", "mdac", "sampler", "charge"),
-    "analog": ("pll", "quadrature", "amplifier", "filter", "chopper", "ota", "pair"),
-    "power": ("interleaved", "hybrid", "buck", "interlock", "ldo", "ldo_nodes"),
+    "converters": (
+        "ns_sar",
+        "adc_system",
+        "comparator",
+        "sar",
+        "pipeline",
+        "mdac",
+        "sampler",
+        "charge",
+    ),
+    "analog": (
+        "vco",
+        "class_ab",
+        "pll",
+        "quadrature",
+        "amplifier",
+        "filter",
+        "chopper",
+        "ota",
+        "pair",
+    ),
+    "power": ("multiphase", "interleaved", "hybrid", "buck", "interlock", "ldo", "ldo_nodes"),
     "results": (
         "link",
         "performance",
@@ -115,7 +145,7 @@ CATEGORIES = {
         "budget",
     ),
     "physical": ("imager", "section", "matching"),
-    "library": ("register", "symbols", "notation"),
+    "library": ("sram", "register", "symbols", "notation"),
 }
 ALL = [key for section in CATEGORIES.values() for key in section]
 
@@ -147,9 +177,40 @@ if __name__ == "__main__":
         help="three editable options for --only ldo_nodes or performance",
     )
     parser.add_argument(
-        "--render", action="store_true", help="also export PDF and PNG in --variants mode"
+        "--render", action="store_true", help="also export PDF and PNG with --variants or --panel"
     )
+    parser.add_argument("--panel", help="one letter, b,d, all or list for the selected example")
+    parser.add_argument(
+        "--columns",
+        choices=("single", "double", "both"),
+        help="standalone panel width, default single",
+    )
+    parser.add_argument("--keep-letter", action="store_true", help="keep parent panel letters")
     args = parser.parse_args()
+    if args.panel:
+        if not args.only or (args.output is None and args.panel != "list") or args.variants:
+            parser.error(
+                "use --only NAME with --panel and an output directory, separate from --variants"
+            )
+        if any((args.nodes, args.device, args.event, args.no_flow, args.single)):
+            parser.error("Use --columns single or double for the standard panel drawings")
+        from panels import from_builder
+
+        try:
+            from_builder(
+                args.only,
+                args.output,
+                args.panel,
+                args.columns or "single",
+                args.render,
+                args.keep_letter,
+            )
+        except (ValueError, OSError) as exc:
+            parser.error(str(exc))
+        raise SystemExit(0)
+    if args.columns or args.keep_letter:
+        parser.error("specify --panel to select individual views")
+
     if args.variants and args.only not in ("ldo_nodes", "performance"):
         parser.error("built-in variants support --only ldo_nodes or --only performance")
     if args.render and not args.variants:

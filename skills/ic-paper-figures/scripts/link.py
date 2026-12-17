@@ -20,6 +20,7 @@ from random import Random
 from symbols import (
     BLUE,
     ORANGE,
+    RED,
     GRID,
     WHITE,
     INK,
@@ -266,12 +267,20 @@ def _bathtub(g):
         "Sampling offset (UI)",
         "Bit error rate",
     )
-    for jitter, ink in [(0, ORANGE), (JITTER, BLUE)]:
+    for jitter, ink in [(0, RED), (JITTER, BLUE)]:
         pts = [(x(j / 1000), y(ber(j / 1000, jitter=jitter))) for j in range(-500, 501, 2)]
-        path(g, pts, ink, 1.25, "Bathtub, jitter = %.3f UI" % jitter)
-    for i, ink in enumerate([ORANGE, BLUE]):
+        curve = path(g, pts, ink, 1.25, "Bathtub, jitter = %.3f UI" % jitter)
+        if not jitter:
+            from pptx.enum.dml import MSO_LINE_DASH_STYLE
+
+            curve.line.dash_style = MSO_LINE_DASH_STYLE.DASH
+    for i, ink in enumerate([RED, BLUE]):
         v = 235 + 12 * i
-        line(g, (137, v), (153, v), ink, 1.2)
+        if i:
+            line(g, (137, v), (153, v), ink, 1.2)
+        else:
+            for start in (137, 143, 149):
+                line(g, (start, v), (start + 4, v), ink, 1.2)
         label(g, 185, v, sub("σ", "t") + [((" = 0" if not i else " = 24 mUI"), 0)])
     w = width(1e-6)
     arrow(g, (x(-w / 2), y(1e-6)), (x(w / 2), y(1e-6)), INK, 0.78, 4.1, True)
@@ -319,7 +328,7 @@ def _mask(g):
         "Slicer offset (mV)",
     )
     for exponent, ink, fill, legend, yy in [
-        (3, ORANGE, "FFF4E4", "10⁻³", 52),
+        (3, RED, "FEF2F2", "10⁻³", 52),
         (6, BLUE, "E9EDFF", "10⁻⁶", 26),
         (9, "452574", "F2EBFF", "10⁻⁹", 0),
     ]:
