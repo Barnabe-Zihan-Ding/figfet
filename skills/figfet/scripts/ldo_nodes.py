@@ -20,6 +20,7 @@ from symbols import (
     circle,
     dot,
     fet,
+    grid_cap,
     ground,
     group,
     label,
@@ -189,8 +190,7 @@ def ldo_nodes(event="pulse", device="pmos", nodes=None, single=False, flow=True)
     for j, yy in enumerate(((y + t) // 2, (t + b) // 2), 1):
         resistor(stage, d, yy)
         label(stage, d + 12, yy, sub("R", str(j)))
-    for yy in [g - 3, g + 3]:
-        line(stage, (c - 5, yy), (c + 5, yy), INK, 1.35, "Plate")
+    grid_cap(stage, c, g)
     label(stage, c + (13 if single else 18), g + (14 if single else -13), sub("C", "OUT"))
     source(stage, load_x, g)
     for u in (d, c, load_x):

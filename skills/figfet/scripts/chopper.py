@@ -1,6 +1,7 @@
 """Ideal differential chopper with constant input-referred offset."""
 
 from colors import VECTOR
+from plot_grid import draw_grid
 from symbols import (
     INK,
     BLUE,
@@ -110,16 +111,16 @@ def chopper():
     q = group(g, "Offset sensitivity to clock duty")
     label(q, 393, 112, "(d)  Residual offset after averaging", size=8.4)
     label(q, 406, 126, sub("V", "OS,out") + sub(" = (2D − 1) A V", "OS"))
+    draw_grid(q, (324,137,492,189),[324+42*j for j in range(5)], [189-13*j for j in range(5)])
+    from plot_grid import reserve
+    reserve(q,360,149,54)
     for j in range(5):
         d = 0.4 + 0.05 * j
         x = 324 + 42 * j
         y = 189 - 13 * j
-        if 0 < j < 4:
-            line(q, (x, 137), (x, 189), GRID, 0.42, "Grid")
-            line(q, (324, y), (492, y), GRID, 0.42, "Grid")
         label(q, x, 197, f"{100 * d:.0f}", size=7.1)
         label(q, 312, y, f"{round(levels(d)[2] - avg, 2):g}".replace("-", "−"), size=7.1)
-    path(q, [(324, 137), (492, 137), (492, 189), (324, 189), (324, 137)], INK, 0.72, "Axes")
+    path(q, [(324, 137), (492, 137), (492, 189), (324, 189), (324, 137)], INK, 0.96, "Axes")
     label(q, 294, 163, "Offset (mV)").rotation = 270
     path(q, [(324, 189), (492, 137)], BLUE, 1.12, "Duty sensitivity")
     circle(q, 408, 163, 1.85, WHITE, GREEN, "Zero offset")

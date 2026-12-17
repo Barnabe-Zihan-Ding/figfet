@@ -12,6 +12,7 @@ from functools import lru_cache
 from pptx.enum.dml import MSO_LINE_DASH_STYLE
 
 from check_wiring import audit
+from plot_grid import draw_grid, reserve
 from symbols import (
     BLUE,
     INK,
@@ -266,6 +267,12 @@ def _butterfly(root):
     def xy(x, y):
         return (302 + x * n, 210 - y * n)
 
+    ticks = [j / 5 for j in range(6)]
+    draw_grid(g, (302, 20, 492, 210), [xy(v, 0)[0] for v in ticks], [xy(0, v)[1] for v in ticks])
+    reserve(g, 447, 32, 79, 14, legend=True)
+    reserve(g, 447, 56, 60, 32)
+    reserve(g, 345, 169, 75, 14, legend=True)
+    reserve(g, 345, 187.5, 46, 21)
     for i in range(6):
         v = i / 5
         if 0 < i < 5:
@@ -275,7 +282,7 @@ def _butterfly(root):
         label(g, 291, xy(0, v)[1], f"{v:g}", size=7)
     label(g, 397, 231, sub("V", "Q") + [(" (V)", False)])
     label(g, 275, 115, sub("V", "QB") + [(" (V)", False)]).rotation = 270
-    dashed(g, xy(0.27, 0.27), xy(0.73, 0.73), "BCBCBC", 0.5)
+    dashed(g, xy(0.30, 0.30), xy(0.70, 0.70), "BCBCBC", 0.5)
     path(g, [xy(0, 0), xy(0, 1), xy(1, 1), xy(1, 0), xy(0, 0)], INK, 0.78, "Axes")
     for read, c in [(False, HOLD), (True, BLUE)]:
         x, y, size = margin_square(read)
@@ -287,11 +294,12 @@ def _butterfly(root):
         block(g, a, b, d, d, c=c, fill=fill)
         dim_y = b + (0.5 if read else 0.83) * d
         annotate(g, (a, dim_y), (a + d, dim_y), "dimension", c)
-        key = 406 if read else 309
-        legend = line(g, (key, 8), (key + 17, 8), c, 1.17, "VTC swatch")
+        # Keep each key in the open corner next to its operating condition.
+        key, row = (411, 32) if read else (311, 169)
+        legend = line(g, (key, row), (key + 12, row), c, 1.17, "VTC swatch")
         if not read:
             legend.line.dash_style = MSO_LINE_DASH_STYLE.DASH
-        label(g, key + 55, 8, ("Read" if read else "Hold") + f"   {size * 1000:.0f} mV", c)
+        label(g, key + 43, row, ("Read" if read else "Hold") + f"   {size * 1000:.0f} mV", c)
     for read, c in [(False, HOLD), (True, BLUE)]:
         vtc_pts = [(i / 600, vtc(i / 600, read)) for i in range(601)]
         for mirror in [False, True]:
@@ -301,11 +309,11 @@ def _butterfly(root):
             )
             if not read:
                 obj.line.dash_style = MSO_LINE_DASH_STYLE.DASH
-    label(g, 445, 41, sub("V", "DD") + [(" = 1 V", False)])
-    label(g, 445, 57, "BL = BLB = 1 V", BLUE)
-    label(g, 445, 70, "WL high", BLUE)
-    label(g, 341, 169, "WL low", HOLD)
-    label(g, 341, 182, "Access off", HOLD)
+    label(g, 447, 45, sub("V", "DD") + [(" = 1 V", False)])
+    label(g, 447, 56, "BL = BLB = 1 V", BLUE)
+    label(g, 447, 67, "WL high", BLUE)
+    label(g, 345, 182, "WL low", HOLD)
+    label(g, 345, 193, "Access off", HOLD)
     label(g, 387, 247, "(b)  Hold and read noise margins", size=8.4)
 
 

@@ -8,12 +8,12 @@ import math
 import random
 import statistics
 from colors import DATA
+from plot_grid import draw_grid, reserve
 from symbols import (
     BLUE,
     GREY,
     ORANGE,
     RED,
-    GRID,
     INK,
     WHITE,
     canvas,
@@ -24,7 +24,6 @@ from symbols import (
     sub,
     path,
     circle,
-    line,
     dashed,
 )
 
@@ -81,17 +80,19 @@ def _frame(g, x0, x1, title, xlabel, ylabel, xlim, ylim, xticks, yticks):
         )
 
     label(g, (x0 + x1) / 2, 9, title, size=8.4)
+    draw_grid(
+        g,
+        (x0, y0, x1, y1),
+        [xy(a, 0)[0] for a in xticks],
+        [xy(0, b)[1] for b in yticks],
+    )
     for x in xticks:
         u, _ = xy(x, 0)
-        if x not in xlim:
-            line(g, (u, y0), (u, y1), GRID, 0.38, "Grid")
         label(g, u, y1 + 9, str(x).replace("-", "−"), size=7.1)
     for y in yticks:
         _, v = xy(0, y)
-        if y not in ylim:
-            line(g, (x0, v), (x1, v), GRID, 0.38, "Grid")
         label(g, x0 - 13, v, str(y), size=7.1)
-    path(g, [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)], INK, 0.77, "Frame")
+    path(g, [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)], INK, 0.96, "Frame")
     label(g, (x0 + x1) / 2, 174, xlabel)
     g_label = label(g, x0 - 30, (y0 + y1) / 2, ylabel)
     g_label.rotation = 270
@@ -112,6 +113,9 @@ def _temperature(g):
         [-40, 0, 25, 50, 75, 100, 125],
         range(LOW, HIGH + 1, 2),
     )
+    for baseline in (33, 72, 138):
+        reserve(q, 137, baseline, 91)
+    reserve(q, 174, 98, 40)
     for name, c, y in [("SS", ORANGE, 33), ("TT", BLUE, 72), ("FF", GREY, 138)]:
         series = group(q, name)
         pts = [xy(t, reference(name, t)) for t in TEMPS]
@@ -157,6 +161,9 @@ def _histogram(g):
         range(LOW, HIGH + 1, 2),
         range(0, 161, 40),
     )
+    reserve(q, 389, 36, 149, 19)
+    for edge, sign in zip(LIMITS, (-1, 1)):
+        reserve(q, xy(edge + sign * BIN_WIDTH / 2, 0)[0] + sign * 14, 117, 31)
     light = DATA["raster_samples"]["loss_composition"][2][1:]
     for j, total in enumerate(hist):
         if not total:
@@ -166,14 +173,28 @@ def _histogram(g):
         x, y = xy(a, total)
         u, v = xy(b, 0)
         inside = LIMITS[0] <= a and b <= LIMITS[1]
-        block(q, x, y, u - x, v - y, c=BLUE if inside else RED, fill=light if inside else RED)
+        block(
+            q,
+            x,
+            y,
+            u - x,
+            v - y,
+            c=BLUE if inside else RED,
+            fill=light if inside else RED,
+        )
     for edge in LIMITS:
         dashed(q, xy(edge, 0), xy(edge, 141), RED, 0.7)
     label(q, 351, 31, f"μ = {statistics.mean(values):.2f} mV")
     label(q, 429, 31, f"σ = {statistics.stdev(values):.2f} mV")
     inside_count = sum(LIMITS[0] <= u <= LIMITS[1] for u in values)
     arrow(q, xy(LIMITS[0], 127), xy(LIMITS[1], 127), RED, 0.67, 3.8, True)
-    label(q, 389, 41, f"{inside_count} samples within ±{(LIMITS[1] - LIMITS[0]) / 2:g} mV", RED)
+    label(
+        q,
+        389,
+        41,
+        f"{inside_count} samples within ±{(LIMITS[1] - LIMITS[0]) / 2:g} mV",
+        RED,
+    )
     for edge, sign in zip(LIMITS, (-1, 1)):
         offset = sign * 14
         n = sum((v - edge) * sign > 0 for v in values)

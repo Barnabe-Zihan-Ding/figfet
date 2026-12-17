@@ -5,9 +5,9 @@ than scaling PowerPoint groups so text, markers and strokes keep their sizes.
 """
 
 import performance as adc
+from plot_grid import draw_grid, reserve
 from symbols import (
     BLUE,
-    GRID,
     INK,
     RED,
     WHITE,
@@ -17,7 +17,6 @@ from symbols import (
     dashed,
     group,
     label,
-    line,
     path,
     sub,
 )
@@ -31,19 +30,30 @@ def _frame(g, rect, xticks, yticks, title, xlabel):
         label(g, x + w / 2, y + h + 22, xlabel)
 
     def xy(a, b):
-        return (x + w * a / xticks[-1], y + h * (yticks[0] - b) / (yticks[0] - yticks[-1]))
+        return (
+            x + w * a / xticks[-1],
+            y + h * (yticks[0] - b) / (yticks[0] - yticks[-1]),
+        )
 
+    draw_grid(
+        g,
+        (x, y, x + w, y + h),
+        [xy(a, 0)[0] for a in xticks],
+        [xy(0, b)[1] for b in yticks],
+    )
     for a in xticks:
         u, _ = xy(a, 0)
-        if a not in (0, xticks[-1]):
-            line(g, (u, y), (u, y + h), GRID, 0.40, "Grid")
         label(g, u, y + h + 9, str(a), size=7.1)
     for b in yticks:
         _, v = xy(0, b)
-        if b not in (yticks[0], yticks[-1]):
-            line(g, (x, v), (x + w, v), GRID, 0.40, "Grid")
         label(g, x - 13, v, f"{b:g}".replace("-", "−"), size=7.1)
-    path(g, [(x, y), (x + w, y), (x + w, y + h), (x, y + h), (x, y)], INK, 0.76, "Plot frame")
+    path(
+        g,
+        [(x, y), (x + w, y), (x + w, y + h), (x, y + h), (x, y)],
+        INK,
+        0.96,
+        "Plot frame",
+    )
     return xy
 
 
@@ -75,6 +85,13 @@ def _static(parent, rect, letter, integral, strip=False):
         None if strip else xlabel,
     )
     pts = [xy(i, v) for i, v in enumerate(values)]
+    for v in (min(values), max(values)):
+        reserve(
+            g,
+            pts[values.index(v)][0] + (1 if v < 0 else -1) * min(w * 0.31, 61),
+            y + h - 6 if v < 0 else y + 6,
+            23,
+        )
     path(g, pts, BLUE, 0.39, "Static error")
     for v in (min(values), max(values)):
         u, t = pts[values.index(v)]
@@ -102,10 +119,18 @@ def _spectrum(parent, rect, letter):
     db, sndr, sfdr, spur = adc.spectrum()
     df = adc.FS_MHZ / adc.N
     samples = [xy(k * df, v) for k, v in enumerate(db, 1)]
-    path(g, samples, BLUE, 0.39, "All non-DC bins")
     u, v = samples[adc.TONE - 1]
     a, b = samples[spur - 1]
     dim = u + w * 0.123
+    reserve(g, (u + x) / 2, y + 12.5, 34, 18)
+    reserve(g, (dim + a) / 2, (v + b) / 2, 37, 21)
+    reserve(g, a + 17, b - 14, 14)
+    if wide:
+        reserve(g, x + w - 136, y + 17.5, 55, 23)
+        reserve(g, x + w - 52, y + 17.5, 74, 23)
+    else:
+        reserve(g, x + w - 40, y + 18, 74, 30)
+    path(g, samples, BLUE, 0.39, "All non-DC bins")
     dashed(g, (u, v), (dim, v), INK)
     dashed(g, (dim, b), (a - 2, b), INK)
     arrow(g, (dim, v + 1), (dim, b - 1), INK, 0.60, 3.6, True)
@@ -142,6 +167,10 @@ def _sweep(parent, rect, letter):
         "Input frequency (MHz)",
     )
     values = [(k * adc.FS_MHZ / adc.N, *adc.spectrum(k)[1:3]) for k in adc.SWEEP]
+    reserve(g, x + w - 26, y + 12, 36)
+    for index, j, dx, dy in ((6, 2, 35, -16), (3, 1, -6, 18)):
+        u, v = xy(values[index][0], values[index][j])
+        reserve(g, u + dx, v + dy, 25)
     for j, name, color in [(2, "SFDR", BLUE), (1, "SNDR", RED)]:
         q = group(g, name)
         pts = [xy(row[0], row[j]) for row in values]

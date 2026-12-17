@@ -16,11 +16,11 @@ Voltages in mV, times in ns, resistance in kΩ, current in µA, C in pF.
 from math import cos, exp, pi, sin, sqrt
 
 from check_wiring import audit
+from plot_grid import draw_grid, reserve
 from symbols import (
     BLUE,
     RED,
     INK,
-    GRID,
     GREY,
     WHITE,
     amp,
@@ -30,6 +30,7 @@ from symbols import (
     dashed,
     dot,
     fet,
+    grid_cap,
     ground,
     group,
     label,
@@ -107,12 +108,6 @@ def response(steps=128):
 def _port(g, x, y, tag, c=INK, dx=0, dy=-9):
     circle(g, x, y, color=c)
     label(g, x + dx, y + dy, sub("V", tag), c)
-
-
-def _plate(g, x, y, vertical=True):
-    for d in [-3, 3]:
-        a, b = ((x - 5, y + d), (x + 5, y + d)) if vertical else ((x + d, y - 5), (x + d, y + 5))
-        line(g, a, b, INK, 1.35, "Capacitor plate")
 
 
 def _core(root, *, compact=False):
@@ -215,8 +210,8 @@ def _core(root, *, compact=False):
             label(h, d + (12 if compact else -14) * s, yy, sub("R", "S"))
         net(h, (d - 15 * s, 72), (x, 72), (x, 136), (d - 15 * s, 136))
         cc = (x + d) // 2
-        _plate(h, cc, 106, False)
-        label(h, cc, 96, sub("C", "C"))
+        grid_cap(h, cc, 106, False)
+        label(h, cc, 93, sub("C", "C"))
         net(h, (x, 106), (cc - 3 * s, 106))
         pin("CC" + pol + ".X", (cc - 3 * s, 106), u)
         join(h, x, 106)
@@ -230,7 +225,7 @@ def _core(root, *, compact=False):
         join(h, d, 94)
         net(h, (o, 94), (o, load_y - 3))
         join(h, o, 94)
-        _plate(h, o, load_y)
+        grid_cap(h, o, load_y)
         label(h, o - (12 if compact else 11) * s, load_y, sub("C", "L"))
         pin("CL" + pol + ".H", (o, load_y - 3), y)
         pin("CL" + pol + ".L", (o, load_y + 3), "gl" + pol)
@@ -315,15 +310,12 @@ def _cmfb(g):
 
 def _frame(g, x0, x1, xt, yt, xtitle, ytitle):
     lo, hi = 238, 317
+    draw_grid(g, (x0,lo,x1,hi), [x for x,_ in xt], [y for y,_ in yt])
     for x, tag in xt:
-        if x0 < x < x1 and not (tag == "900" or tag == "4"):
-            line(g, (x, lo), (x, hi), GRID, 0.4, "Vertical grid")
         label(g, x, hi + 9, tag, size=7.1)
     for y, tag in yt:
-        if lo < y < hi:
-            line(g, (x0, y), (x1, y), GRID, 0.4, "Horizontal grid")
         label(g, x0 - 12, y, tag, size=7.1)
-    path(g, [(x0, lo), (x1, lo), (x1, hi), (x0, hi), (x0, lo)], INK, 0.78, "Axes")
+    path(g, [(x0, lo), (x1, lo), (x1, hi), (x0, hi), (x0, lo)], INK, 0.96, "Axes")
     label(g, (x0 + x1) / 2, 338, xtitle)
     label(g, x0 - 26, (lo + hi) / 2, ytitle).rotation = 270
 
@@ -344,6 +336,9 @@ def _currents(g):
         [*sub("V", "X"), (" (mV)", False)],
         "Current (µA)",
     )
+    for x0 in (225, 275):
+        reserve(g, x0, 251, 12)
+    reserve(g, 250, 268, 39)
     for n, c in enumerate([RED, BLUE]):
         points = [(x(v), y(branches(v)[n])) for v in range(480, 1321, 4)]
         path(g, points, c, 1.24, ("PMOS source current", "NMOS sink current")[n])
@@ -372,6 +367,8 @@ def _load(g):
         "Time (ns)",
         "Excursion (mV)",
     )
+    for y0 in (264.5, 290.5):
+        reserve(g, 432, y0, 21)
     samples = response()
     dashed(g, (x(4), 238), (x(4), 317), GREY, 0.56)
     for s, c, pol in [(1, RED, "+"), (-1, BLUE, "−")]:

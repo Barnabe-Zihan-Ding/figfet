@@ -9,7 +9,6 @@ from draw_examples import (
     INK,
     WHITE,
     BLUE,
-    GRID,
     line,
     label,
     path,
@@ -24,7 +23,7 @@ from draw_examples import (
     sub,
 )
 
-from colors import GREY, RED as RED, ORANGE as ORANGE
+from colors import GRID as GRID, GREY, RED as RED, ORANGE as ORANGE
 
 
 def canvas(height, width=504):
@@ -109,6 +108,25 @@ def cap(g, x, y, vertical=True, c=INK):
         line(g, a, b, c, 1.35, "Plate")
 
 
+def grid_cap(g, x, y, vertical=True, c=INK):
+    """Place the catalog plates between integer wire anchors at ±3 pt."""
+    cap(g, x, y, vertical, c)
+    for sign in (-1, 1):
+        a, b = sign * 2.6, sign * 3
+        pin = (x, y + b) if vertical else (x + b, y)
+        plate = (x, y + a) if vertical else (x + a, y)
+        line(g, pin, plate, c, 0.75, "Capacitor lead")
+
+
+def power_cap(g, x, y, vertical=True, c=INK):
+    """Compact implementation capacitor. Keep the standard routing anchors."""
+    def p(u,v):
+        return (x+u, y+v) if vertical else (x+v, y+u)
+    for d in (-1,1):
+        line(g,p(-4.5,2*d),p(4.5,2*d),c,1.35,"Power plate")
+        line(g,p(0,2*d),p(0,2.6*d),c,0.75,"Capacitor lead")
+
+
 def coil(g, x, y, c=INK):
     pts = [(x - 16, y)]
     for i in range(-6, 103):
@@ -139,6 +157,23 @@ def amp(g, x, y, side=1, plus_top=True, title=""):
 
     top, bottom = (y - 9, y + 9) if plus_top else (y + 9, y - 9)
     return {"+": (x, top), "-": (x, bottom), "out": (x + side * 34, y)}
+
+
+def upright_amp(g, x, y, *, plus_right=True, title=""):
+    """Rotate the standard amplifier toward the top, keeping text upright."""
+    path(
+        g,
+        [(x - 18, y), (x, y - 34), (x + 18, y), (x - 18, y)],
+        INK,
+        1.27,
+        "Upright amplifier",
+    )
+    for k in (-1, 1):
+        label(g, x + 9 * k, y - 5, "+" if (k > 0) == plus_right else "−", size=8, width=8)
+    if title:
+        label(g, x, y - 14, title, size=7.1)
+    dx = 9 if plus_right else -9
+    return {"+": (x + dx, y), "-": (x - dx, y), "out": (x, y - 34)}
 
 
 def comparator_symbol(g, x, y, side=1, plus_top=True):
@@ -190,27 +225,30 @@ def fet(g, x, y, pmos=False, side=-1, horizontal=False, bulk=False, reverse=Fals
     return pins
 
 
-def diode(g, x, y, *, horizontal=False):
-    """The catalog diode, with A to K running down or to the right."""
+def diode(g, x, y, *, horizontal=False, reverse=False, c=INK):
+    """The catalog diode. Reverse the anode, cathode and bar together."""
 
     def p(u, v):
+        if reverse:
+            v = -v
         return (x + v, y + u) if horizontal else (x + u, y + v)
 
-    path(g, [p(-6, -5), p(6, -5), p(0, 5), p(-6, -5)], INK, 0.95, "Diode")
-    line(g, p(-6, 5), p(6, 5), INK, 1.2, "Cathode")
+    path(g, [p(-6, -5), p(6, -5), p(0, 5), p(-6, -5)], c, 0.95, "Diode")
+    line(g, p(-6, 5), p(6, 5), c, 1.2, "Cathode")
     return {"A": p(0, -5), "K": p(0, 5)}
 
 
 def logic_driver(g, x, y, *, invert=False):
-    """Reuse the register's logic triangle. The output bubble denotes inversion."""
+    """The register inverter and the measured power gate driver have distinct roles."""
     name = "Inverter" if invert else "Gate driver"
-    path(g, [(x, y - 11), (x + 19, y), (x, y + 11), (x, y - 11)], INK, 1.22, name)
+    w, h, weight = (19, 11, 1.22) if invert else (15, 9, 1.35)
+    path(g, [(x, y - h), (x + w, y), (x, y + h), (x, y - h)], INK, weight, name)
     if invert:
         circle(g, x + 21.5, y, 2.5, WHITE, INK, "Output inversion")
-    dy = 11 * (19 - 7) / 19
+    dy = h * (w - 7) / w
     return {
         "in": (x, y),
-        "out": (x + (24 if invert else 19), y),
+        "out": (x + (24 if invert else w), y),
         "V+": (x + 7, y - dy),
         "V-": (x + 7, y + dy),
     }
@@ -229,22 +267,33 @@ def bjt(g, x, y, pnp=False):
     return {"B": (x - 18, y), "C": (x + 7, y - s * 18), "E": (x + 7, y + s * 18)}
 
 
-def source(g, x, y, controlled=False, voltage=False):
+def source(g, x, y, controlled=False, voltage=False, *, c=INK):
+    """Terminals stay at ±10 pt. The independent current symbol uses Fig. 12 scale."""
+    if not controlled and not voltage:
+        # Keep the current arrow lighter than the outline and preserve wire anchors.
+        for d in (-1, 1):
+            line(g, (x, y + d * 10), (x, y + d * 6.75), INK, 0.75, "Source lead")
+        ring = circle(g, x, y, 6.75, color=c, name="Current source")
+        ring.line.width = unit(1.35)
+        line(g, (x, y - 5), (x, y + 0.3), c, 0.75, "Current")
+        path(g, [(x - 1.9, y - 0.4), (x + 1.9, y - 0.4), (x, y + 5)],
+             c, 0.1, "Direction", True)
+        return
     if controlled:
         path(
             g,
             [(x, y - 10), (x + 10, y), (x, y + 10), (x - 10, y), (x, y - 10)],
-            INK,
+            c,
             0.84,
             "Dependent source",
         )
     else:
-        circle(g, x, y, 10, name="Source")
+        circle(g, x, y, 10, color=c, name="Source")
     if voltage:
-        label(g, x, y - 4, "+", size=7)
-        label(g, x, y + 4, "−", size=7)
+        label(g, x, y - 4, "+", c, size=7)
+        label(g, x, y + 4, "−", c, size=7)
     else:
-        down(g, x, y - 6.4, 12.8, INK)
+        down(g, x, y - 6.4, 12.8, c)
 
 
 def tg(g, x, y, controls=True, *, c=INK, vertical=False):

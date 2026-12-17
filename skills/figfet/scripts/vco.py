@@ -15,16 +15,17 @@ No measured or extracted performance is implied.
 
 from math import log10, sqrt, tanh, tau, sin
 
+from plot_grid import draw_grid, reserve
 from symbols import (
     BLUE,
     RED,
     ORANGE,
     INK,
     GREY,
-    GRID,
     WHITE,
     annotate,
     arrow,
+    block,
     canvas,
     cap,
     circle,
@@ -196,17 +197,37 @@ def _tank(root):
 
 def _plot(g, bounds, xticks, yticks, xname, yname):
     x1, y1, x2, y2 = bounds
+    draw_grid(
+        g,
+        bounds,
+        [p for p, _ in xticks],
+        [p for p, _ in yticks],
+        log_x=(3, 8) if xname == "Offset frequency (Hz)" else None,
+    )
     for x, k in xticks:
-        if x1 < x < x2:
-            line(g, (x, y1), (x, y2), GRID, 0.42, "Vertical grid")
         label(g, x, y2 + 9, k, size=7.1)
     for y, k in yticks:
-        if y1 < y < y2:
-            line(g, (x1, y), (x2, y), GRID, 0.42, "Horizontal grid")
         label(g, x1 - 12, y, k, size=7.1)
-    path(g, [(x1, y1), (x2, y1), (x2, y2), (x1, y2), (x1, y1)], INK, 0.8, "Frame")
+    path(g, [(x1, y1), (x2, y1), (x2, y2), (x1, y2), (x1, y1)], INK, 0.96, "Frame")
     label(g, x1 - 31, (y1 + y2) / 2, yname).rotation = 270
     label(g, (x1 + x2) / 2, y2 + 22, xname)
+
+
+def _code_marker(q, x, y, code, ink):
+    # Match the three unselected codes to their keys even in monochrome print.
+    if code == 0:
+        circle(q, x, y, 1.6, WHITE, ink, "Tuning sample")
+    elif code == 1:
+        block(q, x - 1.4, y - 1.4, 2.8, 2.8, c=ink)
+    elif code == 3:
+        path(
+            q,
+            [(x, y - 2), (x + 1.8, y + 1.4), (x - 1.8, y + 1.4)],
+            ink,
+            0.25,
+            "Tuning sample",
+            True,
+        )
 
 
 def _tuning(root):
@@ -227,17 +248,25 @@ def _tuning(root):
         sub("V", "T") + [(" (V)", 0)],
         sub("f", "0") + [(" (GHz)", 0)],
     )
+    reserve(g, 324, 52, 46, 45, legend=True)
+    reserve(g, 435, 146, 70, 20)
     for code in range(4):
         q = group(g, f"D = {code}")
         c = BLUE if code == CODE else GREY
         pts = [(x(t / 100), y(frequency(t / 100, code))) for t in range(121)]
-        path(q, pts, c, 1.4 if code == CODE else 1.0, "Tuning curve")
-        label(q, 488, pts[-1][1], f"D = {code}", c)
+        weight = 1.4 if code == CODE else 1.0
+        path(q, pts, c, weight, "Tuning curve")
+        for u, v in pts[10::20]:
+            _code_marker(q, u, v, code, c)
+        row = 35.5 + 11 * code
+        line(q, (305, row), (320, row), c, weight, "Key")
+        _code_marker(q, 312.5, row, code, c)
+        label(q, 333, row, f"D = {code}", c)
     f = frequency()
     x0, y0 = x(VCTRL), y(f)
     dashed(g, (x0, y0), (x0, 159), BLUE)
-    label(g, 342, 33, sub("f", "0") + [(f" = {f * 1e-9:.3f} GHz", 0)], BLUE)
-    label(g, 342, 44, sub("K", "VCO") + [(f" = {gain() * 1e-6:.0f} MHz/V", 0)], BLUE)
+    label(g, 435, 141, sub("f", "0") + [(f" = {f * 1e-9:.3f} GHz", 0)], BLUE)
+    label(g, 435, 151, sub("K", "VCO") + [(f" = {gain() * 1e-6:.0f} MHz/V", 0)], BLUE)
     slope = gain()
     dashed(
         g,
@@ -261,24 +290,29 @@ def _waveforms(root):
     for j in range(6):
         t = j * 100
         u = x(t)
-        if j not in (0, 5):
-            for y in [219, 272]:
-                line(g, (u, y), (u, y + 50), GRID, 0.42, "Time grid")
         label(g, u, 331, str(t), size=7.1)
     label(g, (start + stop) / 2, 344, "Time (ps)")
     for k in (0, 1):
         y = 244 + 53 * k
-        line(g, (start, y), (stop, y), GRID, 0.48, "Midpoint")
+        draw_grid(
+            g,
+            (start, y - 25, stop, y + 25),
+            [x(i * 100) for i in range(6)],
+            [y - 17, y, y + 17],
+            transient=True,
+        )
         path(
             g,
             [(start, y - 25), (stop, y - 25), (stop, y + 25), (start, y + 25), (start, y - 25)],
             INK,
-            0.8,
+            0.96,
             "Frame",
         )
         for j, tick in enumerate(["1.5", "1.2", "0.9"] if k == 0 else ["1", "0.5", "0"]):
             label(g, 26, y + (j - 1) * 17, tick, size=7.1)
         label(g, 9, y, "Output (V)" if k == 0 else sub("i / I", "B")).rotation = 270
+    for v in (236, 252, 305, 289):
+        reserve(g, 57, v, 11)
     for index in (0, 1, 2, 3):
         voltage = index < 2
         c = BLUE if index in (0, 3) else RED
@@ -327,6 +361,13 @@ def _noise(root):
     )
     for p in [a, b]:
         dashed(g, (p, 216), (p, 322), GREY)
+    ref = 10 * log10(ssb(1e6))
+    u, v = x(1e6), y(ref)
+    reserve(g, 315, 269, 26)
+    reserve(g, 391, 300, 26)
+    reserve(g, u + 40, v - 16, 56)
+    reserve(g, (a + b) / 2, 225, 66)
+    reserve(g, (a + b) / 2, 252, 57)
     # Individual asymptotes expose the slope change around the
     # equal-power corner. Show only the portions below the dominant term.
     corner = TERMS[0] / TERMS[1]
@@ -347,8 +388,6 @@ def _noise(root):
         f = 10 ** (3 + i / 60)
         data.append((x(f), y(10 * log10(ssb(f)))))
     path(g, data, BLUE, 1.27, "SSB noise model")
-    ref = 10 * log10(ssb(1e6))
-    u, v = x(1e6), y(ref)
     arrow(g, (u + 15, v - 13), (u + 1.5, v - 1.5), INK, 0.62, 3.4)
     circle(g, u, v, 2.15, ORANGE, INK, "Noise density at 1 MHz")
     label(g, u + 40, v - 16, f"−{abs(ref):.1f} dBc/Hz", BLUE)

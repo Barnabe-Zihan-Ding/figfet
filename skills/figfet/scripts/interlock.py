@@ -20,6 +20,7 @@ from symbols import (
     circle,
     coil,
     dashed,
+    diode as body_diode,
     dot,
     ground,
     group,
@@ -74,14 +75,7 @@ def _bridge(g, x, dead):
     # D_L is the low-side body diode, anode at ground and cathode at SW.
     d = group(g, "Low-side body diode")
     line(d, (diode, sw), (diode, lo - 5), body)
-    path(
-        d,
-        [(diode - 6, lo + 5), (diode + 6, lo + 5), (diode, lo - 5), (diode - 6, lo + 5)],
-        body,
-        1.0,
-        "Body diode",
-    )
-    line(d, (diode - 6, lo - 5), (diode + 6, lo - 5), body, 1.3, "Cathode")
+    body_diode(d, diode, lo, reverse=True, c=body)
     line(d, (diode, lo + 5), (diode, bottom), body)
     ground(d, diode, bottom)
     label(d, diode - 17, lo, sub("D", "L"), BLUE if dead else GREY)

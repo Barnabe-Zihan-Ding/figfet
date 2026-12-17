@@ -10,9 +10,9 @@ import cmath
 import math
 import random
 
+from plot_grid import draw_grid, reserve
 from symbols import (
     BLUE,
-    GRID,
     INK,
     RED,
     WHITE,
@@ -22,7 +22,6 @@ from symbols import (
     dashed,
     group,
     label,
-    line,
     path,
     sub,
 )
@@ -77,24 +76,37 @@ def spectrum(tone=TONE):
     spur = max(others, key=power.__getitem__)
     sndr = 10 * math.log10(carrier / sum(power[k] for k in others))
     sfdr = 10 * math.log10(carrier / power[spur])
-    return [10 * math.log10(max(p / carrier, 1e-30)) for p in power[1:]], sndr, sfdr, spur
+    return (
+        [10 * math.log10(max(p / carrier, 1e-30)) for p in power[1:]],
+        sndr,
+        sfdr,
+        spur,
+    )
 
 
 def _axes(g, x, y, title, xlabel, xticks, yticks):
     """Use physical label baselines and a constant frame across all four panels."""
     w, h = 212, 88
     label(g, x + w / 2, y - 12, title, size=8.35)
+    draw_grid(
+        g,
+        (x, y, x + w, y + h),
+        [x + w * (t - xticks[0]) / (xticks[-1] - xticks[0]) for t in xticks],
+        [y + h * j / (len(yticks) - 1) for j in range(len(yticks))],
+    )
     for j, val in enumerate(xticks):
         u = x + w * (val - xticks[0]) / (xticks[-1] - xticks[0])
-        if j and j < len(xticks) - 1:
-            line(g, (u, y), (u, y + h), GRID, 0.40, "Grid")
         label(g, u, y + h + 9, str(val), size=7.1)
     for j, val in enumerate(yticks):
         v = y + h * j / (len(yticks) - 1)
-        if j and j < len(yticks) - 1:
-            line(g, (x, v), (x + w, v), GRID, 0.40, "Grid")
         label(g, x - 13, v, f"{val:g}".replace("-", "−"), size=7.1)
-    path(g, [(x, y), (x + w, y), (x + w, y + h), (x, y + h), (x, y)], INK, 0.76, "Plot frame")
+    path(
+        g,
+        [(x, y), (x + w, y), (x + w, y + h), (x, y + h), (x, y)],
+        INK,
+        0.96,
+        "Plot frame",
+    )
     label(g, x + w / 2, y + h + 22, xlabel)
     return lambda u, v: (x + w * u, y + h * (1 - v))
 
@@ -125,6 +137,13 @@ def _linearity(g):
         points = [
             xy(i / (len(series) - 1), 0.5 + v / (2 * yticks[0])) for i, v in enumerate(series)
         ]
+        for v in (min(series), max(series)):
+            reserve(
+                panel,
+                points[series.index(v)][0] + (-54 if v > 0 else 54),
+                y + (8 if v > 0 else 80),
+                23,
+            )
         path(panel, points, BLUE, 0.39, "Static error")
         for value in (min(series), max(series)):
             x0, y0 = points[series.index(value)]
@@ -150,9 +169,14 @@ def _dynamic(g):
     )
     db, sndr, sfdr, spur = spectrum()
     samples = [xy(2 * k / N, 1 + d / 140) for k, d in enumerate(db, 1)]
-    path(q, samples, BLUE, 0.39, "All non-DC bins")
     x0, y0 = samples[TONE - 1]
     x1, y1 = samples[spur - 1]
+    reserve(q, 298, 33.5, 34, 18)
+    reserve(q, 365, 43, 38, 21)
+    reserve(q, x1 + 17, y1 - 14, 14)
+    reserve(q, 453, 33.5, 56, 18)
+    reserve(q, 451, 55, 74)
+    path(q, samples, BLUE, 0.39, "All non-DC bins")
     dashed(q, (x0, y0), (x0 + 26, y0), INK)
     dashed(q, (x0 + 26, y1), (x1 - 2, y1), INK)
     arrow(q, (x0 + 26, y0 + 1), (x0 + 26, y1 - 1), INK, 0.60, 3.6, True)
@@ -178,6 +202,9 @@ def _dynamic(g):
         xticks,
         [68, 64, 60, 56, 52],
     )
+    reserve(q, 465, 171, 36)
+    reserve(q, 411, 188, 25)
+    reserve(q, 319, 232, 25)
     sweep = [(k, *spectrum(k)[1:3]) for k in SWEEP]
     for j, name, color in [(2, "SFDR", BLUE), (1, "SNDR", RED)]:
         tr = group(q, name)

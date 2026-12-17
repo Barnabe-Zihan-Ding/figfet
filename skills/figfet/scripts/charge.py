@@ -186,7 +186,7 @@ def _divider(parent, ft, total):
     circle(q, 361, 65)
     label(q, 364, 55, sub("V", "G"))
     cap(q, 409, 65, vertical=False, c=BLUE)
-    label(q, 409, 55, sub("C", "OV"), BLUE)
+    label(q, 409, 51, sub("C", "OV"), BLUE)
     line(q, (411.6, 65), (491, 65))
     circle(q, 491, 65)
     label(q, 489, 55, sub("V", "H"))

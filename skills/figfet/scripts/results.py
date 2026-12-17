@@ -7,9 +7,9 @@ import math
 from pptx.enum.shapes import MSO_SHAPE
 from draw_examples import rgb, stroke, unit
 from pathlib import Path
+from plot_grid import draw_grid, reserve
 from symbols import (
     INK,
-    GRID,
     WHITE,
     group,
     canvas,
@@ -47,7 +47,16 @@ def synthetic():
     ]:
         for i in (10, 20, 40, 60, 80, 100, 150, 200, 300, 400, 500):
             rate = min(0.93, i / 180) if name == "Adaptive" else 1
-            yield (name, i, 1.2, r * i * i / 1000, 0.054 * i * i / 1000, 0.52, g * rate, sw * rate)
+            yield (
+                name,
+                i,
+                1.2,
+                r * i * i / 1000,
+                0.054 * i * i / 1000,
+                0.52,
+                g * rate,
+                sw * rate,
+            )
 
 
 def load_csv(file):
@@ -91,7 +100,12 @@ def _marker(q, x, y, j, color):
         circle(q, x, y, 1.55, WHITE, color, "Load point")
     else:
         path(
-            q, [(x, y - 2.1), (x - 2, y + 1.45), (x + 2, y + 1.45)], color, 0.4, "Load point", True
+            q,
+            [(x, y - 2.1), (x - 2, y + 1.45), (x + 2, y + 1.45)],
+            color,
+            0.4,
+            "Load point",
+            True,
         )
 
 
@@ -145,26 +159,56 @@ def losses(rows, at=100):
             ticks.append(i)
     ticks.sort()
     for top, bottom in ((28, 119), (152, 201)):
-        for i in ticks[1:-1]:
-            line(q, (x(i), top), (x(i), bottom), GRID, 0.39, "Grid")
-        for yy in (1, 2, 3) if top == 28 else (1,):
-            v = top + (bottom - top) * yy / (4 if top == 28 else 2)
-            line(q, (25, v), (237, v), GRID, 0.4, "Grid")
-        path(q, [(25, top), (237, top), (237, bottom), (25, bottom), (25, top)], INK, 0.72, "Axes")
+        count = 4 if top == 28 else 2
+        draw_grid(
+            q,
+            (25, top, 237, bottom),
+            [x(i) for i in ticks],
+            [top + (bottom - top) * j / count for j in range(count + 1)],
+            log_x=(lo, hi),
+        )
+        path(
+            q,
+            [(25, top), (237, top), (237, bottom), (25, bottom), (25, top)],
+            INK,
+            0.96,
+            "Axes",
+        )
         dashed(q, (x(at), top), (x(at), bottom), INK, 0.6)
     for j in range(5):
         e = low + j * (100 - low) / 4
         label(q, 14, y(e), f"{e:g}", size=7.1)
+    # Check each interpolated segment against the legend, including the marker clearance.
+    regions = [(192, 97), (119, 97), (65, 97), (192, 50), (119, 50), (65, 50)]
+
+    def free(cx, cy):
+        for d in by.values():
+            points = [(x(i), y(d[i][0])) for i in currents]
+            for (x1, y1), (x2, y2) in zip(points, points[1:]):
+                lo = max(cx - 38, x1)
+                hi = min(cx + 38, x2)
+                if lo > hi:
+                    continue
+                a, b = sorted(y1 + (t - x1) * (y2 - y1) / (x2 - x1) for t in (lo, hi))
+                if b >= cy - 19 and a <= cy + 19:
+                    return False
+        return True
+
+    pos = next(((u, v) for u, v in regions if free(u, v)), None)
+    if pos is None:
+        raise ValueError("No clear legend area. Reflow the efficiency panel for this sweep.")
+    cx, cy = pos
+    reserve(q, cx, cy, 69, 33, legend=True)
     for j, (name, data) in reversed(list(enumerate(by.items()))):
         layer = group(q, name)
         pts = [(x(i), y(data[i][0])) for i in currents]
         path(layer, pts, HUES[j], 0.94, "Efficiency")
         for xx, yy in pts:
             _marker(layer, xx, yy, j, HUES[j])
-        sx = 28 + j * 76
-        line(layer, (sx - 8, 130), (sx + 8, 130), HUES[j], 0.9, "Key")
-        _marker(layer, sx, 130, j, HUES[j])
-        label(layer, sx + 34, 130, name, HUES[j], 7.45)
+        sx, sy = cx - 23, cy - 10 + j * 10
+        line(layer, (sx - 8, sy), (sx + 8, sy), HUES[j], 0.9, "Key")
+        _marker(layer, sx, sy, j, HUES[j])
+        label(layer, sx + 34, sy, name, HUES[j], 7.45)
     # Two measured positions define the ends. Keep the leader above the traces.
     high = by[names[-1]]
     peak = max(currents, key=lambda i: high[i][0])
@@ -181,16 +225,29 @@ def losses(rows, at=100):
     if floor < 0 < ceil:
         line(q, (25, yg(0)), (237, yg(0)), INK, 0.6, "Zero")
     pts = [(x(i), yg(gain[i])) for i in currents]
-    path(q, pts, BLUE, 1, "Efficiency gain")
-    for xx, yy in pts:
-        circle(q, xx, yy, 1.4, WHITE, BLUE, "Gain")
     xx, yy = x(at), yg(gain[at])
-    circle(q, xx, yy, 2, ORANGE, INK, "Selected operating point")
     side = 1 if xx < 132 else -1
     cy = 164 if yy > 176 else 191
-    label(q, xx + side * 41, cy, f"{gain[at]:+.2f} at {at:g} mA".replace("-", "−"), BLUE, size=7.4)
+    reserve(q, xx + side * 41, cy, 71)
+    path(q, pts, BLUE, 1, "Efficiency gain")
+    for u, v in pts:
+        circle(q, u, v, 1.4, WHITE, BLUE, "Gain")
+    circle(q, xx, yy, 2, ORANGE, INK, "Selected operating point")
+    label(
+        q,
+        xx + side * 41,
+        cy,
+        f"{gain[at]:+.2f} at {at:g} mA".replace("-", "−"),
+        BLUE,
+        size=7.4,
+    )
     arrow(
-        q, (xx + side * 10, cy), (xx + side * 1.5, yy + math.copysign(3, cy - yy)), INK, 0.57, 3.3
+        q,
+        (xx + side * 10, cy),
+        (xx + side * 1.5, yy + math.copysign(3, cy - yy)),
+        INK,
+        0.57,
+        3.3,
     )
     label(q, 131, 223, "Load current (mA)")
     q = group(g, "Loss composition at selected current")

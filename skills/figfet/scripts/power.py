@@ -1,10 +1,10 @@
 """PMOS LDO and ideal synchronous buck. All plot coordinates are analytic."""
 
 import math
+from plot_grid import draw_grid, reserve
 from symbols import (
     INK,
     BLUE,
-    GRID,
     ORANGE,
     group,
     canvas,
@@ -95,15 +95,17 @@ def ldo():
     q = group(g, "Normalized load transient")
     label(q, 380, 10, "(b)  Load step with a critically damped response", size=8.6)
     left, right, x0 = 289, 492, 318
-    for v in range(7):
-        x = x0 + v * 29
-        dashed(q, (x, 32), (x, 166), GRID)
+    ticks = [x0 + v * 29 for v in range(7)]
+    draw_grid(q, (left, 32, right, 166), ticks, (40, 66, 93, 127, 161), transient=True)
+    path(q, [(left, 32), (right, 32), (right, 166), (left, 166), (left, 32)], INK, 0.78, "Axes")
+    reserve(q, 392, 53, 16, 11)
+    reserve(q, 355, 84, 72, 11)
+    reserve(q, 426, 148, 50, 11)
+    for v, x in enumerate(ticks):
         label(q, x, 176, str(v), size=7.1)
-    for y in (40, 66, 93, 127, 161):
-        line(q, (left, y), (right, y), GRID, 0.45, "Grid")
     route(q, [(left, 66), (x0, 66), (x0, 40), (right, 40)], ORANGE, 1.18, "Load step")
     label(q, 272, 53, sub("I", "L"), ORANGE)
-    arrow(q, (375, 41), (375, 65), INK, 0.6, 3.6, True)
+    arrow(q, (376, 41), (376, 65), INK, 0.6, 3.6, True)
     label(q, 392, 53, sub("ΔI", "L"), ORANGE)
     label(q, 279, 93, "0", size=7.2)
     label(q, 272, 161, "−1/e", size=7.2)

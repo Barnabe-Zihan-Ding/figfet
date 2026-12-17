@@ -10,6 +10,7 @@ import math
 
 from colors import DATA
 from draw_examples import rgb, unit
+from plot_grid import draw_grid, reserve
 from symbols import (
     INK,
     GRID,
@@ -24,7 +25,6 @@ from symbols import (
     line,
     path,
     dashed,
-    block,
 )
 
 STEP = 0.5
@@ -142,7 +142,13 @@ def _surface(parent):
             "Interval",
             True,
         )
-    path(key, [(228, 147), (234, 147), (234, 39), (228, 39), (228, 147)], INK, 0.52, "Scale")
+    path(
+        key,
+        [(228, 147), (234, 147), (234, 39), (228, 39), (228, 147)],
+        INK,
+        0.52,
+        "Scale",
+    )
     for t in range(0, 151, 30):
         y = 147 - 0.72 * t
         line(key, (234, y), (236, y), INK, 0.52)
@@ -156,22 +162,28 @@ def _slices(parent):
     def xy(i, t):
         return 293 + (i - 50), 154 - 0.86 * t
 
+    draw_grid(
+        g,
+        (293, 25, 493, 154),
+        [xy(i, 0)[0] for i in range(50, 251, 50)],
+        [xy(50, t)[1] for t in range(0, 151, 30)],
+    )
     for i in range(50, 251, 25):
         x, y = xy(i, 0)
-        if 50 < i < 250:
-            line(g, (x, y), (x, 25), GRID, 0.39, "Grid")
         if i % 50 == 0:
             label(g, x, 164, str(i), size=7.1)
     for t in range(0, 151, 30):
         x, y = xy(50, t)
-        if 0 < t < 150:
-            line(g, (x, y), (493, y), GRID, 0.39, "Grid")
         label(g, 282, y, str(t), size=7.1)
     label(g, 266, 89, "Settling time (ns)").rotation = 270
     label(g, 393, 177, sub("Bias current I", "B") + [(" (µA)", 0)])
-    path(g, [(293, 25), (493, 25), (493, 154), (293, 154), (293, 25)], INK, 0.94, "Frame")
+    path(g, [(293, 25), (493, 25), (493, 154), (293, 154), (293, 25)], INK, 0.96, "Frame")
     modes = [(6, VIOLET), (4, RED), (3, ORANGE)]
-    block(g, 384, 28, 74, 37, c=WHITE)
+    reserve(g, 421, 46.5, 74, 37, legend=True)
+    reserve(g, 473, 91, 29)
+    reserve(g, 389, 146, 42)
+    for c, _ in modes:
+        reserve(g, xy(minimum_current(c), LIMIT)[0], 147, 23)
     for n, (c, col) in enumerate(modes):
         q = group(g, f"Load {c} pF")
 
@@ -179,7 +191,12 @@ def _slices(parent):
             pts = [
                 [(x, y - 1.85), (x + 1.85, y), (x, y + 1.85), (x - 1.85, y)],
                 [(x, y - 2), (x + 1.85, y + 1.4), (x - 1.85, y + 1.4)],
-                [(x - 1.4, y - 1.4), (x + 1.4, y - 1.4), (x + 1.4, y + 1.4), (x - 1.4, y + 1.4)],
+                [
+                    (x - 1.4, y - 1.4),
+                    (x + 1.4, y - 1.4),
+                    (x + 1.4, y + 1.4),
+                    (x - 1.4, y + 1.4),
+                ],
             ]
             path(q, pts[n], col, 0.18, "Load point", True)
 

@@ -16,6 +16,7 @@ from check_wiring import audit
 from sample_mixer import BIN_MHZ, RF_MHZ, N, tone
 from study_sources import check_value, configured
 from routing import mirror_path, route_path, place_label, place_pair
+from plot_grid import draw_grid, reserve
 from symbols import (
     BLUE,
     RED,
@@ -163,16 +164,13 @@ def _drawing(g):
 
 def _axes(g, rect, xs, ys, xname, yname):
     x, y, r, b = rect
+    draw_grid(g, rect, [p for p,_ in xs], [p for p,_ in ys], transient=not xname or "Time" in xname)
     for u, t in xs:
-        if x < u < r:
-            line(g, (u, y), (u, b), GRID, 0.42, "Vertical grid")
         if xname:
             label(g, u, b + 9, str(t), size=7.1)
     for v, t in ys:
-        if y < v < b:
-            line(g, (x, v), (r, v), GRID, 0.42, "Horizontal grid")
         label(g, x - 12, v, str(t).replace("-", "−"), size=7.1)
-    path(g, [(x, y), (r, y), (r, b), (x, b), (x, y)], INK, 0.8, "Frame")
+    path(g, [(x, y), (r, y), (r, b), (x, b), (x, y)], INK, 0.96, "Frame")
     label(g, x - 30, (y + b) / 2, yname).rotation = 270
     if xname:
         label(g, (x + r) / 2, b + 22, xname)
@@ -193,6 +191,8 @@ def _steer(g, data, lo_mhz):
         "Time (ns)",
         "Current (µA)",
     )
+    for xx, yy, w in [(319, 54, 19), (319, 74, 19), (319, 134, 10), (369, 134, 10)]:
+        reserve(g, xx, yy, w)
     for key, name, color, base, factor in [
         ("lop_v", "Positive LO", RED, 178, 92),
         ("lon_v", "Negative LO", BLUE, 178, 92),
@@ -213,21 +213,24 @@ def _steer(g, data, lo_mhz):
 
 def _output(g, data, target):
     label(g, 126, 212, "(c)  Differential output and IF component", size=8.5)
-    label(g, 77, 228, sub("v", "O") + sub(" = v", "O+") + sub(" − v", "O−"), GREY)
-    label(
-        g,
-        184,
-        228,
-        sub("v", "IF") + [(f" = {data['peak_mv'][target - 1]:.2f} mV peak", False)],
-        BLUE,
-    )
     _axes(
         g,
-        (38, 239, 244, 351),
+        (38, 222, 244, 351),
         [(38 + 2.06 * t, t) for t in range(0, 101, 20)],
         [(295 - 0.45 * v, v) for v in [-100, -50, 0, 50, 100]],
         "Time (ns)",
         sub("v", "O") + [(" (mV)", False)],
+    )
+    reserve(g, 141, 232, 186, 13, legend=True)
+    line(g, (53, 232), (67, 232), GREY, 0.85, "Key")
+    label(g, 96, 232, sub("v", "O") + sub(" = v", "O+") + sub(" − v", "O−"), GREY)
+    line(g, (129, 232), (143, 232), BLUE, 1.22, "Key")
+    label(
+        g,
+        189,
+        232,
+        sub("v", "IF") + [(f" = {data['peak_mv'][target - 1]:.2f} mV peak", False)],
+        BLUE,
     )
     path(
         g,
@@ -263,16 +266,17 @@ def _spectrum(g, data, lo_mhz, target):
     rf = RF_MHZ // BIN_MHZ
     lo = lo_mhz // BIN_MHZ
     label(g, 380, 212, "(d)  Simulated spectrum (Level 1)", size=8.5)
-    label(g, 333, 228, sub("f", "RF") + [(f" = {RF_MHZ} MHz", False)])
-    label(g, 453, 228, sub("f", "LO") + [(f" = {lo_mhz} MHz", False)])
     _axes(
         g,
-        (294, 239, 494, 351),
+        (294, 222, 494, 351),
         [(294 + 200 * t / upper, t) for t in range(0, upper, 100)],
         [(271 - 2 * v, v) for v in range(-40, 11, 10)],
         "Frequency (MHz)",
         "Voltage gain (dB)",
     )
+    for pos, key, value in [(333, "RF", RF_MHZ), (453, "LO", lo_mhz)]:
+        reserve(g, pos, 232, 59)
+        label(g, pos, 232, sub("f", key) + [(f" = {value} MHz", False)])
     stems = []
     peaks = {}
     for k, v in enumerate(data["peak_mv"][: upper // BIN_MHZ], 1):
@@ -301,6 +305,7 @@ def _spectrum(g, data, lo_mhz, target):
             wires=stems,
             bounds=(294, 239, 494, 351),
         )
+        reserve(g, u, v + (5 if k == target else 0), 36, 30 if k == target else 20)
         if k == target:
             label(g, u, v - 5, sub("f", "RF") + sub(" − f", "LO"), c)
             label(g, u, v + 15, f"{gain:.2f} dB", c)

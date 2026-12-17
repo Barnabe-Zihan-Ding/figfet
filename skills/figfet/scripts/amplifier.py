@@ -14,6 +14,7 @@ from symbols import (
     circle,
     dot,
     fet,
+    grid_cap,
     ground,
     group,
     label,
@@ -219,8 +220,7 @@ def amplifier():
         port("cn" + s, "CN", 0, -10)
         port("fb" + s, "FB", 0, -10)
         x = 151 + t * 134
-        for y in [151, 157]:
-            line(core, (x - 5, y), (x + 5, y), INK, 1.35, "Load plate")
+        grid_cap(core, x, 154)
         label(core, x - 12 * t, 160, sub("C", "L"))
         for xx, yy in [(x, 176), (151 + t * 95, 227)]:
             ground(core, xx, yy)
@@ -230,8 +230,7 @@ def amplifier():
         label(core, u - 18 * t, 94, sub("I", s))
         x = 406 + t * 39
         resistor(sense, x, 51, False)
-        for xx in [x - 3, x + 3]:
-            line(sense, (xx, 23), (xx, 33), INK, 1.35, "Detector plate")
+        grid_cap(sense, x, 28, False)
         label(sense, x, 15, sub("C", "S"))
         label(sense, x, 62, sub("R", "S"))
     ground(core, 151, 227)

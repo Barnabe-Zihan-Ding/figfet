@@ -1,9 +1,9 @@
 """Ideal fully differential active-RC low-pass, with independent flow overlays."""
 
 import math
+from plot_grid import draw_grid, reserve
 from symbols import (
     INK,
-    GRID,
     WHITE,
     RED,
     BLUE,
@@ -71,9 +71,19 @@ def _circuit(g):
         signal_path(side, [(21, y - 8 * s), (70, y - 8 * s)], col)
         signal_path(side, [(96, 121 + 51 * s), (216, 121 + 51 * s)], col)
         signal_path(
-            side, [(226, y + 5 * s), (226, 121 + 62 * s), (86, 121 + 62 * s), (86, y + 5 * s)], col
+            side,
+            [
+                (226, y + 5 * s),
+                (226, 121 + 62 * s),
+                (86, 121 + 62 * s),
+                (86, y + 5 * s),
+            ],
+            col,
         )
-    for xx, tag, value in [(45, "IN", f"{R_IN / 1000:g} kΩ"), (254, "F", f"{R_F / 1000:g} kΩ")]:
+    for xx, tag, value in [
+        (45, "IN", f"{R_IN / 1000:g} kΩ"),
+        (254, "F", f"{R_F / 1000:g} kΩ"),
+    ]:
         label(q, xx, 121, sub("R", tag) + [(f" = {value}", 0)])
     label(q, 254, 133, sub("C", "F") + [(f" = {C_F * 1e12:g} pF", 0)])
     label(q, 152, 247, "(a)  Differential signal and feedback paths", size=8.5)
@@ -98,22 +108,36 @@ def _bode(g):
             h = response(f)
             return 20 * math.log10(abs(h)) if mag else math.degrees(math.atan2(h.imag, h.real))
 
+        draw_grid(
+            panel,
+            (334, top, 494, bottom),
+            [x(f) for f in [1e5, 1e6, 1e7, 1e8]],
+            [y(v) for v in range(lo, hi + 1, step)],
+            log_x=(5, 8),
+        )
+        if mag:
+            reserve(panel, 374, 74, 56)
+            reserve(panel, 467, 34, 48)
+        else:
+            reserve(panel, 382, 197, 21)
         for v in range(lo, hi + 1, step):
-            if lo < v < hi:
-                line(panel, (334, y(v)), (494, y(v)), GRID, 0.4, "Grid")
             label(panel, 322, y(v), str(v).replace("-", "−"), size=7.1)
         for f in [1e5, 1e6, 1e7, 1e8]:
-            if 1e5 < f < 1e8:
-                line(panel, (x(f), top), (x(f), bottom), GRID, 0.4, "Grid")
             label(panel, x(f), bottom + 8, f"{f / 1e6:g}", size=7.1)
         path(
             panel,
             [(334, top), (494, top), (494, bottom), (334, bottom), (334, top)],
             INK,
-            0.75,
+            0.96,
             "Axes",
         )
-        label(panel, 413, top - 12, "Differential gain (dB)" if mag else "Phase (°)", size=8.4)
+        label(
+            panel,
+            413,
+            top - 12,
+            "Differential gain (dB)" if mag else "Phase (°)",
+            size=8.4,
+        )
         px, py = x(fc), y(val(fc))
         dashed(panel, (px, top), (px, bottom), INK, 0.5)
         pts = [(x(f), y(val(f))) for f in (10 ** (5 + i / 80) for i in range(241))]
@@ -124,7 +148,10 @@ def _bode(g):
             annotate(panel, (397, 68), (px - 2, py + 3), "leader", BLUE)
             label(panel, 467, 34, "−20 dB/dec")
             annotate(
-                panel, (469, 40), (468, y(val(10 ** (5 + (468 - 334) * 3 / 160))) - 2), "leader"
+                panel,
+                (469, 40),
+                (468, y(val(10 ** (5 + (468 - 334) * 3 / 160))) - 2),
+                "leader",
             )
         else:
             dashed(panel, (334, py), (px, py), INK, 0.56)

@@ -4,7 +4,8 @@ import math
 from pptx.enum.dml import MSO_LINE_DASH_STYLE
 from pptx.enum.text import PP_ALIGN
 from pptx.enum.shapes import MSO_SHAPE
-from colors import BLUE, RED, INK, GRID, WHITE, ORANGE
+from colors import BLUE, RED, INK, WHITE, ORANGE
+from plot_grid import draw_grid
 from symbols import canvas, group, label, line, path, circle, dashed, rgb, unit
 
 WIDTHS = {"single": 252, "double": 504, "transactions": 7.16 * 72}
@@ -309,21 +310,25 @@ def draw_panel(parent, records, index, x0, y0, width, height, letter, keys):
     if extra:
         hi += (hi - lo) * extra / (bottom - top - extra)
     place(g, "axis", (left + right) / 2, bottom + 22, p.xlabel + " (" + xu + ")", 185)
+    draw_grid(
+        g,
+        (left, top, right, bottom),
+        [X(t if p.log else t * xs) for t in ticks],
+        [Y(level * ys) for level in levels],
+        log_x=(u, v) if p.log else None,
+        transient=p.xu == "s",
+    )
     labels = [xt(t) for t in ticks]
     if len(set(labels)) != len(ticks) or any(len(s) > 6 for s in labels):
         raise ValueError("tick ambiguity; use a stated offset or rescale the abscissa")
     for i, t in enumerate(ticks):
         px = X(t if p.log else t * xs)
-        if left + 0.1 < px < right - 0.1:
-            line(g, (px, top), (px, bottom), GRID, 0.38, "Grid")
         place(g, f"x.{i}", px, bottom + 8, xt(t), 30, size=7.1)
     ylabels = [fmt(v, 7) for v in levels]
     if len(set(ylabels)) != len(levels) or any(len(s) > 7 for s in ylabels):
         raise ValueError("use offset data and identify the reference on the ordinate")
     for i, (level, text) in enumerate(zip(levels, ylabels)):
         py = Y(level * ys)
-        if top + 0.1 < py < bottom - 0.1:
-            line(g, (left, py), (right, py), GRID, 0.38, "Grid")
         place(g, f"y.{i}", left - 18, py, text, 27, PP_ALIGN.RIGHT, size=7.1)
     # Interrupt only grid lines. All measured strokes paint above the clear area.
     blank = g.add_shape(MSO_SHAPE.RECTANGLE, *map(unit, area))
@@ -333,7 +338,11 @@ def draw_panel(parent, records, index, x0, y0, width, height, letter, keys):
         effect.set("idx", "0")
     blank.fill.solid()
     blank.fill.fore_color.rgb = rgb(WHITE)
-    blank.line.fill.background()
+    if double:
+        blank.line.color.rgb = rgb(INK)
+        blank.line.width = unit(0.55)
+    else:
+        blank.line.fill.background()
     for i, ((x, y, span), text, col) in enumerate(zip(rows, notes, colors)):
         if double:
             mark = line(g, (x, y), (x + 14, y), col, 1.06, f"Legend {i}")
@@ -356,7 +365,7 @@ def draw_panel(parent, records, index, x0, y0, width, height, letter, keys):
         g,
         [(left, top), (right, top), (right, bottom), (left, bottom), (left, top)],
         INK,
-        0.75,
+        0.96,
         "Frame",
     )
     for i, (curve, col) in enumerate(zip(curves, colors)):

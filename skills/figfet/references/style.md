@@ -12,7 +12,7 @@ Use this section for a designated style target. For a drawing supplied as techni
 2. For vector PDF take strokes, fills, embedded text, and scale from the placed figure. Do not sample citation links, anti-aliased edge pixels or the bounding box of an outlined glyph. For a bitmap use the actual placed width in points divided by native pixel width. Measure runs across several straight sections. Inspect solid interiors for color and use the vector palette of adjacent figures to resolve compression artifacts.
 3. Learn the information hierarchy. Write down what is black, what earns color and what the designer omitted. A topology drawing, power breakdown and die photograph have different color jobs. Never transfer identifiers, photos or measured claims from a style reference.
 
-The defaults below were calibrated against multiple figures of [Yu et al., shared-ladder hybrid converter](https://doi.org/10.1109/JSSC.2026.3749176), especially Figs. 2–5, 7 and 11–15. These are working dimensions for redraws, not publisher requirements. Fig. 12 is embedded as a JPEG, so its font and geometry are estimates. Figs. 2–5 contain vector color and stroke information. The MOS conventions also follow [Razavi, EE215A, handout 2, slide 3](https://www.seas.ucla.edu/brweb/teaching/215A_F2014/MOSPhysics.pdf).
+The defaults below were calibrated against multiple figures of [Yu et al., shared-ladder hybrid converter](https://doi.org/10.1109/JSSC.2026.3749176), especially Figs. 2–5, 7, 11–15 and 21–23. These are working dimensions for redraws, not publisher requirements. Fig. 12 is embedded as a JPEG, so its font and geometry are estimates. Figs. 2–5 contain vector color and stroke information. The MOS conventions also follow [Razavi, EE215A, handout 2, slide 3](https://www.seas.ucla.edu/brweb/teaching/215A_F2014/MOSPhysics.pdf).
 
 ## Color by meaning
 
@@ -52,15 +52,17 @@ Use the reviewed symbol plate and the dimensions below for new work. These are F
 | Devices | 1.35 pt channel, gate, plate or coil. 1.17 pt resistor. 1.30 pt ground strokes. 1.45 pt supply rail. Maintain roughly 1.8× over core wire. |
 | MOS | Channel 20.4 pt, gate 13.6 pt, gap 3.5 pt, lead separation 13.6 pt. Source triangle 5.3 × 3.6 pt. Connection anchors at ±8 pt along the vertical axis and 15 pt toward the gate. |
 | Contact and phase switch | Solid junction ~3.4 pt outside diameter, open contact ring ~3.9 pt. Contacts 16 pt apart. Open blade lifts 8 pt. |
-| R, C, L | R uses a 16 × 6.7 pt active zigzag with 5 pt leads. C typically uses 10 pt plates, 5.2 pt center separation. L uses four loop turns in a 32 pt lead span. |
-| Source and amplifier | Independent circle Ø20 pt, dependent diamond 20 × 20 pt. Amplifier 34 × 36 pt, inputs at ±9 pt. |
-| Source internals | `source` uses a 0.82 pt circle or a 0.84 pt diamond. Center the 12.8 pt current arrow with a 1.05 pt shaft. Voltage signs lie 4 pt above and below center. |
+| R, C, L | R uses a 16 × 6.7 pt active zigzag with 5 pt leads. Use `cap` or `grid_cap` for 10 pt plates at 5.2 pt center separation. `power_cap` uses 9 pt plates at 4 pt separation in the compact power implementation. L uses four loop turns in a 32 pt lead span. |
+| Independent current source | Use `source` with a 13.5 pt centerline diameter, 1.35 pt ring and 3.25 pt leads to anchors at ±10 pt. Center the 10 pt downward arrow with a 0.75 pt shaft and a 3.8 × 5.4 pt head. |
+| Voltage and controlled sources | Voltage circle Ø20 pt, stroke 0.82 pt. Dependent diamond 20 × 20 pt, stroke 0.84 pt. Voltage signs at ±4 pt. Controlled current arrow 12.8 pt with 1.05 pt shaft. |
 | Linear and decision stages | `amp` and `comparator_symbol` use a 1.27 pt outline. Start at the input edge. Both ports meet that edge 9 pt from center, and the tip is 34 pt away on the centerline. For a return path pass `side=-1`. Keep the decision step inside a comparator. |
-| Logic output | `logic_driver` uses the register triangle, 19 × 22 pt, 1.22 pt outline. A bubble denotes inversion. Use its returned supply pins when showing a bootstrap. |
+| Logic output | `logic_driver` draws a 15 × 18 pt power gate driver with 1.35 pt outline. The register inverter uses 19 × 22 pt, a 1.22 pt outline and an inversion bubble. Route the bootstrap to the returned supply pins. |
 | Diode | `diode` uses a 12 pt base and 10 pt axial length, a 0.95 pt outline and a 12 pt cathode bar at 1.2 pt. Use `horizontal=True` for a right-facing diode. |
-| Graph | Grid 0.35–0.5 pt, axis 0.7–0.85 pt, active trace 0.9–1.2 pt, guides ~0.55 pt. Limit markers to sampled points. |
+| Graph | Use [major and minor grids](results.md#grids-and-keys) of 0.48 and 0.33 pt, a 0.96 pt box, 0.9–1.2 pt active traces and guides near 0.55 pt. Limit markers to sampled points. |
 
-For a dense channel, reserve the complete footprint before connecting the wires. Reposition neighbors, lengthen the return lane or move a local detail to its own figure. Netlist pins can remain on their routing grid by extending the leads up to the catalog plates. Do not change the plate gap. Keep enlarged teaching details and the frozen gallery's legacy grid spacings local to those examples.
+For a dense channel, reserve the complete footprint before connecting the wires. Reposition neighbors, lengthen the return lane or move a local detail to its own figure. Netlist pins can remain on their routing grid by extending the leads up to the catalog plates. Do not change the plate gap. For an explicit exception follow [the detail guide](focus.md). Draw a shared return above the ground bar, with a filled tee and a short vertical stem, typically 6–8 pt. A single lead can end directly on its own ground.
+
+The independent current source follows Fig. 12 of the shared-ladder paper. Its 2639-pixel image spans about 510.8 pt. The circular centerline spans roughly 70 pixels and the outline about 7 pixels. Keep these estimates separate from the other source symbols. The sense amplifier uses the full 34 × 36 pt triangle. The upright orientation rotates both the outline and its input marks.
 
 Use English throughout the artwork. Translate user-supplied labels, even inside tiny waveforms and review sheets. Preserve symbols, units and proper identifiers. Run the label and PDF checks, then read the English in context. Script detection cannot distinguish every language written in Latin characters or read outlined text.
 

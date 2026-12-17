@@ -9,10 +9,10 @@ of the band around the new DC voltage.
 import cmath
 import math
 
+from plot_grid import draw_grid, reserve
 from symbols import (
     BLUE,
     GREY,
-    GRID,
     INK,
     ORANGE,
     WHITE,
@@ -22,7 +22,6 @@ from symbols import (
     dashed,
     group,
     label,
-    line,
     path,
     sub,
 )
@@ -110,7 +109,7 @@ def _frame(g, left, right, top, bottom, ticks, title):
         g,
         [(left, top), (right, top), (right, bottom), (left, bottom), (left, top)],
         INK,
-        0.74,
+        0.96,
         "Axes",
     )
     for y, v in ticks:
@@ -142,13 +141,17 @@ def _panel(g, left, rising):
     b = group(g, "Output voltage")
     for n in range(-1, 7):
         t = n / 2
-        if -1 < n < 6:
-            line(b, (x(t), 85), (x(t), 211), GRID, 0.38, "Time grid")
         label(b, x(t), 220, f"{t:g}".replace("-", "−"), size=7.1)
     label(b, x(1.25), 233, "Time (µs)")
     yticks = [(y(v), v) for v in range(1160, 1241, 20)]
-    for h, v in yticks:
-        line(b, (left, h), (right, h), GRID, 0.38, "Voltage grid")
+    tick_x = [x(n/2) for n in range(-1,7)]
+    draw_grid(a, (left,26,right,78),tick_x,[i(LOW),i(HIGH)],transient=True)
+    draw_grid(b, (left,85,right,211),tick_x,[h for h,_ in yticks],transient=True)
+    reserve(a, x(0.95), i(37 if rising else 73), 50)
+    reserve(a, x(2.15), i(55), 31)
+    reserve(b, x((edge + entry) / 2), 102 if rising else 201, 71)
+    reserve(b, x(0.04), ypk + (7.5 if rising else -7.5), 32)
+    reserve(b, x(2.47), 182 if rising else 128, 48)
     _frame(
         a, left, right, 26, 78, [(i(v), v) for v in (LOW, HIGH)], sub("I", "LOAD") + [(" (mA)", 0)]
     )

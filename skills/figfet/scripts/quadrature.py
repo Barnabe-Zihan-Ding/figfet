@@ -20,11 +20,11 @@ from random import Random
 from colors import DATA
 from draw_examples import rgb
 from performance import _fft
+from plot_grid import draw_grid, reserve
 from symbols import (
     BLUE,
     RED,
     INK,
-    GRID,
     canvas,
     group,
     label,
@@ -110,7 +110,13 @@ def _receiver(root):
     dot(h, 78, 82)
     h = group(g, "Shared oscillator and quadrature phase")
     circle(h, 163, 82, 10.5, name="Local oscillator")
-    path(h, [(156 + t * 0.35, 82 - 4 * sin(t * tau / 40)) for t in range(41)], INK, 1.05, "LO")
+    path(
+        h,
+        [(156 + t * 0.35, 82 - 4 * sin(t * tau / 40)) for t in range(41)],
+        INK,
+        1.05,
+        "LO",
+    )
     line(h, (152.5, 82), (112, 82))
     dot(h, 112, 82)
     label(h, 163, 65, "2400 MHz")
@@ -133,7 +139,13 @@ def _receiver(root):
             label(h, 214, 28, "I")
         else:
             arrow(h, (178, y), (193, y))
-            path(h, [(193, y - 12), (216, y), (193, y + 12), (193, y - 12)], BLUE, 1, "Gain")
+            path(
+                h,
+                [(193, y - 12), (216, y), (193, y + 12), (193, y - 12)],
+                BLUE,
+                1,
+                "Gain",
+            )
             label(h, 201, y, "g", BLUE, 8.3)
             arrow(h, (216, y), (228, y), BLUE)
             label(h, 220, y - 11, "Q", BLUE)
@@ -161,7 +173,11 @@ def _receiver(root):
 
 def _equation(g, x, y, name, sign, phase):
     obj = label(
-        g, x, y, [(name + " = (1 " + sign + " g e", 0), (phase, 0), (") / 2", 0)], size=8.3
+        g,
+        x,
+        y,
+        [(name + " = (1 " + sign + " g e", 0), (phase, 0), (") / 2", 0)],
+        size=8.3,
     )
     obj.text_frame.paragraphs[0].runs[1]._r.get_or_add_rPr().set("baseline", "28000")
 
@@ -188,7 +204,13 @@ def _phasor(root):
     _equation(g, 410, 98, "α", "+", "−jφ")
     _equation(g, 410, 116, "β", "−", "jφ")
     irr = rejection(GAIN_DB, PHASE_DEG)
-    label(g, 410, 139, sub("IRR = 20 log", "10") + [(f" |α / β| = {irr:.2f} dB", 0)], size=8.3)
+    label(
+        g,
+        410,
+        139,
+        sub("IRR = 20 log", "10") + [(f" |α / β| = {irr:.2f} dB", 0)],
+        size=8.3,
+    )
 
 
 def _plot(root):
@@ -203,18 +225,23 @@ def _plot(root):
 
     data = spectrum()
     assert min(row[1] for row in data) > -120
+    draw_grid(
+        g,
+        (36, 180, 312, 291),
+        [x(f) for f in range(-16, 17, 4)],
+        [y(d) for d in range(0, -121, -20)],
+    )
+    reserve(g, 204, 200, 37)
+    reserve(g, 105, 197, 27)
+    reserve(g, 285, 197, 35)
     for f in range(-16, 17, 4):
-        if abs(f) < 16:
-            line(g, (x(f), 180), (x(f), 291), GRID, 0.38)
         label(g, x(f), 300, str(f).replace("-", "−"), size=7.1)
     for d in range(0, -121, -20):
-        if d > -120:
-            line(g, (36, y(d)), (312, y(d)), GRID, 0.38)
         label(g, 23, y(d), str(d).replace("-", "−"), size=7.1)
     for side, ink in [(-1, RED), (1, BLUE)]:
         pts = [(x(f), y(d)) for f, d in data if f * side >= 0]
         path(g, pts, ink, 0.52, "Image" if side < 0 else "Wanted")
-    path(g, [(36, 180), (312, 180), (312, 291), (36, 291), (36, 180)], INK, 0.82, "Frame")
+    path(g, [(36, 180), (312, 180), (312, 291), (36, 291), (36, 180)], INK, 0.96, "Frame")
     irr = -dict(data)[-IF]
     dashed(g, (x(-8), y(-irr)), (174, y(-irr)), INK)
     dashed(g, (x(8), y(0)), (174, y(0)), INK)
@@ -237,6 +264,12 @@ def _map(root):
         return 235.5 - 22.2 * d
 
     shades = [s[1:] for s in DATA["raster_samples"]["settling_surface"]]
+    draw_grid(
+        g,
+        (350, 180, 470, 291),
+        [x(p) for p in range(-16, 17, 8)],
+        [y(d) for d in range(-2, 3)],
+    )
     levels = [18, 20, 22, 24, 26, 28, 30, 32, 34]
     for level, ink in zip(levels, shades):
         r = 10 ** (level / 10)
@@ -257,7 +290,13 @@ def _map(root):
     for d in [-2, -1, 0, 1, 2]:
         label(g, 341, y(d), str(d).replace("-", "−"), size=7.1)
         line(g, (350, y(d)), (353, y(d)))
-    path(g, [(350, 180), (470, 180), (470, 291), (350, 291), (350, 180)], INK, 0.82, "Frame")
+    path(
+        g,
+        [(350, 180), (470, 180), (470, 291), (350, 291), (350, 180)],
+        INK,
+        0.96,
+        "Frame",
+    )
     label(g, 329, 235, "Q gain error (dB)").rotation = 270
     label(g, 410, 313, "Phase error (°)")
     px, py = x(PHASE_DEG), y(GAIN_DB)

@@ -75,7 +75,7 @@ def _bank(root, steps, side):
         dot(h, x, y(9), ink)
         line(h, (x, y(9)), (x, y(28) - side * 2.6))
         cap(h, x, y(28))
-        label(h, x + (14 if weight > 1 else 11), y(28), (str(weight) if weight > 1 else "") + "C")
+        label(h, x + (16 if weight >= 10 else 14 if weight > 1 else 11), y(28), (str(weight) if weight > 1 else "") + "C")
         if not bit:
             line(h, (x, y(28) + side * 2.6), (x, y(44)))
             circle(h, x, y(44))
@@ -83,11 +83,11 @@ def _bank(root, steps, side):
             continue
         line(h, (x, y(28) + side * 2.6), (x, y(54)))
         chosen = side * (2 * decision - 1)
-        line(h, (x, y(54)), (x + 8 * chosen, y(66)), ink, 1.45, "Selected reference")
-        circle(h, x, y(54), 1.4, WHITE, INK, "Contact")
+        line(h, (x, y(54)), (x + 8 * chosen, y(66)), ink, 1.12, "Selected reference")
+        circle(h, x, y(54), 1.53, WHITE, INK, "Contact")
         for contact in (-1, 0, 1):
             c = ink if contact == chosen else INK
-            circle(h, x + 8 * contact, y(66), 1.4, c if c == ink else WHITE, c, "Contact")
+            circle(h, x + 8 * contact, y(66), 1.53, c if c == ink else WHITE, c, "Contact")
         label(h, x, y(75), sub("b", str(bit)))
     route(g, [(304, y(23)), (304, y(64)), (216, y(64))], INK, 0.94)
     arrow(g, (216, y(64)), (199, y(64)), w=0.94)

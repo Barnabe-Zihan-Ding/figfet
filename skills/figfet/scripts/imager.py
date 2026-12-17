@@ -16,6 +16,7 @@ from symbols import (
     cap,
     circle,
     dashed,
+    diode,
     dot,
     fet,
     ground,
@@ -163,8 +164,7 @@ def pixel(root):
     label(g, 268, 84, "e⁻", ORANGE)
     arrow(g, (237, 76), (274, 76), ORANGE, 1.14, 4.4)
     line(g, (229, 66), (229, 90))
-    path(g, [(223, 100), (235, 100), (229, 90), (223, 100)], INK, 1.1, "Photodiode")
-    line(g, (223, 90), (235, 90), INK, 1.22)
+    diode(g, 229, 95, reverse=True)
     for j in [0, 6]:
         arrow(g, (210 + j, 79), (218 + j, 88), ORANGE, 0.9, 3.2)
     label(g, 245, 100, "PPD")

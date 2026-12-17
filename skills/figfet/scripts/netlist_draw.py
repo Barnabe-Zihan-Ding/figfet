@@ -10,7 +10,7 @@ from symbols import (
     bjt,
     block,
     canvas,
-    cap,
+    grid_cap,
     circle,
     coil,
     dot,
@@ -79,13 +79,7 @@ def _stamp(g, dev, pose, text, dxdy):
             length = 16
         else:
             length = 3
-            # Keep the integer routing pins while using the catalog plates.
-            cap(g, x, y, vertical)
-            for sign in (-1, 1):
-                a, b = sign * 2.6, sign * length
-                pin = (x, y + b) if vertical else (x + b, y)
-                plate = (x, y + a) if vertical else (x + a, y)
-                line(g, pin, plate, INK, 0.75, "Capacitor lead")
+            grid_cap(g, x, y, vertical)
         d = length * (-1 if orient.startswith("-") else 1)
         u, v = (0, d) if vertical else (d, 0)
         pins = {"A": (x - u, y - v), "B": (x + u, y + v)}

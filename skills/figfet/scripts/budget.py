@@ -8,7 +8,8 @@ import csv
 import math
 from draw_examples import rgb
 from colors import DATA
-from symbols import INK, WHITE, GRID, canvas, group, line, label, path, circle, dashed
+from plot_grid import draw_grid, reserve
+from symbols import INK, WHITE, canvas, group, line, label, path, circle
 
 # Block, active supply power in µW, active area in µm².
 BUDGET = (
@@ -80,9 +81,16 @@ def _gap(q, rows):
     label(q, 249, 171, "(c)  Share of the total power and active area", size=8.5)
     label(q, 450, 186, "Power − area")
     label(q, 450, 196, "(percentage points)", size=7.1)
-    for v in range(0, 41, 5):
+    # Put the key in a free part of a row. For a different budget, leave a
+    # final row inside the scale if all five dumbbells occupy the right edge.
+    key_y = next((204 + 15 * j for j in reversed(range(5)) if max(pw[j], ar[j]) < 0.24), 282)
+    bottom = max(273, key_y + 9)
+    axis = range(0, 41, 5)
+    draw_grid(q, (92, 195, 400, bottom), [97 + 7.45 * v for v in axis], [])
+    path(q, [(92, 195), (400, 195), (400, bottom), (92, bottom), (92, 195)], INK, 0.76, "Axes")
+    reserve(q, 337, key_y, 104, 14, legend=True)
+    for v in axis:
         x = 97 + 7.45 * v
-        dashed(q, (x, 195), (x, 270), GRID, 0.48)
         label(q, x, 186, str(v) + "%", size=7.1)
     for j, (a, b) in enumerate(zip(pw, ar)):
         y = 204 + 15 * j
@@ -95,9 +103,9 @@ def _gap(q, rows):
         circle(q, v, y + dy, 3.1, WHITE, INK, "Area")
         circle(q, u, y - dy, 3.1, c, INK, "Power")
         label(q, 449, y, f"{100 * (a - b):+.1f}".replace("-", "−"), c if j < 2 else INK)
-    for x, t, c in [(178, "Power", INK), (266, "Active area", WHITE)]:
-        circle(q, x, 283, 3, c, INK, "Legend marker")
-        label(q, x + 31, 283, t)
+    for x, dx, t, c in [(294, 18, "Power", INK), (336, 27, "Active area", WHITE)]:
+        circle(q, x, key_y, 3, c, INK, "Legend marker")
+        label(q, x + dx, key_y, t)
 
 
 def budget(rows=BUDGET):

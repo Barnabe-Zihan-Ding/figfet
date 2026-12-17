@@ -183,19 +183,22 @@ def register_timing():
 
 def shares_panel():
     from budget import BUDGET, FILLS, shares
+    from plot_grid import draw_grid, reserve
 
     d, g = canvas(166, 252)
     q = group(g, "Power and area")
     label(q, 126, 10, "(c)  Power and area shares", size=8.4)
     a, b = (shares([r[i] for r in BUDGET]) for i in [1, 2])
+    draw_grid(q, (62, 42, 206, 156), [68 + 33 * i for i in range(5)], [])
+    path(q, [(62, 42), (206, 42), (206, 156), (62, 156), (62, 42)], INK, 0.96, "Frame")
+    reserve(q, 134, 53, 106, 14, legend=True)
     for i in range(5):
         x = 68 + 33 * i
         label(q, x, 33, str(10 * i) + "%")
-        dashed(q, (x, 43), (x, 134), GRID)
     label(q, 228, 25, "Power − area", size=7.1)
     label(q, 228, 35, "(pp)", size=7.1)
     for i, (v, w) in enumerate(zip(a, b)):
-        y = 51 + 19 * i
+        y = 70 + 19 * i
         label(q, 32, y, BUDGET[i][0])
         x1, x2 = 68 + 330 * v, 68 + 330 * w
         c = FILLS[i]
@@ -207,9 +210,9 @@ def shares_panel():
         circle(q, x1, y1, 2.5, c, INK, "Power")
         circle(q, x2, y2, 2.5, WHITE, INK, "Area")
         label(q, 228, y, f"{100 * (v - w):+.1f}".replace("-", "−"))
-    for x, t, c in [(66, "Power", INK), (135, "Active area", WHITE)]:
-        circle(q, x, 150, 2.5, c, INK, "Legend")
-        label(q, x + 28, 150, t)
+    for x, t, c, offset in [(89, "Power", INK, 19), (130, "Active area", WHITE, 28)]:
+        circle(q, x, 53, 2.5, c, INK, "Legend")
+        label(q, x + offset, 53, t)
     return d
 
 

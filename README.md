@@ -117,6 +117,12 @@ The wide version runs left to right. The narrow version folds the eight stages i
 
 [Panel guide](skills/figfet/references/panels.md) · [Download both widths](https://github.com/Barnabe-Zihan-Ding/figfet/releases/latest/download/FigFET-panels.zip)
 
+### Enlarge a device on request
+
+> Make M1 in the mixer 15% larger. Keep the other devices and the three connections unchanged.
+
+FigFET saves a full drawing with the requested change and checks the three lead endpoints. If the symbol cannot fit safely, reflow the branch or extract a [separate editable detail](skills/figfet/references/focus.md). The original stays intact.
+
 ## Explore the gallery
 
 [All collections](gallery/README.md) · [Featured RF receiver](examples/quadrature.pdf) · [Choose a figure by topic](skills/figfet/references/briefs.md)
@@ -146,6 +152,8 @@ From the repository root, [set up Python and the renderer](docs/setup.md), then 
 python skills/figfet/scripts/studio.py --list
 python skills/figfet/scripts/studio.py build/adc --only performance --variants --render
 python skills/figfet/scripts/studio.py build/panels --only pipeline --panel a --columns both --render
+python skills/figfet/scripts/emphasize_mos.py examples/mixer.pptx build/mixer-emphasis --group M1 --scale 1.15 --render
+python skills/figfet/scripts/focus_device.py examples/mixer.pptx build/m1 --group M1 --scale 1.5 --render
 ```
 
 Open `build/adc/compare.pptx`. Each option also has its own clean slide. The CLI includes three-layout presets for ADC performance and LDO node responses. For other figures the agent constructs alternatives with the [drawing primitives and review tool](skills/figfet/references/briefs.md#compare-layouts).

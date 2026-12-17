@@ -15,7 +15,7 @@ from pptx.util import Pt
 from artwork_text import require_english
 from check_wiring import audit
 
-from colors import INK, WHITE, BLUE, RED, GRID
+from colors import INK, WHITE, BLUE, RED
 
 W, H = 504, 180  # design points at publication size
 SCALE = 2  # working size for editing on screen
@@ -151,6 +151,8 @@ def mos(g, x, y, side, number, pmos=False):
 
 
 def wiring(g, spec):
+    from symbols import dot
+
     errors = audit(spec)
     if errors:
         raise ValueError(errors)
@@ -162,10 +164,12 @@ def wiring(g, spec):
             else:
                 line(wires, a, b)
     for x, y in spec["dots"]:
-        circle(wires, x, y, 1.32, INK, INK, "Junction")
+        dot(wires, x, y)
 
 
 def pair(g):
+    from symbols import source
+
     spec = dict(
         expected={
             "VDD.L": "dd",
@@ -238,8 +242,7 @@ def pair(g):
             label(branch, x + side * 39, y - 9, sub("V", suffix))
         down(branch, x - side * 8, 59, 18, c)
         label(branch, x - side * 17, 68, sub("I", num), c)
-    circle(g, 112, 134, 10, name="Tail source")
-    down(g, 112, 127.5, 13, INK)
+    source(g, 112, 134)
     label(g, 130, 134, sub("I", "T"))
     ground(g, 112, 151)
     label(g, 112, 171, "(a)  Differential pair", size=8.5)
@@ -247,6 +250,8 @@ def pair(g):
 
 
 def sampler(g):
+    from symbols import grid_cap, switch
+
     spec = dict(
         expected={
             "IN": "in",
@@ -281,19 +286,18 @@ def sampler(g):
     )
     wiring(g, spec)
     sw = group(g, "Sampling switch")
-    line(sw, (52, 60), (69, 50), INK, 1.15, "Blade")
-    for x in (52, 70):
-        circle(sw, x, 60, 1.8, name="Contact")
+    for x, contact in ((52, 53), (70, 69)):
+        line(sw, (x, 60), (contact, 60), INK, 0.75, "Switch lead")
+    switch(sw, 61, 60)
     label(sw, 61, 39, sub("Φ", "S"), BLUE)
     resistor(g, 112, 60, False)
     label(g, 112, 45, sub("R", "S"))
     for x, s in [(17, "IN"), (207, "H")]:
         circle(g, x, 60)
         label(g, x, 49, sub("V", s))
-    cap = group(g, "Hold capacitor")
-    for y in (95, 101):
-        line(cap, (152, y), (172, y), INK, 1.4, "Plate")
-    label(cap, 185, 98, sub("C", "H"))
+    hold = group(g, "Hold capacitor")
+    grid_cap(hold, 162, 98)
+    label(hold, 176, 98, sub("C", "H"))
     ground(g, 162, 126)
     label(g, 77, 108, [("τ = R", 0), ("S", 1), ("C", 0), ("H", 1)], BLUE, 9)
     label(g, 112, 171, "(a)  Sampling network", size=8.5)
@@ -307,21 +311,22 @@ def plot(g, kind):
     def xy(t, y):
         return left + t * (right - left), bottom - y * (bottom - top)
 
+    from plot_grid import draw_grid, reserve
+
     axes = group(g, "Axes")
     ticks = ["−6", "−3", "0", "3", "6"] if pair_mode else list("012345")
+    draw_grid(axes, (left, top, right, bottom), [xy(i/(len(ticks)-1),0)[0] for i in range(len(ticks))], [xy(0,i/4)[1] for i in range(5)], transient=not pair_mode)
     for i, t in enumerate(ticks):
         x, _ = xy(i / (len(ticks) - 1), 0)
-        line(axes, (x, top), (x, bottom), GRID, 0.38, "Grid")
         label(axes, x, 138, t, size=7.1)
     for i in range(5):
         _, y = xy(0, i / 4)
-        line(axes, (left, y), (right, y), GRID, 0.38, "Grid")
         label(axes, left - 13, y, f"{i / 4:g}", size=7.1)
     path(
         axes,
         [(left, top), (right, top), (right, bottom), (left, bottom), (left, top)],
         INK,
-        0.7,
+        0.96,
         "Plot frame",
     )
     if pair_mode:
@@ -335,11 +340,13 @@ def plot(g, kind):
         for sign, c, num, t in [(1, BLUE, "1", 0.81), (-1, RED, "2", 0.19)]:
             pts = [xy(i / 200, 1 / (1 + math.exp(-sign * (12 * i / 200 - 6)))) for i in range(201)]
             path(g, pts, c, 1.17, "Normalized branch " + num)
+            reserve(axes, *xy(t, 0.81), 21)
             label(g, *xy(t, 0.81), sub("I", num) + sub(" / I", "T"), c)
     else:
         label(axes, 379, 152, "t / τ")
         label(axes, 379, 171, "(b)  Acquisition after switch closure", size=8.5)
-        label(g, 295, 8, sub("V", "H") + sub(" / V", "IN"), BLUE)
+        reserve(axes, 303, 34, 34)
+        label(g, 303, 34, sub("V", "H") + sub(" / V", "IN"), BLUE)
         path(
             g, [xy(i / 200, 1 - math.exp(-i / 40)) for i in range(201)], BLUE, 1.2, "Step response"
         )
@@ -347,6 +354,7 @@ def plot(g, kind):
         for a in range(int(y) + 3, bottom - 1, 5):
             line(g, (x, a), (x, a + 2), RED, 0.58, "Time guide")
         circle(g, x, y, 1.7, RED, RED, "90 percent")
+        reserve(axes, x + 38, y + 25, 50)
         label(g, x + 38, y + 25, "90% at 2.30τ", RED, 7.5)
 
 

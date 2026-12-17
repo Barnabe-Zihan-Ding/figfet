@@ -35,6 +35,6 @@ python "$S/render.py" --check --proof-px 880 build/symbols.pptx
 python "$S/compare_proofs.py" examples/symbols.pdf build/symbols.pdf build/diff.png --plate symbols
 ```
 
-将 `symbols` 替换成 `notation` 可检查标注层级。`print_profile.json` 锁定 FigFET v2.0.0 自有图稿中的 24 组器件与两组标注及源文件指纹。重绘不会自动覆盖标准样张。更新标准时须独立审阅图稿和指纹。
+将 `symbols` 替换成 `notation` 可检查标注层级。`print_profile.json` 锁定 FigFET 的 24 组器件、两组标注和源文件指纹。母版来自 v2.0.0，独立电流源在 v2.4.4 按刊印尺寸重新校准。作者明确要求放大器件时，保留母版并另存[局部核对报告](focus.md)。重绘不会自动覆盖标准样张。更新标准时须独立审阅图稿和指纹。
 
 [Yu 等人的论文](https://doi.org/10.1109/JSSC.2026.3749176)中图 2–4 的导线与器件线宽约为 0.658/1.187、0.814/1.468、0.817/1.473 pt，FigFET 使用 0.75/1.35 pt。详见[印刷规范](style.md)。分开检验几何、像素与连接的思路参考了 Analog Canvas 的[视觉规范](https://github.com/cascode-ai/analog-canvas/blob/main/docs/specs/razavi-visual-contract.md#pixel-fidelity)与[测试矩阵](https://github.com/cascode-ai/analog-canvas/blob/main/docs/testing/contract-matrix.md)。这里的代码和样张均为 FigFET 独立实现。

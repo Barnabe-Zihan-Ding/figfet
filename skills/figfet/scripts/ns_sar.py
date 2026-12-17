@@ -7,6 +7,7 @@ Delta^2/12, and a brick-wall baseband. No circuit noise or overload.
 """
 
 from math import sin, pi, log10, log2
+from plot_grid import draw_grid, reserve
 from symbols import (
     INK,
     BLUE,
@@ -117,7 +118,13 @@ def _trials(q):
         xx = lo + 27 * i
         if i == 5:
             shade(q, xx, 41, 27, 77, True, True)
-        label(q, xx + 13.5, 36, sub("b", str(4 - i)) if i < 5 else "DAC", BLUE if i == 5 else INK)
+        label(
+            q,
+            xx + 13.5,
+            36,
+            sub("b", str(4 - i)) if i < 5 else "DAC",
+            BLUE if i == 5 else INK,
+        )
     for v in [16, 18, 20, 22, 24]:
         label(q, 317, y(v), str(v), size=7.1)
         line(q, (lo, y(v)), (490, y(v)), GRID, 0.45)
@@ -127,13 +134,18 @@ def _trials(q):
     line(q, (lo, 120), (490, 120))
     line(q, (lo, 42), (lo, 120))
     dashed(q, (lo, y(21.35)), (490, y(21.35)), ORANGE, 0.95)
-    label(q, 358, 61, "u = 21.35", ORANGE)
+    reserve(q, 412, 54, 39)
+    label(q, 412, 54, "u = 21.35", ORANGE)
     pts = []
     for i, (v, d) in enumerate(trials + [(word + 0.5, None)]):
         x = lo + i * 27
         pts.extend([(x, y(v)), (x + 27, y(v))])
         label(
-            q, x + 13.5, 130, str(d) if d is not None else "21.5", BLUE if d is None or d else INK
+            q,
+            x + 13.5,
+            130,
+            str(d) if d is not None else "21.5",
+            BLUE if d is None or d else INK,
         )
         circle(q, x + 13.5, y(v), 1.52, WHITE, BLUE, "Trial")
     path(q, pts, BLUE, 1.2, "DAC thresholds")
@@ -141,16 +153,21 @@ def _trials(q):
     label(q, 398, 146, f"D = {word:05b}       r[n] = {r:+.2f}".replace("-", "−"), BLUE)
 
 
-def _axes(q, x0, x1, axis, yticks, xticks, bottom):
+def _axes(q, x0, x1, axis, yticks, xticks, bottom, log_x):
+    draw_grid(
+        q,
+        (x0, axis(yticks[-1]), x1, bottom),
+        [x for x, _ in xticks],
+        [axis(t) for t in yticks],
+        log_x=log_x,
+    )
     for val in yticks:
         y = axis(val)
-        line(q, (x0, y), (x1, y), GRID, 0.42)
         label(q, x0 - 12, y, str(val).replace("-", "−"), size=7.1)
     for x, word in xticks:
-        line(q, (x, axis(yticks[0])), (x, axis(yticks[-1])), GRID, 0.4)
         label(q, x, bottom + 9, word, size=7.1)
     a, b = map(axis, (yticks[0], yticks[-1]))
-    path(q, [(x0, a), (x0, b), (x1, b), (x1, a), (x0, a)], INK, 0.78, "Frame")
+    path(q, [(x0, a), (x0, b), (x1, b), (x1, a), (x0, a)], INK, 0.96, "Frame")
 
 
 def _shape(q):
@@ -172,7 +189,10 @@ def _shape(q):
         range(-50, 11, 10),
         [(x(f), str(f)) for f in [0.001, 0.003, 0.01, 0.1, 0.5]],
         y(-50),
+        (-3, log10(0.5)),
     )
+    for xx, yy, span in [(76, y(5), 43), (92, 227, 39), (203, 256, 42), (111, 286, 49)]:
+        reserve(q, xx, yy, span)
     line(q, (38, y(0)), (249, y(0)), RED, 1.24)
     label(q, 76, y(5), "Unshaped", RED)
     pts = []
@@ -202,7 +222,24 @@ def _integral(q):
     label(q, 267, 247, "Relative power (dB)").rotation = 270
     label(q, 392, 324, "Oversampling ratio")
     osrs = [2**k for k in range(1, 7)]
-    _axes(q, 295, 490, y, range(-60, 1, 10), [(x(m), str(m)) for m in osrs], y(-60))
+    _axes(
+        q,
+        295,
+        490,
+        y,
+        range(-60, 1, 10),
+        [(x(m), str(m)) for m in osrs],
+        y(-60),
+        (log10(2), log10(64)),
+    )
+    a, b = [10 * log10(fraction(16, sh)) for sh in (False, True)]
+    for xx, yy, span in [
+        (438, 204, 43),
+        (346, 268, 45),
+        (x(16) + 29, y((a + b) / 2), 39),
+        (348, 291, 60),
+    ]:
+        reserve(q, xx, yy, span)
     for sh, c in [(False, RED), (True, BLUE)]:
         pts = []
         for j in range(151):
@@ -217,7 +254,6 @@ def _integral(q):
                 block(q, u - 1.85, v - 1.85, 3.7, 3.7, c=c)
     label(q, 438, 204, "Unshaped", RED)
     label(q, 346, 268, "First order", BLUE)
-    a, b = [10 * log10(fraction(16, sh)) for sh in (False, True)]
     arrow(q, (x(16), y(a) + 3), (x(16), y(b) - 3), INK, 0.66, 3.6, True)
     label(q, x(16) + 29, y((a + b) / 2), f"{a - b:.2f} dB")
     label(q, 348, 291, "0 dB = Δ² / 12")

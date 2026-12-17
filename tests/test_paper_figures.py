@@ -49,9 +49,11 @@ class PaperFigures(unittest.TestCase):
         amps = [m for m in marks if m.name == "Amplifier" and not m.text]
         self.assertEqual(len(amps), 5)
         amp = next(m for m in amps if "DCR" in m.groups[-1])
-        source = next(m for m in marks if m.name == "Source" and m.kind == "ellipse")
+        source = next(
+            m for m in marks if m.name == "Current source" and m.kind == "ellipse"
+        )
         shaft = next(m for m in marks if m.name == "Current" and m.kind == "line")
-        plate = next(m for m in marks if m.name == "Plate")
+        plate = next(m for m in marks if m.name == "Power plate")
         bar = next(m for m in marks if m.name == "Cathode")
         positive = next(m for m in marks if m.text == "+" and m.groups == amp.groups)
         for obj, error, changes in [
@@ -66,7 +68,9 @@ class PaperFigures(unittest.TestCase):
                 dict(vertices=((1, 0), (0, 0.25), (1, 1), (1, 0))),
             ),
             (positive, "polarity", dict(b=(positive.b[0], positive.b[1] + 2))),
-            (source, "20 x 20", dict(b=(source.a[0] + 16, source.a[1] + 16))),
+            (source, "13.5 x 13.5", dict(b=(source.a[0] + 12, source.a[1] + 12))),
+            (source, "1.35 pt", dict(stroke=0.82)),
+            (shaft, "0.75 pt", dict(stroke=1.05)),
             (shaft, "downward current", dict(a=shaft.b, b=shaft.a)),
             (
                 plate,
@@ -80,6 +84,17 @@ class PaperFigures(unittest.TestCase):
                     replace(m, **changes) if m.id == obj.id else m for m in marks
                 ]
                 self.assertIn(error, str(check_geometry(size, changed)[0]))
+
+    def test_return_stays_off_the_ground_bar(self):
+        size, marks = read_page(ROOT / "research/figures/current_mode.pptx")
+        wires = [(m.a, m.b) for m in marks if m.kind == "line"]
+        dots = {m.center for m in marks if m.name == "Junction"}
+        for x, y, end in [(443, 125, 133), (253, 125, 131), (253, 252, 258)]:
+            self.assertIn((x, y), dots)
+            self.assertIn(((x, y), (x, end)), wires)
+        branch = next(m for m in marks if m.a == (404, 125) and m.b == (443, 125))
+        touching = replace(branch, a=(404, 133), b=(443, 133))
+        self.assertIn("vertical stem", str(check_geometry(size, [*marks, touching])[0]))
 
     def test_paper_roles_and_numbering(self):
         for key in (

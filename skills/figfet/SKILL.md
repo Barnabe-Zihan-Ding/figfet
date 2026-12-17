@@ -1,6 +1,6 @@
 ---
 name: figfet
-description: Draw, redraw or review IEEE-style figures for analog, mixed-signal, power, RF and digital IC papers from paper figures, screenshots, PDF pages, plain-language requests, SPICE and Spectre netlists, CSV or TSV simulation records and manuscript claims. Use for schematics, imager readout, high-speed links, node waveforms, timing diagrams, ADC decisions, error-feedback SARs, LC oscillators, Gilbert mixers, bandgap references, level shifters, Class-AB OTAs, 6T SRAM, interleaved converters, PLLs, CMOS transmission gates, LDO feedback, converter phases, performance plots and editable grouped PowerPoint figures with vector PDF export. Extract or reflow individual panels at one- or two-column width.
+description: Draw, redraw or review IEEE-style figures for analog, mixed-signal, power, RF and digital IC papers from paper figures, screenshots, PDF pages, plain-language requests, SPICE and Spectre netlists, CSV or TSV simulation records and manuscript claims. Use for schematics, imager readout, high-speed links, node waveforms, timing diagrams, ADC decisions, error-feedback SARs, LC oscillators, Gilbert mixers, bandgap references, level shifters, Class-AB OTAs, 6T SRAM, interleaved converters, PLLs, CMOS transmission gates, LDO feedback, converter phases, performance plots and editable grouped PowerPoint figures with vector PDF export. Extract or reflow individual panels at one- or two-column width. Enlarge a named device or branch on request.
 license: MIT
 ---
 
@@ -28,13 +28,21 @@ When the author describes a circuit, a phenomenon or a desired explanation in th
 
 Before layout read [the placed dimensions](references/style.md#device-sizes) and import the corresponding primitives from `scripts/symbols.py`. This applies to new work, netlists and redraws. Use the same library for a small inset and for the main schematic. Preserve device names, orientation, terminal anchors, stroke weights and proportions. Fit the surrounding layout to the symbol. Never flatten a triangle, shrink a source, detach a polarity mark or squeeze a repeated channel to fill a gap. If the author has supplied a different device convention, follow that convention consistently and disclose the exception. For a missing symbol, obtain a device reference before drawing it.
 
-Check the actual slide with `print_audit.py` at its placement width and inspect the PDF. Fix a mismatch in the generator. Keep the masters and tolerances fixed. A sense amplifier uses `amp` with the same 34 × 36 pt outline and ±9 pt input offsets as the OTA. Independent sources use `source` at Ø20 pt. Controlled sources use its 20 × 20 pt diamond. Draw current arrows down unless the circuit requires a different direction.
+Check the actual slide with `print_audit.py` at its placement width and inspect the PDF. Fix a mismatch in the generator. Keep the masters and tolerances fixed. A sense amplifier uses `amp` with the same 34 × 36 pt outline and ±9 pt input offsets as the OTA. Use `source` for a current source (13.5 pt diameter, 1.35 pt ring, 0.75 pt arrow shaft), voltage source (20 pt diameter) or controlled source (20 × 20 pt diamond). Keep a vertical stem between a shared return and the ground bar. Draw current arrows down unless the circuit requires a different direction.
+
+## Adapt a detail only on request
+
+Keep the standard sizes unless the author asks for a change. Scope each request to the named object, panel or set. Distinguish visual enlargement from a change in W/L, multiplicity, component value or gain. Preserve the electrical specification, signs, branch mapping, text hierarchy, color roles and the approved master.
+
+- For a larger symbol in the same figure, keep its aspect ratio. For one grouped vertical three-terminal MOS use `scripts/emphasize_mos.py` as described in [the detail guide](references/focus.md). Reserve the extra clearance first. Reconnect all affected leads, keeping their remote endpoints on the original nets. Keep unrelated marks at print scale. For other requests such as moving a label, modify only the requested properties and the minimum surrounding routing.
+- For a separate enlargement, use [the detail guide](references/focus.md) and `scripts/focus_device.py`. Keep enough context to identify terminals. If a requested change would obscure a net or crowd the type, reflow the affected branch or offer a separate detail. Never relax global limits, hide collisions with a patch or silently change the circuit.
+- Inspect the new proof at placement and zoom. Compare terminal connections, typography and adjacent paths against the original. Verify repeated panels and the exported widths. Report any exception and what changed.
 
 ## Give each figure one job
 
 - **System or circuit.** Show the implementation, physical branches, decision points and feedback paths. Keep local waveform cues only where they explain a node. For a dense implementation, see [the two-phase example](references/briefs.md#draw-a-complete-system).
 - **Small-signal model.** Give the linearized circuit its own figure. Keep the bias point, port names and signs consistent with the implementation. Include only the terms needed for the specific derivation.
-- **Performance.** Use a separate figure with calibrated axes. Put each line or marker sample **and its matching text inside the plot box**. Reserve empty space clear of curves, markers, leaders and numerical annotations. Keep tick labels, axis titles and panel letters outside.
+- **Performance.** Use a separate figure with calibrated axes. Put each line or marker sample **and its matching text inside the plot box**. Reserve empty space clear of curves, markers, leaders and numerical annotations. Keep tick labels, axis titles and panel letters outside. Use [the plot rules](references/results.md#grids-and-keys) and `scripts/plot_grid.py` for quantitative plots. Keep event guides and oscilloscope scales specific to their data.
 - Draw the requested views only. For a paper, deliver separate editable files with independent crops. Restart lettering at (a) for each multi-panel figure and omit it for a single view. Combine across these roles when the author asks. A montage for review may accompany the independent files. Gallery layouts do not override this default.
 
 ## Use the author's files

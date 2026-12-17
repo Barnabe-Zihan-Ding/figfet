@@ -61,9 +61,14 @@ def _device_errors(marks):
     aliases.update({name.lower(): name for name in rules})
     signs = [m for m in marks if m.text in ("+", "−", "-")]
     currents = [m for m in marks if m.name == "Current" and m.kind == "line"]
+    leads = [m for m in marks if m.name == "Source lead" and m.kind == "line"]
     heads = [m for m in marks if m.name == "Direction" and m.kind == "custom"]
 
-    plates = [m for m in marks if m.name in ("Plate", "Capacitor plate") and not m.text]
+    plates = [
+        m
+        for m in marks
+        if m.name in ("Plate", "Capacitor plate", "Power plate") and not m.text
+    ]
     bars = [m for m in marks if m.name == "Cathode" and not m.text]
 
     def near(a, b):
@@ -80,28 +85,17 @@ def _device_errors(marks):
             continue
         name = m.name.casefold()
         role = aliases.get(name)
-        if name.endswith(" amplifier"):
+        if name.endswith(" amplifier") and role is None:
             role = "Amplifier"
         if name == "comparator" and not m.vertices and m.groups[-1:] == ("Comparator",):
             continue  # Power and area pie sectors.
-        if name == "error amplifier" and m.groups[-1:] == ("A1 / DC error amplifier",):
-            # The original upright bandgap stage has a separate approved pin map.
-            if not near(
-                (m.box[2] - m.box[0], m.box[3] - m.box[1]), (36, 32)
-            ) or not _close(m.stroke, 0.94):
-                errors.append(f"{m.name} #{m.id}: check upright bandgap stage")
-            continue
         if not role or (role == "Source" and m.kind == "line"):
             continue  # MOS source leads are wires.
         if m.kind == "rect" and role in ("Inductor", "Amplifier"):
             continue  # Named legend swatches or functional blocks.
         kind, width, height, weight = rules[role]
         if m.name == "Plate":
-            # Existing explanatory plates have a magnified hold capacitor and
-            # an attenuated cross-section overlay. Neither is a circuit default.
-            if m.groups == ("Circuit", "Hold capacitor"):
-                width, weight = 20, 1.4
-            elif m.groups == (
+            if m.groups == (
                 "N-well photodiode cross section",
                 "Junction capacitance",
             ):
@@ -109,7 +103,7 @@ def _device_errors(marks):
         key = f"{m.name} #{m.id}"
         left, t, r, b = m.box
         w, h = r - left, b - t
-        if role in ("Diode", "Resistor", "Capacitor plate") and h > w:
+        if role in ("Diode", "Resistor", "Capacitor plate", "Power plate") and h > w:
             width, height = height, width
         if (
             m.kind != kind
@@ -122,15 +116,8 @@ def _device_errors(marks):
                 f"{weight:g} pt outline at placed size"
             )
             continue
-        if role == "Capacitor plate":
-            # Earlier reviewed plates include three layouts on a six-point grid.
-            special = m.groups[-1:] in (
-                ("Hold capacitor",),
-                ("Divider, output capacitor and load",),
-                ("Output + / common-source pair",),
-                ("Output − / common-source pair",),
-            )
-            gap = 6 if special else 5.2
+        if role in ("Capacitor plate", "Power plate"):
+            gap = 4 if role == "Power plate" else 5.2
             x, y = m.center
             if not any(
                 a.groups == m.groups
@@ -151,6 +138,13 @@ def _device_errors(marks):
                 bar = (left, b, r, b) if (0.5, 1) in ends else (left, t, r, t)
             if not any(near(a.box, bar) and _close(a.stroke, 1.2) for a in bars):
                 errors.append(key + ": check diode cathode bar")
+        if role == "Upright amplifier":
+            if m.vertices != ((0,1),(0.5,0),(1,1),(0,1)):
+                errors.append(key + ": expected a centered upright triangle")
+            offsets = {k: next((p.text for p in signs if near(p.center, (m.center[0]+k,b-5))), None)
+                       for k in (-9,9)}
+            if set(offsets.values()) not in ({"−","+"},{"-","+"}):
+                errors.append(key + ": check upright amplifier input polarity")
         if role in ("Amplifier", "Inverter", "Gate driver"):
             base = m.vertices[0][0] if m.vertices else None
             expected = (
@@ -170,6 +164,36 @@ def _device_errors(marks):
                         key
                         + ": amplifier polarity marks must align with inputs at ±9 pt"
                     )
+        if role == "Current source":
+            x, y = m.center
+            # The two lead ends remain on the routing grid at y ± 10 pt.
+            for d in (-1, 1):
+                ends = (
+                    x,
+                    min(y + d * 10, y + d * 6.75),
+                    x,
+                    max(y + d * 10, y + d * 6.75),
+                )
+                if not any(near(a.box, ends) for a in leads):
+                    errors.append(key + ": check lead from terminal to source ring")
+            shaft = any(
+                near(a.a, (x, y - 5))
+                and near(a.b, (x, y + 0.3))
+                and _close(a.stroke, 0.75)
+                and a.solid
+                for a in currents
+            )
+            head = any(
+                near(a.box, (x - 1.9, y - 0.4, x + 1.9, y + 5))
+                and {(round(u,4),round(v,4)) for u,v in a.vertices} == {(0, 0), (1, 0), (0.5, 1)}
+                and a.fill == a.ink
+                and bool(a.ink)
+                for a in heads
+            )
+            if not (head and shaft):
+                errors.append(
+                    key + ": check centered downward current arrow and 0.75 pt shaft"
+                )
         if role in ("Source", "Dependent source"):
             x, y = m.center
             if role == "Dependent source" and set(m.vertices) != {
@@ -181,6 +205,12 @@ def _device_errors(marks):
                 errors.append(key + ": expected a diamond with centered terminals")
             if polarity(x, y, 4) and "current" not in name:
                 continue
+            if role == "Source":
+                errors.append(
+                    key
+                    + ": independent current sources use a 13.5 pt ring, voltage sources need signs"
+                )
+                continue
             shaft = any(
                 near(a.a, (x, y - 6.4))
                 and near(a.b, (x, y + 3.4))
@@ -190,7 +220,7 @@ def _device_errors(marks):
             )
             head = any(
                 near(a.box, (x - 1.8, y + 2.4, x + 1.8, y + 6.4))
-                and set(a.vertices) == {(0, 0), (1, 0), (0.5, 1)}
+                and {(round(u,4),round(v,4)) for u,v in a.vertices} == {(0, 0), (1, 0), (0.5, 1)}
                 and a.fill == a.ink
                 and bool(a.ink)
                 for a in heads
@@ -205,6 +235,24 @@ def _device_errors(marks):
 def check_geometry(size, marks):
     errors = _device_errors(marks)
     warnings = []
+    returns = [
+        m
+        for m in marks
+        if m.kind == "line"
+        and m.name in ("Wire", "Signal", "Conductor")
+        and m.a[1] == m.b[1]
+    ]
+    for bar in marks:
+        if bar.name == "Ground" and bar.kind == "line" and bar.length > 8:
+            if any(
+                _close(m.a[1], bar.a[1])
+                and m.box[0] <= bar.box[2]
+                and m.box[2] >= bar.box[0]
+                for m in returns
+            ):
+                errors.append(
+                    f"Ground #{bar.id}: place shared returns above the ground bar with a vertical stem"
+                )
     rules = PROFILE["stroke"]
     lengths = PROFILE["length"]
     channels = [m for m in marks if m.name == "Channel" and m.kind == "line"]
@@ -350,6 +398,18 @@ def panel_ratios(marks):
         for m in marks
         if m.name in lengths and m.kind == "line"
     ]
+    if not dims:
+        # A large isolated symbol can reach the panel stroke cap. Its body
+        # still scales uniformly, so recover scale from actual dimensions.
+        boxes = PROFILE["device_boxes"]
+        for m in marks:
+            role = "Capacitor plate" if m.name == "Plate" else m.name
+            if m.text or role not in boxes:
+                continue
+            kind,width,height,_ = boxes[role]
+            if m.kind == kind:
+                x,y,u,v = m.box
+                dims.append(max(u-x,v-y)/max(width,height))
     samples = [
         m.stroke / strokes[m.name]
         for m in marks

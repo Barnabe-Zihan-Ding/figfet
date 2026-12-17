@@ -1,13 +1,13 @@
 """Two-stage OTA with net-checked drawing and an analytic two-node model."""
 
 import math
+from plot_grid import draw_grid, reserve
 from symbols import (
     INK,
     WHITE,
     signal_path,
     BLUE,
     RED,
-    GRID,
     group,
     canvas,
     fet,
@@ -215,7 +215,12 @@ def ota():
 
 def _equation(g):
     label(g, 314, 117, "A(s) =")
-    label(g, 410, 108, [*sub("G", "m1"), *sub(" (G", "m2"), *sub(" − sC", "C"), (")", False)])
+    label(
+        g,
+        410,
+        108,
+        [*sub("G", "m1"), *sub(" (G", "m2"), *sub(" − sC", "C"), (")", False)],
+    )
     line(g, (341, 117), (479, 117), INK, 0.72, "Fraction")
     label(
         g,
@@ -244,21 +249,40 @@ def _equation(g):
             *sub(" + sC", "L"),
         ],
     )
-    label(g, 391, 152, [*sub("G", "m1"), *sub(" = 0.1 mS         G", "m2"), (" = 1 mS", False)])
+    label(
+        g,
+        391,
+        152,
+        [*sub("G", "m1"), *sub(" = 0.1 mS         G", "m2"), (" = 1 mS", False)],
+    )
 
-    label(g, 391, 164, [*sub("R", "1"), *sub(" = 100 kΩ          R", "2"), (" = 50 kΩ", False)])
+    label(
+        g,
+        391,
+        164,
+        [*sub("R", "1"), *sub(" = 100 kΩ          R", "2"), (" = 50 kΩ", False)],
+    )
 
 
-def _axes(g, left, right, xticks, yticks):
+def _axes(g, left, right, xticks, yticks, log_x=None):
+    draw_grid(
+        g,
+        (left, 207, right, 282),
+        [x for x, _ in xticks],
+        [y for y, _ in yticks],
+        log_x=log_x,
+    )
     for x, tag in xticks:
-        if left < x < right:
-            line(g, (x, 207), (x, 282), GRID, 0.4, "Grid")
         label(g, x, 291, tag, size=7.1)
     for y, tag in yticks:
-        if 207 < y < 282:
-            line(g, (left, y), (right, y), GRID, 0.4, "Grid")
         label(g, left - 13, y, tag, size=7.1)
-    path(g, [(left, 207), (right, 207), (right, 282), (left, 282), (left, 207)], INK, 0.74, "Axes")
+    path(
+        g,
+        [(left, 207), (right, 207), (right, 282), (left, 282), (left, 207)],
+        INK,
+        0.96,
+        "Axes",
+    )
 
 
 def _magnitude(g):
@@ -274,12 +298,18 @@ def _magnitude(g):
         x(8),
         [(x(i + 3), tag) for i, tag in enumerate(["1k", "10k", "100k", "1M", "10M", "100M"])],
         [(y(v), str(v).replace("-", "−")) for v in (-20, 0, 20, 40, 60)],
+        log_x=(3, 8),
     )
     line(g, (x(3), y(0)), (x(8), y(0)), INK, 0.54, "Unity gain")
-    label(g, 44, 197, "Gain (dB)")
-    for cc, c, xx, legend in [(0, RED, 117, " = 0"), (MILLER, BLUE, 200, " = 2 pF")]:
-        line(g, (xx - 29, 197), (xx - 14, 197), c, 1.14, "Key")
-        label(g, xx + 7, 197, sub("C", "C") + [(legend, False)], c)
+    label(g, 133, 197, "Gain (dB)")
+    reserve(g, 63, 265, 64, 24, legend=True)
+    for cc, c, yy, legend in [
+        (0, RED, 259.5, " = 0"),
+        (MILLER, BLUE, 270.5, " = 2 pF"),
+    ]:
+        xx = 65
+        line(g, (xx - 29, yy), (xx - 14, yy), c, 1.14, "Key")
+        label(g, xx + 7, yy, sub("C", "C") + [(legend, False)], c)
         points = []
         for i in range(301):
             z = 3 + i / 60
@@ -313,7 +343,21 @@ def _splitting(g):
         [(y(10 ** (4 + n)), t) for n, t in enumerate(["10k", "100k", "1M", "10M", "100M"])],
     )
     label(g, 303, 197, "Pole (Hz)")
-    label(g, 415, 197, [*sub("C", "1"), *sub(" = 0.2 pF       C", "L"), (" = 5 pF", False)])
+    label(
+        g,
+        415,
+        197,
+        [*sub("C", "1"), *sub(" = 0.2 pF       C", "L"), (" = 5 pF", False)],
+    )
+    for j in [0, 1]:
+        reserve(g, 370, y(poles(MILLER / 2)[j]) + (14 if j else -16), 12)
+        for cc in (0, MILLER):
+            reserve(
+                g,
+                x(cc) + (26 if not cc else -25),
+                y(poles(cc)[j]) + ((5 if j else 3) if not cc else (-10 if j == 0 else 14)),
+                42,
+            )
     for j in [0, 1]:
         pts = [(x(MILLER * i / 240), y(poles(MILLER * i / 240)[j])) for i in range(241)]
         path(g, pts, INK, 1.12, "Dominant pole" if j == 0 else "Second pole")
@@ -328,6 +372,11 @@ def _splitting(g):
                 text,
                 col,
             )
-        label(g, 370, y(poles(MILLER / 2)[j]) + (14 if j else -16), sub("f", "2" if j else "1"))
+        label(
+            g,
+            370,
+            y(poles(MILLER / 2)[j]) + (14 if j else -16),
+            sub("f", "2" if j else "1"),
+        )
     label(g, 384, 305, sub("C", "C") + [(" (pF)", False)])
     label(g, 384, 318, "(d)  Pole splitting", size=8.5)

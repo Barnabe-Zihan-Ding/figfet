@@ -19,7 +19,7 @@ from symbols import (
     arrow,
     block,
     canvas,
-    cap,
+    power_cap,
     circle,
     coil,
     comparator_symbol,
@@ -145,7 +145,7 @@ def bridge(parent, n, y):
     dot(g, 185, y - 46)
     # Place the bootstrap capacitor outside the PWM control block.
     line(g, (185, y - 46), (185, y - 34.6))
-    cap(g, 185, y - 32)
+    power_cap(g, 185, y - 32)
     route(g, [(185, y - 29.4), (185, y), (253, y)])
     label(g, 170, y - 32, sub("C", "B" + n))
     line(g, drivers["H"]["V-"], (212, y))
@@ -155,7 +155,9 @@ def bridge(parent, n, y):
     circle(g, 212, y + 9)
     label(g, 228, y + 9, sub("V", "DRV"))
     route(g, [drivers["L"]["V-"], (212, y + 37), (253, y + 37), (253, y + 30)])
-    ground(g, 253, y + 37)
+    dot(g, 253, y + 37)
+    line(g, (253, y + 37), (253, y + 43))
+    ground(g, 253, y + 43)
     label(g, 235, y - 7, sub("V", "SW" + n))
 
 
@@ -175,7 +177,7 @@ def sense(parent, n, y):
     route(g, [(279, y), (279, y - 30), (291, y - 30)], BLUE)
     resistor(g, 304, y - 30, False)
     line(g, (317, y - 30), (340.4, y - 30), BLUE)
-    cap(g, 343, y - 30, False, BLUE)
+    power_cap(g, 343, y - 30, False, BLUE)
     line(g, (345.6, y - 30), (382, y - 30), BLUE)
     label(g, 304, y - 40, sub("R", "S" + n), BLUE)
     label(g, 343, y - 19, sub("C", "S" + n), BLUE)
@@ -216,12 +218,14 @@ def feedback(parent):
     dot(g, 382, 185)
     circle(g, 491, 88)
     label(g, 484, 79, sub("V", "O"))
-    cap(g, 404, 109)
+    power_cap(g, 404, 109)
     source(g, 443, 109)
     line(g, (404, 88), (404, 106.4))
     line(g, (443, 88), (443, 99))
     route(g, [(404, 111.6), (404, 125), (443, 125), (443, 119)])
-    ground(g, 443, 125)
+    dot(g, 443, 125)
+    line(g, (443, 125), (443, 133))
+    ground(g, 443, 133)
     label(g, 416, 109, sub("C", "O"))
     label(g, 459, 109, sub("I", "O"))
     g = group(parent, "Outer voltage loop and Type II compensation")
@@ -246,10 +250,10 @@ def feedback(parent):
     resistor(g, 413, 230)
     line(g, (413, 213), (413, 217))
     line(g, (413, 243), (413, 245.4))
-    cap(g, 413, 248)
+    power_cap(g, 413, 248)
     line(g, (413, 250.6), (413, 261))
     ground(g, 413, 261)
-    cap(g, 446, 236)
+    power_cap(g, 446, 236)
     line(g, (446, 213), (446, 233.4))
     line(g, (446, 238.6), (446, 261))
     ground(g, 446, 261)

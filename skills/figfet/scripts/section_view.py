@@ -15,15 +15,14 @@ from symbols import (
     BLUE,
     INK,
     RED,
-    WHITE,
     amp,
     arrow,
     block,
     canvas,
     cap,
     circle,
+    diode,
     dot,
-    down,
     ground,
     group,
     label,
@@ -31,6 +30,7 @@ from symbols import (
     path,
     resistor,
     route,
+    source,
     sub,
 )
 
@@ -101,16 +101,14 @@ def _readout(g):
     # Parallel branches run from K (top) to A (bottom). The cathode bar
     # faces the summing node. Photocurrent flows opposite to diode forward current.
     route(model, [(271, 81), (271, 106)])
-    circle(model, 271, 116, 10, WHITE, RED, "Photocurrent")
-    down(model, 271, 109.6, 12.8, RED)
+    source(model, 271, 116, c=RED)
     label(model, 289, 116, sub("I", "PH"), RED)
     route(model, [(271, 126), (271, 145), (353, 145), (353, 118.6)])
     line(model, (353, 113.4), (353, 81))
     cap(model, 353, 116, c=BLUE)
     label(model, 368, 116, sub("C", "J"), BLUE)
     line(model, (312, 81), (312, 111))
-    line(model, (306, 111), (318, 111), INK, 1.2, "Cathode")
-    path(model, [(306, 121), (318, 121), (312, 111), (306, 121)], INK, 0.95, "Diode")
+    diode(model, 312, 116, reverse=True)
     line(model, (312, 121), (312, 156))
     ground(model, 312, 156)
     label(model, 326, 116, sub("D", "J"))

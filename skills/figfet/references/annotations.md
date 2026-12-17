@@ -6,7 +6,7 @@ Use these values at the placed width. The helper handles the 2× editing canvas.
 
 | Meaning | Width / head length in pt | Helper or setting |
 |---|---|---|
-| Grid or projection | 0.35–0.50 | `line` in light gray |
+| Grid or projection | 0.48 major, 0.33 minor | `plot_grid.draw_grid` for axes. Keep projections near 0.45 pt. |
 | Reference, phase split or threshold | 0.55 | `dashed` |
 | Difference between two limits | 0.60 / 3.6 | `annotate(..., "dimension")` with two heads |
 | Label pointing to a sample | 0.62 / 3.4 | `"leader"` |

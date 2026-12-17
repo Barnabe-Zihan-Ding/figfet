@@ -1,11 +1,13 @@
 {
-  "source": "FigFET v2.0.0; reference hierarchy in references/style.md",
+  "source": "FigFET v2.0.0 masters with v2.4.4 current-source calibration. See references/style.md",
   "unit": "placed pt",
   "device_boxes": {
+    "Current source": ["ellipse", 13.5, 13.5, 1.35],
     "Source": ["ellipse", 20, 20, 0.82],
     "Dependent source": ["custom", 20, 20, 0.84],
     "Amplifier": ["custom", 34, 36, 1.27],
-    "Gate driver": ["custom", 19, 22, 1.22],
+    "Upright amplifier": ["custom", 36, 34, 1.27],
+    "Gate driver": ["custom", 15, 18, 1.35],
     "Inverter": ["custom", 19, 22, 1.22],
     "TG forward": ["custom", 13.5, 13.5, 1.17],
     "TG reverse": ["custom", 13.5, 13.5, 1.17],
@@ -14,6 +16,7 @@
     "Inductor": ["custom", 32, 8.6, 1.35],
     "Resistor": ["custom", 26, 6.7, 1.17],
     "Base": ["line", 0, 22, 1.35],
+    "Power plate": ["line", 9, 0, 1.35],
     "Capacitor plate": ["line", 10, 0, 1.35]
   },
   "gate_gap": 3.5,
@@ -26,6 +29,7 @@
   "length": {
     "Channel": 20.4,
     "Gate": 13.6,
+    "Source lead": 3.25,
     "Gate lead": 1.5
   },
   "stroke": {
@@ -33,6 +37,7 @@
     "Gate": 1.35,
     "Gate lead": 0.75,
     "Supply rail": 1.45,
+    "Source lead": 0.75,
     "Ground": 1.3,
     "Junction": 0.82,
     "Port": 0.82,
@@ -63,12 +68,13 @@
     "Source",
     "Drain",
     "Capacitor plate",
+    "Power plate",
     "Plate"
   ],
   "plates": {
     "symbols": {
-      "pptx_sha256": "3d4c19db1030f8d70c8a197ea9fbc1dfbf0e3bf93e58230147186891e480271c",
-      "pdf_sha256": "cf50b43c5b9c74639739fd3fa43e4c7d35f5cf5324adadae1c11a6ff56bdfe30",
+      "pptx_sha256": "3ab9d8d86bc9341419ec791832ab30a6157fd22edab5b777956794803c3ca2d7",
+      "pdf_sha256": "284ce60ea4267b8c9c8bfb316cae3696e2024bab9be9a3d08814d571ef53a60e",
       "groups": {
         "NMOS": "bc8893f27bd29077ccae9e01a984f7c7323d6adcc4971c98476f2e35988a940f",
         "PMOS": "b9cfa1166030bd7a0fd4fbc048e9ead363789dd8a7bd70820145978c1993ea6e",
@@ -83,7 +89,7 @@
         "Diode": "8c83bc69fa3f8c505680303c6a6146202992841392639d2151eac97302fa9ee7",
         "NPN": "6ce2e13807cb61a4524657aff6d9f4b1450445ded28a1a91a5c5713898d328e7",
         "PNP": "562cd635e1f83105ddc0170487cd5ac8f590ee390ab437cf2aad5c7df27cc39b",
-        "Current source": "31c4868b3df669766489b7b8883e01606171cd6963be450b684c861b5a63eec8",
+        "Current source": "a471f154f9ed87b71451e25c405da2e58f5e1c8f5e95ab4f507cf7888dc75633",
         "Voltage source": "8f0afc9b35b1ea38cf8380760c10888415676adec9eeafcc14ff9379713843db",
         "Controlled I": "2c722e390e198680e83b8add38791802e7ad641e818a92c90a7d8dea89720fab",
         "Controlled V": "e31344399dbf755f3cffbc0490745987134a436b83479d2fe8ad4a26f86d4742",

@@ -115,6 +115,12 @@ python -m pip install python-pptx==1.0.2
 
 [子图用法](docs/zh-CN/references/panels.md) · [下载单栏和双栏子图](https://github.com/Barnabe-Zihan-Ding/figfet/releases/latest/download/FigFET-panels.zip)
 
+### 按需放大器件
+
+> 把混频器里的 M1 放大 15%，其他器件和三端连接保持不变。
+
+FigFET 另存修改后的完整图，逐一核对三根引线的远端。若空间不足，可以重排相邻支路，也可[单独导出可编辑的放大图](docs/zh-CN/references/focus.md)。原图保持不变。
+
 ## 分类画廊
 
 [查看完整画廊](docs/zh-CN/gallery/README.md) · [低中频接收机的镜像抑制](examples/quadrature.pdf) · [按绘图需求选图](docs/zh-CN/references/briefs.md)
@@ -144,6 +150,8 @@ python -m pip install python-pptx==1.0.2
 python skills/figfet/scripts/studio.py --list
 python skills/figfet/scripts/studio.py build/adc --only performance --variants --render
 python skills/figfet/scripts/studio.py build/panels --only pipeline --panel a --columns both --render
+python skills/figfet/scripts/emphasize_mos.py examples/mixer.pptx build/mixer-emphasis --group M1 --scale 1.15 --render
+python skills/figfet/scripts/focus_device.py examples/mixer.pptx build/m1 --group M1 --scale 1.5 --render
 ```
 
 打开 `build/adc/compare.pptx` 可以同时看三版，单图另存。ADC 性能图与 LDO 节点响应图有内置三版命令。其他题材由智能体根据电路构图，再用[对照页工具](docs/zh-CN/references/briefs.md#比较多种构图)汇总。

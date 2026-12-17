@@ -14,11 +14,11 @@ from check_wiring import audit
 from study_sources import configured, check_value
 from sample_bandgap import MARKERS
 from routing import route_path, mirror_path
+from plot_grid import draw_grid, reserve
 from symbols import (
     BLUE,
     INK,
     RED,
-    GRID,
     WHITE,
     ORANGE,
     annotate,
@@ -35,6 +35,7 @@ from symbols import (
     path,
     resistor,
     sub,
+    upright_amp,
 )
 
 KQ = 8.617333262e-5
@@ -104,7 +105,7 @@ def _spec():
         rail,
         [(55, 42), (111, 42)],
         tap,
-        [(83, 42), (83, 53)],
+        [(83, 42), (83, 51)],
         left,
         mirror_path(left, 83),
         [(40, 50), (40, 135)],
@@ -152,11 +153,8 @@ def _core(g, r2):
             label(dev, x - (19 if n == 2 else 21), 109, sub("R", str(n - 1)))
             label(dev, x - (19 if n == 2 else 21), 120, f"{(R1 if n == 2 else r2) / 1000:g} kΩ")
     amp = group(g, "A1 / DC error amplifier")
-    path(amp, [(65, 85), (83, 53), (101, 85), (65, 85)], INK, 0.94, "Error amplifier")
-    for x, t in [(74, "−"), (92, "+")]:
-        label(amp, x, 79, t, size=8.5)
-    label(amp, 83, 69, sub("A", "1"))
-    attach("A1", {"OUT": (83, 53), "PLUS": (92, 85), "MINUS": (74, 85)})
+    servo = upright_amp(amp, 83, 85, plus_right=True, title=sub("A", "1"))
+    attach("A1", {"OUT": servo["out"], "PLUS": servo["+"], "MINUS": servo["-"]})
     if errors := audit(s):
         raise ValueError(errors)
     wires = group(g, "Conductors")
@@ -199,17 +197,18 @@ def _plot_text(g, x, y, text, color=INK, *, width=None):
 def _axes(g, x, y, xt, yt, axis):
     left, r = x(xt[0]), x(xt[-1])
     t, b = y(yt[-1]), y(yt[0])
+    if axis == "Temperature (°C)":
+        t -= 16
 
     def tick(v):
         return (f"{v:.1f}" if v > 1000 else f"{v:g}").replace("-", "−")
 
+    draw_grid(g, (left,t,r,b), [x(v) for v in xt], [y(v) for v in yt])
     for v in yt:
-        line(g, (left, y(v)), (r, y(v)), GRID, 0.4, "Grid")
         label(g, left - (17 if v > 1000 else 15), y(v), tick(v), size=7)
     for v in xt:
-        line(g, (x(v), b), (x(v), t), GRID, 0.4, "Grid")
         label(g, x(v), b + 9, tick(v), size=7)
-    path(g, [(left, t), (r, t), (r, b), (left, b), (left, t)], INK, 0.78, "Frame")
+    path(g, [(left, t), (r, t), (r, b), (left, b), (left, t)], INK, 0.96, "Frame")
     label(g, (left + r) / 2, b + 21, axis)
 
 
@@ -226,10 +225,11 @@ def _balance(g):
     )
     label(g, 310, 10, sub("V", "Y") + sub(" − V", "X") + [(" (mV)", False)])
     line(g, (282, 92), (492, 92), INK, 0.72, "Balance")
+    reserve(g, 317, 49, 59, 39, legend=True)
     for j, (t, c) in enumerate([(-40, BLUE), (27, INK), (125, ORANGE)]):
         h = 36 + 13 * j
         line(g, (292, h), (308, h), c, 1.2, "Key")
-        _plot_text(g, 329, h, f"{t} °C".replace("-", "−"), c)
+        label(g, 329, h, f"{t} °C".replace("-", "−"), c)
         dv = ptat(t) * 1000
         i = dv * 1000 / R1
         dashed(g, (x(i), 92), (x(i), 159.5), c)
@@ -274,11 +274,12 @@ def _sweep(g, total, r2, data):
 
     xt = [-40, -10, 20, 50, 80, 110, 125]
     _axes(g, x, y, xt, yt, "Temperature (°C)")
-    label(g, left + 25, 220, sub("V", "REF") + [(" (mV)", False)] if total else "Voltage (mV)")
-    line(g, (left + 89, 220), (left + 104, 220), INK, 1.12, "Key")
-    label(g, left + 127, 220, "Analytic")
-    circle(g, left + 162, 220, 2, WHITE, INK, "Key")
-    label(g, left + 187, 220, "ngspice")
+    label(g, left + 25, 210, sub("V", "REF") + [(" (mV)", False)] if total else "Voltage (mV)")
+    reserve(g, left + 148, 227, 113, 12, legend=True)
+    line(g, (left + 96, 227), (left + 110, 227), INK, 1.12, "Key")
+    label(g, left + 132, 227, "Analytic")
+    circle(g, left + 159, 227, 2, WHITE, INK, "Key")
+    label(g, left + 182, 227, "ngspice")
     for n in [2] if total else [0, 1]:
         color = [RED, BLUE, INK][n]
         points = []

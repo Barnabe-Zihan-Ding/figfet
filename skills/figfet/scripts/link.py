@@ -17,11 +17,11 @@ from functools import lru_cache
 from random import Random
 
 
+from plot_grid import draw_grid, reserve
 from symbols import (
     BLUE,
     ORANGE,
     RED,
-    GRID,
     WHITE,
     INK,
     canvas,
@@ -110,15 +110,12 @@ def _frame(g, x0, x1, y0, y1, title, xaxes, yaxes, xtitle, ytitle):
     label(g, (x0 + x1) / 2, y0 - 12, title, size=8.3)
     label(g, (x0 + x1) / 2, y1 + 21, xtitle)
     label(g, x0 - 30, (y0 + y1) / 2, ytitle).rotation = 270
+    draw_grid(g, (x0,y0,x1,y1), [a for a,_ in xaxes], [b for b,_ in yaxes], transient=True)
     for x, tick in xaxes:
-        if x0 < x < x1:
-            line(g, (x, y0), (x, y1), GRID, 0.44, "Vertical grid")
         label(g, x, y1 + 8, tick, size=7.1)
     for y, tick in yaxes:
-        if y0 < y < y1:
-            line(g, (x0, y), (x1, y), GRID, 0.44, "Horizontal grid")
         label(g, x0 - 13, y, tick, size=7.1)
-    path(g, [(x0, y0), (x0, y1), (x1, y1), (x1, y0), (x0, y0)], INK, 0.8, "Frame")
+    path(g, [(x0, y0), (x0, y1), (x1, y1), (x1, y0), (x0, y0)], INK, 0.96, "Frame")
 
 
 def _upper_axes(g, eye):
@@ -202,6 +199,11 @@ def _eye(g):
 
 def _histogram(g):
     y = _upper_axes(group(g, "Distribution axes"), False)
+    for level in LEVELS:
+        reserve(g, 479, y(level), 13)
+    for level in (200, 0):
+        reserve(g, 425, y(level), 44)
+    reserve(g, 421, y(-200), 62, 12, legend=True)
     rng = Random(981)
     bins = [0] * 100
     count = 32768
@@ -267,6 +269,8 @@ def _bathtub(g):
         "Sampling offset (UI)",
         "Bit error rate",
     )
+    reserve(g, 172, 241, 79, 24, legend=True)
+    reserve(g, 176, 277, 80)
     for jitter, ink in [(0, RED), (JITTER, BLUE)]:
         pts = [(x(j / 1000), y(ber(j / 1000, jitter=jitter))) for j in range(-500, 501, 2)]
         curve = path(g, pts, ink, 1.25, "Bathtub, jitter = %.3f UI" % jitter)
@@ -329,8 +333,8 @@ def _mask(g):
     )
     for exponent, ink, fill, legend, yy in [
         (3, RED, "FEF2F2", "10⁻³", 52),
-        (6, BLUE, "E9EDFF", "10⁻⁶", 26),
-        (9, "452574", "F2EBFF", "10⁻⁹", 0),
+        (6, BLUE, "F3F3FF", "10⁻⁶", 26),
+        (9, "563383", "ECE3F4", "10⁻⁹", 0),
     ]:
         q = _contour(10 ** (-exponent))
         pts = [

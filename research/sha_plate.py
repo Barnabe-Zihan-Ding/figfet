@@ -23,13 +23,15 @@ sys.path.insert(0, str(ROOT / "skills/figfet/scripts"))
 
 from pptx.enum.dml import MSO_LINE_DASH_STYLE
 from pptx.util import Pt
+from pptx.enum.shapes import MSO_SHAPE
+from draw_examples import rgb, unit
+from plot_grid import draw_grid
 from symbols import (
     BLUE,
     canvas,
     RED,
     INK,
     GREY,
-    GRID,
     WHITE,
     annotate,
     label,
@@ -177,17 +179,14 @@ def plot(g, x0, x1, xlim, ylim, xticks, yticks, heading, panel):
         return y1 - (v - ylim[0]) * (y1 - y0) / (ylim[1] - ylim[0])
 
     label(g, (x0 + x1) / 2, 7, heading)
+    draw_grid(g, (x0, y0, x1, y1), [x(t) for t in xticks], [y(t) for t in yticks], transient=True)
     for tick in xticks:
-        if xlim[0] < tick < xlim[1]:
-            dashed(g, (x(tick), y0), (x(tick), y1), GRID, 0.42)
         line(g, (x(tick), y1), (x(tick), y1 + 2), INK, 0.65, "Tick")
         label(g, x(tick), y1 + 7, f"{tick:g}", size=7.1)
     for tick in yticks:
-        if ylim[0] < tick < ylim[1]:
-            dashed(g, (x0, y(tick)), (x1, y(tick)), GRID, 0.42)
         line(g, (x0 - 2, y(tick)), (x0, y(tick)), INK, 0.65, "Tick")
         label(g, x0 - 11, y(tick), f"{tick:g}".replace("-", "−"), size=7.1)
-    path(g, [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)], INK, 0.76, "Axis frame")
+    path(g, [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)], INK, 0.96, "Axis frame")
     label(g, (x0 + x1) / 2, 104, "Time (ns)")
     label(g, (x0 + x1) / 2, 115, f"({panel})")
     return x, y
@@ -198,6 +197,19 @@ def trace(g, t, values, span, x, y, c, name, dash=False):
     p = path(g, points, c, 1.1 if not dash else 0.94, name)
     if dash:
         p.line.dash_style = MSO_LINE_DASH_STYLE.DASH
+
+
+def clear_grid(g, cx, cy, width, height, name="Readout area"):
+    """Mask only the grid. All waveform strokes are drawn above this rectangle."""
+    box = (cx - width / 2, cy - height / 2, width, height)
+    obj = g.add_shape(MSO_SHAPE.RECTANGLE, *map(unit, box))
+    obj.name = name
+    obj.shadow.inherit = False
+    for effect in obj._element.xpath("./p:style/a:effectRef"):
+        effect.set("idx", "0")
+    obj.fill.solid()
+    obj.fill.fore_color.rgb = rgb(WHITE)
+    obj.line.fill.background()
 
 
 def key(g, x, y, content, color, dashed_line=False, offset=23):
@@ -220,7 +232,10 @@ def panels(g, t, vin, vout, vh, summary, letters):
         "Differential voltage (V)",
         letters[0],
     )
-    dashed(q, (x(400), y(0.4)), (x(400), y(-0.4)), GREY, 0.75)
+    clear_grid(q, x(221), y(0.13), 24, 10)
+    clear_grid(q, x(525), y(0.13), 21, 10)
+    clear_grid(q, x(138) + 14.5, y(-0.162), 35, 23, "Legend area")
+    dashed(q, (x(400), y(0.4)), (x(400), y(-0.4)), INK, 0.75)
     trace(q, t, vout, (0, 600), x, y, BLUE, "Output")
     trace(q, t, vin, (0, 600), x, y, RED, "Input", True)
     label(q, x(221), y(0.13), "Track")
@@ -240,6 +255,9 @@ def panels(g, t, vin, vout, vh, summary, letters):
         "Differential voltage (V)",
         letters[1],
     )
+    clear_grid(q, x(58), y(-0.21), 44, 10)
+    clear_grid(q, x(64), y(0.055), 26, 10)
+    clear_grid(q, x(87) + 14.5, y(0.006), 35, 37, "Legend area")
     trace(q, t, vout, (0, 120), x, y, BLUE, "Output")
     trace(q, t, vh, (0, 120), x, y, INK, "Held voltage")
     trace(q, t, vin, (0, 120), x, y, RED, "Input", True)
@@ -267,6 +285,8 @@ def panels(g, t, vin, vout, vh, summary, letters):
         "Hold error (mV)",
         letters[2],
     )
+    clear_grid(q, x(419) + 27, y(0.44), 60, 24, "Legend area")
+    clear_grid(q, x(432), y(1.61), 40, 10)
     trace(q, t, [(v - 0.3) * 1e3 for v in vout], (390, 450), x, y, BLUE, "Output error")
     trace(q, t, [(v - 0.3) * 1e3 for v in vh], (390, 450), x, y, INK, "Hold node error", True)
     key(q, x(419), y(0.63), sub("V", "H") + [(" − 0.3 V", False)], INK, True, 37)

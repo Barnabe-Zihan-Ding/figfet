@@ -13,9 +13,9 @@ import json
 from pathlib import Path
 
 from routing import mirror_path, route_path
+from plot_grid import draw_grid, reserve
 from symbols import (
     BLUE,
-    GRID,
     INK,
     RED,
     WHITE,
@@ -179,7 +179,7 @@ def _slice(name, start, end):
 
 
 def _frame(g, a, b, c, d):
-    path(g, [(a, b), (c, b), (c, d), (a, d), (a, b)], INK, 0.75, "Axes")
+    path(g, [(a, b), (c, b), (c, d), (a, d), (a, b)], INK, 0.96, "Axes")
 
 
 def _transient(root):
@@ -197,11 +197,14 @@ def _transient(root):
         def y(v):
             return top + 32 - 27 * v / high
 
-        for t in range(400, 1600, 400):
-            line(band, (x(t), top), (x(t), top + 37), GRID, 0.45, "Time grid")
+        draw_grid(band,(x(0),top,x(1600),top+37),[x(t) for t in range(0,1601,400)],[y(0),y(high)],transient=True)
+        reserve(band, x(505), top + 13, 19)
+        if len(names) == 2:
+            reserve(band, x(940), top + 24, 15)
+        else:
+            reserve(band, x(1000), 132, 40)
         for level in (0, high):
             label(band, 286, y(level), f"{level:g}", size=7.1)
-            line(band, (x(0), y(level)), (x(1600), y(level)), GRID, 0.45, "Voltage grid")
         _frame(band, x(0), top, x(1600), top + 37)
         for j, key in enumerate(names):
             color = (RED, BLUE)[j]
@@ -229,17 +232,20 @@ def _detail(root):
     def y(v):
         return 280 - 73 * v / 1.8
 
+    draw_grid(g,(40,197,250,312),[x(t) for t in range(1000,1501,100)],[y(v) for v in (0,0.45,0.9,1.35,1.8)],transient=True)
     for t in range(1000, 1501, 100):
-        if 1000 < t < 1500:
-            line(g, (x(t), 197), (x(t), y(0)), GRID, 0.42, "Time grid")
         label(g, x(t), 321, f"{t / 1000:.1f}", size=7.1)
     for tick in (0, 0.45, 0.9, 1.35, 1.8):
         yt = y(tick)
         label(g, 28, yt, f"{tick:g}", size=7.1)
         if tick in (0.45, 0.9):
             dashed(g, (40, yt), (250, yt))
-        else:
-            line(g, (40, yt), (250, yt), GRID, 0.42, "Swing grid")
+
+    for ty in (216, 235):
+        reserve(g, x(1050), ty, 19)
+    reserve(g, x(1450), 216, 38)
+    a, b = (DATA["crossings_ps"][k][1] for k in ("IN", "OUT"))
+    reserve(g, x((a + b) / 2), 289, 56)
     _frame(g, 40, 197, 250, 312)
     label(g, 9, 254, "Voltage (V)").rotation = 270
     label(g, 145, 333, "Time (ns)")
@@ -248,7 +254,6 @@ def _detail(root):
             g, [(x(t), y(v)) for t, v in _slice(key, 1000, 1500)], color, 1.05, "Voltage / " + key
         )
         label(g, x(tx), ty, sub("V", key), color)
-    a, b = (DATA["crossings_ps"][k][1] for k in ("IN", "OUT"))
     for t, threshold, c in ((a, 0.45, INK), (b, 0.9, RED)):
         dashed(g, (x(t), y(threshold)), (x(t), 303))
         circle(g, x(t), y(threshold), 1.9, WHITE, c, "Half swing")
@@ -267,13 +272,10 @@ def _sweep(root):
     def y(t):
         return 312 - 115 * t / 300
 
+    draw_grid(g,(297,197,494,312),[x(t) for t in range(0,81,20)],[y(t) for t in range(0,301,50)])
     for load in range(0, 81, 20):
-        if 0 < load < 80:
-            line(g, (x(load), 197), (x(load), 312), GRID, 0.42, "Load grid")
         label(g, x(load), 321, str(load), size=7.1)
     for t in range(0, 301, 50):
-        if 0 < t < 300:
-            line(g, (297, y(t)), (494, y(t)), GRID, 0.42, "Delay grid")
         label(g, 285, y(t), str(t), size=7.1)
     label(g, 268, 254, "Propagation delay (ps)").rotation = 270
     label(g, 395, 333, [("Load capacitance ", False), *sub("C", "L"), (" (fF)", False)])

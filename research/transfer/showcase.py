@@ -9,16 +9,18 @@ import math
 from pathlib import Path
 import sys
 from pptx.enum.dml import MSO_LINE_DASH_STYLE
+from pptx.enum.shapes import MSO_SHAPE
 from pptx.util import Pt
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "skills/figfet/scripts"))
 
-from colors import BLUE, RED, GRID, INK, WHITE, ORANGE, GREY
+from colors import BLUE, RED, INK, WHITE, ORANGE, GREY
 from evidence import analyze
 from netlist import draw, read_netlist
 from native_page import read_page
 from panels import _leaves, _regroup
+from plot_grid import draw_grid
 from print_audit import check_geometry, audit as print_audit
 from inspect_pptx import inspect, issues as native_issues
 from symbols import (
@@ -31,7 +33,9 @@ from symbols import (
     finish_deck,
     annotate,
     canvas,
-    dashed,
+    rgb,
+    stroke,
+    unit,
 )
 from verify_drawing import extract
 from replay import evaluate, PIN, require
@@ -280,6 +284,16 @@ def equivalent(g, compact=False):
     )
 
 
+def clear_grid(g, x, y, w, h, *, legend=False):
+    """Reserve the plot key and numeric labels before drawing any data traces."""
+    obj = g.add_shape(MSO_SHAPE.RECTANGLE, *map(unit, (x, y, w, h)))
+    obj.fill.solid()
+    obj.fill.fore_color.rgb = rgb(WHITE)
+    stroke(obj, "Legend area" if legend else "Reading area", INK, 0.58)
+    if not legend:
+        obj.line.fill.background()
+
+
 def legend(g, x, y, col, text):
     ln = line(g, (x - 8, y), (x + 6, y), col, 1.15, "Key")
     if col == RED:
@@ -287,20 +301,23 @@ def legend(g, x, y, col, text):
     label(g, x + 20, y, text, col)
 
 
-def frame(g, x, y, w, h, xticks, yticks):
+def frame(g, x, y, w, h, xticks, yticks, *, log_x=None):
+    draw_grid(
+        g,
+        (x, y, x + w, y + h),
+        [x + t * w for t, _ in xticks],
+        [y + h * (1 - t) for t, _ in yticks],
+        log_x=log_x,
+    )
     for t, txt in xticks:
         xx = x + t * w
-        if 0 < t < 1:
-            dashed(g, (xx, y), (xx, y + h), GRID, 0.42)
         line(g, (xx, y + h), (xx, y + h + 2), INK, 0.65, "Tick")
         label(g, xx, y + h + 7, txt, size=7.1)
     for t, txt in yticks:
         yy = y + h * (1 - t)
-        if 0 < t < 1:
-            dashed(g, (x, yy), (x + w, yy), GRID, 0.42)
         line(g, (x - 2, yy), (x, yy), INK, 0.65, "Tick")
         label(g, x - 11, yy, txt, size=7.1)
-    path(g, [(x, y), (x + w, y), (x + w, y + h), (x, y + h), (x, y)], INK, 0.78, "Axes")
+    path(g, [(x, y), (x + w, y), (x + w, y + h), (x, y + h), (x, y)], INK, 0.96, "Axes")
 
 
 def bode(g, x, y, w, h, curves, letter, phase=False):
@@ -325,14 +342,30 @@ def bode(g, x, y, w, h, curves, letter, phase=False):
         h,
         xticks,
         [((val - lo) / (hi - lo), str(val).replace("-", "−")) for val in yticks],
+        log_x=(0, 9),
     )
     p = 1 if phase else 0
     label(g, x + w / 2, y - 10, "Phase (°)" if phase else "Gain (dB)")
     if not phase:
         line(g, (x, Y(0)), (x + w, Y(0)), GREY, 0.6, "Zero gain")
     series = list(zip(curves, (RED, BLUE)))
+    clear_grid(g, x + w - 47, y + 3, 42, 21, legend=True)
+    picks = []
     for i, (rec, c) in enumerate(series):
-        legend(g, x + w - 46, y + 7 + 12 * i, c, ("2 pF", "8 pF")[i])
+        legend(g, x + w - 36, y + 8.5 + 10 * i, c, ("2 pF", "8 pF")[i])
+        f = rec.metrics["unity_hz"]
+        val = rec.metrics["phase_unity_deg"] if phase else 0
+        xx, yy = X(f), Y(val)
+        if phase:
+            dx, dy = (-43, -18) if i == 0 else (-39, 18)
+            descr = f"{val:.2f}°".replace("-", "−")
+        else:
+            dx, dy = (3, -0.235 * h) if i == 0 else (-30, 17)
+            descr = f"{f / 1e6:.4g} MHz"
+        span = 30 if phase else 40
+        clear_grid(g, xx + dx - span / 2, yy + dy - 4.5, span, 9)
+        picks.append((xx, yy, dx, dy, descr, c))
+    for i, (rec, c) in enumerate(series):
         panel = rec.panels[p]
         data = list(zip(panel.x, panel.y))
         require(all(lo <= v <= hi for _, v in data), "Response outside plotted range")
@@ -340,17 +373,8 @@ def bode(g, x, y, w, h, curves, letter, phase=False):
         if i == 0:
             obj.line.dash_style = MSO_LINE_DASH_STYLE.DASH
     # Both unity markers must remain visible where the phase traces nearly coincide.
-    for i, (rec, c) in enumerate(series):
-        f = rec.metrics["unity_hz"]
-        val = rec.metrics["phase_unity_deg"] if phase else 0
-        xx, yy = X(f), Y(val)
+    for xx, yy, dx, dy, descr, c in picks:
         circle(g, xx, yy, 2, WHITE, c, "Measurement")
-        if phase:
-            dx, dy = (-43, -18) if i == 0 else (-39, 18)
-            descr = f"{val:.2f}°".replace("-", "−")
-        else:
-            dx, dy = (3, -0.235 * h) if i == 0 else (-30, 17)
-            descr = f"{f / 1e6:.4g} MHz"
         label(g, xx + dx, yy + dy, descr, c)
         annotate(
             g,
@@ -380,6 +404,14 @@ def summary_plot(g, x, y, w, h, rows, letter):
         [(v / 42, str(v)) for v in range(0, 41, 10)],
     )
     label(g, x + w / 2, y - 10, sub("f", "u") + [(" (MHz)", False)])
+    clear_grid(g, x + 63, y + 4, 65, 22, legend=True)
+    picks = [
+        (X(a), Y(b), f"{a:g} pF", RED if a == 2 else BLUE)
+        for a, b, _ in rows
+        if a in (2, 8)
+    ]
+    for xx, yy, _, _ in picks:
+        clear_grid(g, xx + 10, yy - 22.5, 20, 9)
     pf_grid = [1 + i / 40 for i in range(441)]
     path(g, [(X(a), Y(rows[0][2] / a)) for a in pf_grid], INK, 1.05, "Dominant pole")
     for a, b, c in rows:
@@ -394,8 +426,7 @@ def summary_plot(g, x, y, w, h, rows, letter):
         y + 20,
         sub("g", "m1") + [(" / (2π", False)] + sub("C", "L") + [(")", False)],
     )
-    for pf, txt, col in [(2, "2 pF", RED), (8, "8 pF", BLUE)]:
-        xx, yy = X(pf), Y(dict((a, b) for a, b, _ in rows)[pf])
+    for xx, yy, txt, col in picks:
         label(g, xx + 20, yy - 18, txt, col)
         annotate(g, (xx + 15, yy - 12), (xx + 2, yy - 2), "leader", col)
     label(g, x + w / 2, y + h + 18, sub("C", "L") + [(" (pF)", False)])
