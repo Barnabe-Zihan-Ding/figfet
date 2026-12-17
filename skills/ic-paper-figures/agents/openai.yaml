@@ -1,0 +1,7 @@
+interface:
+  display_name: "FigFET"
+  short_description: "Draw editable IC schematics, waveforms and paper figures"
+  icon_small: "./assets/figfet.png"
+  icon_large: "./assets/figfet.svg"
+  brand_color: "#193FE8"
+  default_prompt: "Use $ic-paper-figures to draw this IC design with English labels, then check the connections and show me the print proofs."

@@ -1,0 +1,10 @@
+* text=auto
+*.py text eol=lf
+*.md text eol=lf
+*.png binary
+*.pdf binary
+*.pptx binary
+*.gif binary
+examples/** linguist-generated
+gallery/**/*.json linguist-generated
+docs/media/** linguist-generated

@@ -1,0 +1,20 @@
+PYTHON ?= python3
+TOOLS := skills/ic-paper-figures/scripts
+EXAMPLES := comparator sar pipeline mdac sampler charge amplifier filter chopper ota pair hybrid buck interlock ldo ldo_nodes performance scope settling variation design_map losses budget section matching symbols notation
+
+.PHONY: demo test render
+
+demo:
+	$(PYTHON) $(TOOLS)/studio.py build
+	@set -e; for f in comparator amplifier ota pair sampler ldo_nodes; do \
+		$(PYTHON) $(TOOLS)/check_wiring.py build/$$f.json; \
+	done
+	@set -e; for f in $(EXAMPLES); do \
+		$(PYTHON) $(TOOLS)/inspect_pptx.py build/$$f.pptx --width-mm 177.8 --native --clean >/dev/null; \
+	done
+
+test:
+	$(PYTHON) -m unittest discover -s tests -v
+
+render: demo
+	$(PYTHON) $(TOOLS)/render.py --check --proof-px 880 $(foreach f,$(EXAMPLES),build/$(f).pptx)

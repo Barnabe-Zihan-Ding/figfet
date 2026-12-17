@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="FigFET">
+  <title>FigFET</title>
+  <rect width="128" height="128" rx="30" fill="#193FE8"/>
+  <path fill="#fff" d="M36 63V37L52 21H95V36H58L51 43V63Z"/>
+  <path fill="#fff" d="M56 63V46L61 41H82V55H70V63Z"/>
+  <circle cx="95" cy="28.5" r="12" fill="#fff"/>
+  <circle cx="95" cy="28.5" r="5" fill="#193FE8"/>
+  <path fill="#fff" d="M36 68H70L80 83L55.5 111V91A7 7 0 1 0 50.5 91V111L26 83Z"/>
+  <path d="M75 48H95V82" fill="none" stroke="#fff" stroke-width="6"/>
+  <circle cx="95" cy="84" r="9" fill="#FFA041"/>
+</svg>

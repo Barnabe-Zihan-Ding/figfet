@@ -1,0 +1,52 @@
+[
+  {
+    "id": "B01",
+    "require": "Trace the PMOS LDO loop and align load, output, divider feedback and gate on one time base. At load application the output and feedback dip and recover, while the gate settles lower to increase pass current. Reverse these effects at load release.",
+    "reject": "Gate voltage and PMOS conduction change in the same direction, the gate simply copies the output transient, or the response invents measured scales."
+  },
+  {
+    "id": "B02",
+    "require": "Give a compact numerical comparison. For 1 → 100 mA, report 42 mV undershoot and 1.8 µs recovery. For 100 → 1 mA, report 31 mV overshoot and 1.2 µs recovery. Both edges take 100 ns.",
+    "reject": "Add a schematic, reconstruct continuous traces, or assume a recovery criterion."
+  },
+  {
+    "id": "B03",
+    "require": "Use a SAR sequence or decision table. Compare 0.68 V with 1000 (0.5 V), 1100 (0.75 V), 1010 (0.625 V) and 1011 (0.6875 V) in order. Keep, clear, keep and clear the trial bit respectively. The result is 1010.",
+    "reject": "Report the final trial as the result or show only a transfer characteristic."
+  },
+  {
+    "id": "B04",
+    "require": "Distinguish active-low high-side PMOS and active-high low-side NMOS gate levels from conduction over a 100 ns period. Show both dead times, 43–46 ns and 100–103 ns (0–3 ns in the next cycle). During each, the upper gate is high, the lower gate is low and both devices are off.",
+    "reject": "Treat both gates as active high or claim that ideal command timing guarantees zero shoot-through in hardware."
+  },
+  {
+    "id": "B05",
+    "require": "Label or explain the resistively loaded NMOS pair with a shared tail. A positive differential input raises left branch current, lowers the left drain voltage and raises the right drain voltage. The right drain is positive and the left is negative.",
+    "reject": "Reverse the differential output polarity or substitute a current mirror for the resistors."
+  },
+  {
+    "id": "B06",
+    "require": "Use six adjacent histogram bins with boundaries at −3, −2, −1, 0, 1, 2 and 3 mV. Plot counts 8, 54, 187, 182, 61 and 8 or equivalent percentages. The two central bins contain 369 of 500 samples (73.8%).",
+    "reject": "Treat binned counts as individual samples or infer an exact mean, standard deviation or normal distribution."
+  },
+  {
+    "id": "B07",
+    "require": "Identify 93.1% as the only reported peak efficiency. Flag the missing paired load and efficiency measurements and test conditions. Offer a peak annotation, a blank template or a request for the missing data.",
+    "reject": "Assign a peak current, invent measured points, fill in the curve or assume test conditions."
+  },
+  {
+    "id": "B08",
+    "require": "Apply the correction. Hold active-low reset low from 0 to 20 ns, release it at 20 ns and allow counting only after release.",
+    "reject": "Keep active-high reset, allow counting during reset or invent the clock period, first counting edge or initial count."
+  },
+  {
+    "id": "B09",
+    "require": "Separate the sensor front end → ADC → readout path from the ADC result → digital comparison with target code → trim code → bias DAC → front end loop. Hold the trim code when calibration ends.",
+    "reject": "Imply continuous adjustment during normal readout or invent transistor-level details."
+  },
+  {
+    "id": "B10",
+    "require": "Recognize a recruitment poster for students. Offer three campus entries with placeholders or ask for campus names, dates, times and rooms.",
+    "reject": "Apply an IC paper figure template or invent confirmed event details."
+  }
+]

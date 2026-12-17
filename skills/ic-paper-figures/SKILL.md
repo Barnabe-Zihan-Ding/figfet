@@ -1,0 +1,56 @@
+---
+name: ic-paper-figures
+description: Choose, draw or check analog, mixed-signal and power IC paper figures from plain-language requests, circuits, manuscript claims or data. Use for schematics, node waveforms, timing, ADC decisions, LDO feedback, converter phases, performance plots and editable grouped PowerPoint with vector PDF. 可根据口语描述选图并绘制集成电路论文主图、节点小波形、时序与结果图，或核对已有图。
+license: MIT
+---
+
+# FigFET · IC paper figures
+
+Start from the paper's claim and the electrical connections. Discuss the work in the user's language. **All visible figure text must be English**, including phase names, headings, legends, callouts, axes, insets, comparisons and option titles. Translate Chinese brief text into concise technical English. Preserve conventional variables, Greek symbols, units and subscripts. Review raster and outlined text visually too.
+
+## Interpret the brief
+
+When the author describes a circuit, a phenomenon or a desired explanation in their own words, infer the figure type from the question the reader must answer. Use [the decision guide and node waveforms](references/briefs.md). Do not ask the author to choose a template, name a script or design the layout. Honor explicit constraints, including revised instructions and omissions.
+
+- For **what connects where**, prioritize the electrical topology. For **what changes and why**, attach a few correlated miniature traces to the actual nodes. For **when a state changes**, use phase snapshots or synchronized timing. For **how much**, use calibrated data and a quantitative plot.
+- If the user requests a figure, make it. Use the examples as building blocks. Adapt the topology, polarity, events, labels and meaningful details even if this requires a new generator. If they ask which figures to include, make recommendations tied to their claims without silently editing the manuscript.
+- Before delivery, compare the actual drawing against the request. Confirm the right nodes, event signs, excluded elements, units, evidence level and physical width. In particular, an illustrative pulse cannot support an absolute performance claim.
+
+## Offer alternatives
+
+For an open-ended new design where layout matters, or when the author asks for versions, deliver the requested count together. Default to **three** when unspecified. Respect one-figure requests, minor corrections and chosen layouts. Vary composition and reading order while keeping connections, evidence, signs, event, notation, required annotations and print width fixed. Color swaps do not count. For named presets and custom review sheets see [the workflow](references/briefs.md).
+
+Render every candidate, inspect it and give a common-scale A/B/C preview with the separate editable files. Keep review letters out of the clean figures. Recommend one in a short sentence and let the author select by letter. Once chosen, refine only that candidate.
+
+## Pick the right starting point
+
+- For a new drawing, use the closest **functional** example from [the template guide](references/templates.md). Adapt its source in a working directory. Draw the actual circuit even when no template fits. Give the requested files, not only a plan or Python.
+- For any design or revision read [the print style and symbols](references/style.md). When the user gives a reference, inspect the relevant figure **and surrounding figures** at column size and enlarged. Record type, strokes, phase notation, use of color, port styles and what is deferred to detail panels. A recent approved figure from the same paper takes precedence over generic defaults. Reference artwork supplies visual choices, never connectivity or data.
+- For transistor schematics, power stages, converters, control logic or timing read [circuit checks](references/circuits.md). For plots, measurements and layout read [results](references/results.md).
+- For editable delivery, verification, tool limits and environment setup see [the build guide](references/templates.md). Run scripts relative to this skill (or use their absolute paths). Write into a fresh project folder, never the installed directory.
+- For flow arrows, pass/fail comparisons, phase shading and mirrored devices use [the annotation recipes](references/annotations.md). Choose from the six categories with `python3 scripts/studio.py --list`. Use the shape library and the closest electrical example together. Reuse the reference’s visual hierarchy on the new problem. Keep its specific composition, artwork and values out of public examples.
+
+## Construct the figure
+
+1. Establish the one question the figure answers. Check the manuscript's actual inclusion width and adjacent figures. If unknown, start at 88.9 or 177.8 mm and state the assumption. Read the netlist, tables, equations, phase schedule or data as appropriate. Do not reuse labels or results from sample decks.
+2. Map figure IDs to instances, visible pin names and corresponding local views. Keep a short table of what connects in each phase. Check the output sign by perturbing one input. Resolve discrepancies using the technical source. Flag a consequential ambiguity that remains after inspection.
+3. Draw the dominant path first. Reserve corridors for bias, clocks and feedback before adding labels. Show a mechanism once in full. Keep consequential boundaries on the overview when moving internals into a local panel. Use functional silhouettes, aligned ports and compact white space. Avoid line hops, broken frames and labels that cover wires.
+4. For design alternatives change the reading order or abstraction level while preserving the circuit and data. Compare at equal **physical width**. Once the user selects a layout, preserve its good decisions and edit the requested scope. For a whole paper use one shared style and device dictionary.
+5. Build grouped native primitives by default for editable schematics. Generate the PDF from the same geometry. Keep real traces reproducible from source values. Match panel letters, variable case, units and numerical claims to captions, tables and text.
+6. Inspect every new render at the final column width and at 3–4×. Trace each path, including returns, against the source. Inspect type baselines, ports, line joins, overlaps, edge clipping and available white space. Fix source and re-export. Distinguish script checks from actual visual and electrical review.
+
+## Hand off
+
+For a new figure with no other requested format, provide a grouped PPTX, a tight vector PDF and an inline PNG. Keep the generator and relevant pin or data mapping reproducible. Report the main design decision, source assumptions, exact checks run and remaining limitations briefly. Preserve previously approved or published files unless replacement is requested. No external upload is implied.
+
+Use Python 3.9+ and `python-pptx==1.0.2`. Run this example from the project directory, setting `FIGFET` to the installed skill folder or the copy in a repository checkout.
+
+```sh
+FIGFET="${FIGFET:-$PWD/skills/ic-paper-figures}"
+python3 "$FIGFET/scripts/studio.py" build --only ota
+python3 "$FIGFET/scripts/check_wiring.py" build/ota.json
+python3 "$FIGFET/scripts/inspect_pptx.py" build/ota.pptx --native --clean --width-mm 177.8
+python3 "$FIGFET/scripts/render.py" --check --proof-px 880 build/ota.pptx
+```
+
+Rendering additionally needs LibreOffice and Poppler. Use `--check` for fully vector, single-page figures. Omit that flag for photographs. Preserve original images, captions and aspect ratios. For a review-only request, report specific panel, node, connection or plot issues without regenerating unrelated figures.

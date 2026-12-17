@@ -1,0 +1,6 @@
+block,power_uW,area_um2
+CDAC,175,33500
+Reference,295,14500
+SAR logic,157,16500
+Comparator,116,11200
+Clock,77,8300

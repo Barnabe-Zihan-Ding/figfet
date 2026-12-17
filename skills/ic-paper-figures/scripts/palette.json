@@ -1,0 +1,32 @@
+{
+  "source": "https://doi.org/10.1109/JSSC.2026.3749176",
+  "vector": {
+    "ink": "#000000", "paper": "#FFFFFF", "emphasis": "#0000FF",
+    "contrast": "#EE0000", "second_path": "#EA700D",
+    "secondary": "#7F7F7F", "inactive": "#BFBFBF", "guide": "#D8D8D8",
+    "cancellation": "#00B050", "phase_red": "#FF0000",
+    "pcb": "#007346", "pcb_dark": "#005032", "pad": "#B98C00"
+  },
+  "raster_samples": {
+    "settling_surface": ["#FAF8FD", "#F5EFF9", "#ECE3F4", "#E3D7EF", "#D4C5E4", "#BFA7D6", "#A586C9", "#805CAC", "#563383"],
+    "scope_paper": ["#F7FCF6"],
+    "scope_traces": ["#06C635", "#3182F7", "#DD7B00", "#FF0058"],
+    "loss_stack_bottom_up": ["#FDC003", "#5A9BD3", "#A5A5A5", "#EE7D2F", "#4473C3"],
+    "operating_points": ["#EF8328", "#7F00FD", "#C90506"],
+    "extended_sweep": ["#101BE6", "#7F00FD", "#F48301", "#E2A001", "#2398E8", "#35C98B", "#A001D0"],
+    "local_detail": ["#F9C49A"],
+    "loss_composition": ["#08739D", "#0E97CB", "#BCD7EC", "#F2AA84"]
+  },
+  "annotation": {
+    "disabled": "#ACACAC", "risk": "#FDE8E8", "active": "#E8E8FF",
+    "risk_band": "#FEF2F2", "active_band": "#F3F3FF"
+  },
+  "roles": {
+    "implementation": ["ink", "emphasis"],
+    "charge_and_drive": ["second_path", "emphasis"],
+    "comparison": ["contrast", "emphasis"],
+    "three_modes": ["secondary", "second_path", "emphasis"],
+    "three_clocks": ["second_path", "contrast", "emphasis"],
+    "mechanism": ["ink", "emphasis", "contrast", "cancellation"]
+  }
+}

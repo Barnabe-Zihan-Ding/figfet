@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="509" height="132" viewBox="0 0 509 132" role="img" aria-label="FigFET">
+  <title>FigFET</title>
+  <g transform="translate(0 2)">  <rect width="128" height="128" rx="30" fill="#193FE8"/>
+  <path fill="#fff" d="M36 63V37L52 21H95V36H58L51 43V63Z"/>
+  <path fill="#fff" d="M56 63V46L61 41H82V55H70V63Z"/>
+  <circle cx="95" cy="28.5" r="12" fill="#fff"/>
+  <circle cx="95" cy="28.5" r="5" fill="#193FE8"/>
+  <path fill="#fff" d="M36 68H70L80 83L55.5 111V91A7 7 0 1 0 50.5 91V111L26 83Z"/>
+  <path d="M75 48H95V82" fill="none" stroke="#fff" stroke-width="6"/>
+  <circle cx="95" cy="84" r="9" fill="#FFA041"/></g>
+  <g fill="#101832" transform="translate(158 17)">
+    <path d="M0 0H55V15H17V31H50V46H17V75H0Z"/>
+    <circle cx="72" cy="8" r="9"/>
+    <path d="M64 22H80V75H64Z"/>
+    <path fill-rule="evenodd" d="M131 22H147V70C147 89 136 99 116 99C104 99 96 96 89 90L97 79C102 83 108 86 116 86C126 86 131 81 131 71V67C127 72 121 75 113 75C99 75 88 64 88 48C88 32 99 21 113 21C121 21 127 24 131 29ZM104 48C104 57 110 62 118 62C126 62 131.5 56 131.5 48S126 34 118 34C110 34 104 39.5 104 48Z"/>
+  </g>
+  <g fill="#193FE8" transform="translate(317 17)">
+    <path d="M0 0H55V15H17V31H50V46H17V75H0Z"/>
+    <path d="M63 0H119V15H80V30H114V44H80V60H120V75H63Z"/>
+    <path d="M125 0H187V15H164.5V75H147.5V15H125Z"/>
+  </g>
+</svg>
