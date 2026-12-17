@@ -178,7 +178,9 @@ def _shape(q):
     pts = []
     for i in range(201):
         f = 0.001 * 500 ** (i / 200)
-        pts.append((x(f), y(20 * log10(2 * sin(pi * f)))))
+        # Samples are equidistant on the log axis. Avoid a platform-dependent
+        # pow/log round trip at integer PowerPoint drawing-unit boundaries.
+        pts.append((38 + 211 * i / 200, round(y(20 * log10(2 * sin(pi * f))), 8)))
     path(q, pts, BLUE, 1.32, "Noise transfer magnitude")
     dashed(q, (x(1 / 32), y(10)), (x(1 / 32), y(-50)), INK, 0.6)
     label(q, 92, 227, "OSR = 16", BLUE)
@@ -205,7 +207,7 @@ def _integral(q):
         pts = []
         for j in range(151):
             m = 2 ** (1 + j / 30)
-            pts.append((x(m), y(10 * log10(fraction(m, sh)))))
+            pts.append((295 + 195 * j / 150, round(y(10 * log10(fraction(m, sh))), 8)))
         path(q, pts, c, 1.28, "Shaped" if sh else "White")
         for m in osrs:
             u, v = x(m), y(10 * log10(fraction(m, sh)))
