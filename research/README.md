@@ -48,3 +48,17 @@ python "$S/publish.py" research/transfer/nominal.json build/load --compare resea
 - **Fault injection.** For each of the 24 cyclic pairs a second condition was changed in the metadata. A check of the intended factor alone accepted all 24. Checking all declared conditions accepted none. Reading with the hash omitted accepted all 24 deliberately mismatched sources. With the expected SHA-256 present, all 24 were rejected. These are deterministic controls for known faults, not error-rate estimates on user files.
 - **Topology.** Four source decks were drawn and checked. Each also underwent 64 permutations of device declarations. See the [terminal and routing tests](../tests/test_netlist.py). Parameter edits that do not move a wire need a separate source check.
 - **Limits.** The models are illustrative Level 1 devices and all data are simulated. There are no silicon measurements, extracted parasitics or human scores. The same four operating points per design are correlated. The [one planning task](planning.md) did not distinguish the four treatments. No ranking of other drawing systems is inferred.
+
+## Revision test
+
+Run `python research/revisions.py build/data build/trials build/revisions` after the replay above. The [paired observations](revisions.csv) cover 24 cyclic updates across six circuit families. For each update a script moved the first abscissa title by 6 pt at print size. Freshness required matching every native mark except the movable abscissa labels to a clean destination plot. We separately measured the displacement. All three arms use the same source records.
+
+| Action | New record visible | Intended move retained | Both |
+|---|---:|---:|---:|
+| Keep the edited slide | 0/24 | 24/24 | 0/24 |
+| Rebuild from new data | 24/24 | 0/24 | 0/24 |
+| Refresh with edit transfer | 24/24 | 24/24 | 24/24 |
+
+In 24 separate trials the script overwrote a numerical label. Each conflicted and no merged file was issued. An initial evaluation used the wrong editing scale for the four single-column oscillator cases. Correcting the evaluator to read placement width changed the measured displacement from 12 to 6 pt. The drawings did not change. These repeated scripted interventions exercise one operation, not 24 independent usability ratings. A [separate check](../tests/test_circuit_review.py) changes a load value that is absent from the visible circuit labels.
+
+[Revision guide](../skills/figfet/references/revisions.md) · [Reader study materials](adaptation/readers.md) · [What remains untested](protocol.md#future-external-evaluation)

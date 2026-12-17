@@ -51,9 +51,7 @@ def caption(r, panels):
     return s
 
 
-def build(
-    records, out, *, width="single", factor=None, keys=None, only=None, render=False
-):
+def comparison(records, factor, keys=None):
     if len(records) == 2:
         paired(*(r.config for r in records), factor)
         if records[0].digest == records[1].digest:
@@ -80,6 +78,12 @@ def build(
             raise ValueError("use matching FFT lengths")
     elif factor or keys:
         raise ValueError("a comparison needs two complete records")
+
+
+def build(
+    records, out, *, width="single", factor=None, keys=None, only=None, render=False
+):
+    comparison(records, factor, keys)
     out = Path(out).resolve()
     if out.exists():
         raise FileExistsError("choose a fresh output directory")

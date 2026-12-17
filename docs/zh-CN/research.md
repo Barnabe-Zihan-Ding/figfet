@@ -32,3 +32,21 @@ python research/evaluate.py build/data build/trials --render
 ```
 
 六类开发电路各选四个工况，共 24 份记录，已核对 120 项数值。另有 14 管 OTA 用于负载和极性检查。所有数据来自简化模型的晶体管级仿真。四种提示条件在同一道初步选图题上都答对了，尚未进行独立读者盲评。
+
+## 改完图再换数据
+
+先用 `plan.py` 选出只改变负载的两组。图面修订只支持本工具生成的单页图，保留横轴标题、变量名、指标和图例文字的小幅位移与部分文字颜色。对原图的修改保存在副本里，原目录不动。若人工改了数字或曲线，工具会报出冲突。
+
+```sh
+S=skills/figfet/scripts
+T=research/transfer
+python "$S/plan.py" "$T/nominal.json" "$T/loaded.json" "$T/reversed.json" --factor load_f
+python "$S/publish.py" "$T/nominal.json" build/first --width transactions
+cp build/first/figure.pptx build/annotated.pptx
+python "$S/revise.py" build/first "$T/loaded.json" --edited build/annotated.pptx --out build/second --render
+python "$S/revise.py" build/second "$T/loaded.json"
+```
+
+`circuit_review.py` 负责核对网表中的器件、端口、模型、名称与参数。依赖的结果由作者明确列出。`paper_values.py` 根据指定标记把已验证的指标填入另存的正文或表格草稿。它不会改动原文或自动识别未标记数字。
+
+24 组工况替换均能更新数据并保留脚本模拟的 6 pt 横轴标题位移。24 次刻意改错指标均被拦下。该测试尚未覆盖真实作者在不同版本 Office 中的全部操作。

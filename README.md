@@ -64,6 +64,14 @@ Start a new session, attach your pin list, sketch or data and invoke `$figfet`. 
 
 The two load cases share an input polarity. [Swapping the inputs](research/figures/polarity.pdf) leaves gain unchanged and shifts phase by 180°. Explore the [replayable studies](research/README.md) or [change the LO and reference resistor](skills/figfet/references/adapt.md).
 
+## Revise a figure after a new run
+
+> Keep my label positions, use the new load sweep and update the unity crossing in the table.
+
+[Find controlled comparisons](skills/figfet/references/revisions.md#select-compatible-records) · [Carry a plot edit forward](skills/figfet/references/revisions.md#update-a-plotted-run) · [Check a schematic revision](skills/figfet/references/circuit_review.md) · [Bind a table entry](skills/figfet/references/revisions.md#bind-a-repeated-number-to-its-source)
+
+The [revision experiment](research/README.md#revision-test) compares keeping the previous figure, rebuilding from scratch and transferring local annotation edits. Every new run gets its own folder.
+
 ## One prompt, three layouts
 
 > Use $figfet to plot my ADC data across two columns. Make the spur that limits SFDR easy to find. Keep the dynamic performance, DNL and INL. Show three options.

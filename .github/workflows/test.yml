@@ -36,5 +36,14 @@ jobs:
           python research/evaluate.py build/data build/trials --render
           python skills/figfet/scripts/netlist.py research/circuits/sha.cir build/sha.json --draw build/sha.pptx
           python skills/figfet/scripts/netlist.py research/circuits/sha.cir build/check.json --verify build/sha.pptx
+      - name: Verify revision against a new load and inspect the other controls
+        run: |
+          . .venv/bin/activate
+          S=skills/figfet/scripts
+          T=research/transfer
+          python "$S/plan.py" "$T/nominal.json" "$T/loaded.json" "$T/reversed.json" --factor load_f
+          python "$S/publish.py" "$T/nominal.json" build/nominal --width transactions
+          python "$S/revise.py" build/nominal "$T/loaded.json" --out build/loaded --render
+          python "$S/revise.py" build/loaded "$T/loaded.json"
       - name: Check the standalone skill package
         run: python3 tools/package_skill.py

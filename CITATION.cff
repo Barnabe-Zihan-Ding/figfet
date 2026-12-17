@@ -6,7 +6,7 @@ authors:
   - name: "FigFET contributors"
 repository-code: "https://github.com/Barnabe-Zihan-Ding/figfet"
 license: MIT
-version: "2.3.0"
+version: "2.4.0"
 keywords:
   - integrated circuits
   - scientific illustration

@@ -275,6 +275,13 @@ class Record:
 def analyze(path, cfg):
     cfg = dict(cfg)
     table, h = read_table(path, cfg.get("sha256"))
+    if not isinstance(cfg.get("conditions", {}), dict):
+        raise ValueError("conditions must be a JSON object")
+    if not isinstance(cfg.get("units"), dict):
+        raise ValueError("units must be a JSON object")
+    if cfg.get("event") and cfg["analysis"] != "transient":
+        raise ValueError("event requires a transient record")
+    json.dumps(cfg, allow_nan=False)
     x, y = (column(table, cfg[k]) for k in ("x", "y"))
     if any(b <= a for a, b in zip(x, x[1:])):
         raise ValueError(
@@ -550,6 +557,11 @@ def analyze(path, cfg):
     else:
         raise ValueError(f"unknown analysis {mode}")
     for panel in panels:
+        if any(
+            not isinstance(v, str) or not v.strip()
+            for v in (panel.xlabel, panel.ylabel, panel.xu, panel.yu)
+        ):
+            raise ValueError("provide an English quantity and a unit on each axis")
         for word in (panel.xlabel, panel.ylabel, panel.xu, panel.yu, cfg["source"]):
             require_english(word)
         if not all(math.isfinite(v) for v in panel.x + panel.y):
