@@ -24,6 +24,19 @@ When the author describes a circuit, a phenomenon or a desired explanation in th
 - If the user requests a figure, make it. Use the examples as building blocks. Adapt the topology, polarity, events, labels and meaningful details even if this requires a new generator. If they ask which figures to include, make recommendations tied to their claims without silently editing the manuscript.
 - Before delivery, compare the actual drawing against the request. Confirm the right nodes, event signs, excluded elements, units, evidence level and physical width. In particular, an illustrative pulse cannot support an absolute performance claim.
 
+## Use the approved device sizes
+
+Before layout read [the placed dimensions](references/style.md#device-sizes) and import the corresponding primitives from `scripts/symbols.py`. This applies to new work, netlists and redraws. Use the same library for a small inset and for the main schematic. Preserve device names, orientation, terminal anchors, stroke weights and proportions. Fit the surrounding layout to the symbol. Never flatten a triangle, shrink a source, detach a polarity mark or squeeze a repeated channel to fill a gap. If the author has supplied a different device convention, follow that convention consistently and disclose the exception. For a missing symbol, obtain a device reference before drawing it.
+
+Check the actual slide with `print_audit.py` at its placement width and inspect the PDF. Fix a mismatch in the generator. Keep the masters and tolerances fixed. A sense amplifier uses `amp` with the same 34 × 36 pt outline and ±9 pt input offsets as the OTA. Independent sources use `source` at Ø20 pt. Controlled sources use its 20 × 20 pt diamond. Draw current arrows down unless the circuit requires a different direction.
+
+## Give each figure one job
+
+- **System or circuit.** Show the implementation, physical branches, decision points and feedback paths. Keep local waveform cues only where they explain a node. For a dense implementation, see [the two-phase example](references/briefs.md#draw-a-complete-system).
+- **Small-signal model.** Give the linearized circuit its own figure. Keep the bias point, port names and signs consistent with the implementation. Include only the terms needed for the specific derivation.
+- **Performance.** Use a separate figure with calibrated axes. Put each line or marker sample **and its matching text inside the plot box**. Reserve empty space clear of curves, markers, leaders and numerical annotations. Keep tick labels, axis titles and panel letters outside.
+- Draw the requested views only. For a paper, deliver separate editable files with independent crops. Restart lettering at (a) for each multi-panel figure and omit it for a single view. Combine across these roles when the author asks. A montage for review may accompany the independent files. Gallery layouts do not override this default.
+
 ## Use the author's files
 
 - With **unknown plot intent**, inspect the files first. Use [36 engineering questions](references/questions.md) to propose the smallest useful set of panels and say what would need another run. Distinguish a single observation, a matched change and coverage over a sweep. Calculate from every valid sample. Keep incomplete runs visible in the record.

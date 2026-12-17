@@ -54,26 +54,36 @@ Start a new session, attach your pin list, sketch or data and invoke `$figfet`. 
 
 ## Bring your own circuit or data
 
-> Use $figfet to draw my folded-cascode OTA and show why the unity-gain frequency falls as I increase the load. Put the circuit and the simulation results in one two-column figure.
+### System implementation
 
-[![A folded-cascode OTA with its output model, simulated gain and phase, and a 17-point sweep of load capacitance](research/figures/folded.png)](research/figures/folded.pdf)
+> Use $figfet to draw my two-phase buck for a double column. Trace each current-sense path back to its PWM latch and show how the two phases share the voltage loop.
 
-[Edit the figure](research/figures/folded.pptx) · [Vector PDF](research/figures/folded.pdf) · [SPICE netlist](research/transfer/folded.cir) · [Sweep data](research/transfer/sweep.csv) · [Reproduce it](research/transfer/README.md#build-the-paper-figure)
+[![Two interleaved synchronous buck phases with bootstrap drivers, inductor DCR sensing in blue and an outer voltage loop](research/figures/current_mode.png)](research/figures/current_mode.pdf)
 
-The red and blue markers trace the same two loads through all three plots. Increasing the load from 2 to 8 pF lowers the simulated unity-gain frequency from **19.22 to 4.835 MHz**. The other 15 loads show how closely the first-order model follows the circuit.
+[Edit the circuit](research/figures/current_mode.pptx) · [Vector PDF](research/figures/current_mode.pdf) · [Follow the loops](research/README.md#trace-a-two-phase-converter) · [Drawing source](skills/figfet/scripts/current_mode.py)
+
+### Simulation results
+
+> My OTA has a different load in each AC run. Plot gain and phase, then check how closely the unity crossings follow the output-pole estimate.
+
+[![Simulated gain, phase and unity frequency of a folded-cascode OTA with a 17-point capacitive load sweep](research/figures/folded_results.png)](research/figures/folded_results.pdf)
+
+[Edit the plots](research/figures/folded_results.pptx) · [OTA schematic](research/figures/folded_circuit.pdf) · [Small-signal model](research/figures/folded_model.pdf) · [SPICE netlist](research/transfer/folded.cir) · [Reproduce all three](research/transfer/README.md#build-the-paper-figure)
+
+The same red and blue markers follow the 2 and 8 pF loads across all three panels. The simulated unity-gain frequency drops from **19.22 to 4.835 MHz**. The circuit, model and plots each have their own editable file.
 
 <details>
 <summary><strong>Time-domain example</strong> · Differential track-and-hold, acquisition and hold error</summary>
 
-> Keep both sampling paths visible. Show the sampling edge, settling to within 1 mV and the error after the switch opens.
+> Mark the sampling edge, settling to within 1 mV and the error after the switch opens.
 
-[![Two complementary switches and matched buffers with simulated differential voltages, acquisition and the hold transition](research/figures/sha_plate.png)](research/figures/sha_plate.pdf)
+[![Input, held and buffered voltages with a settling interval and the differential hold error](research/figures/sha_results.png)](research/figures/sha_results.pdf)
 
-[Editable slide](research/figures/sha_plate.pptx) · [Vector PDF](research/figures/sha_plate.pdf) · [SPICE netlist](research/circuits/sha.cir) · [Replay the transient](research/README.md#replay)
+[Edit the plots](research/figures/sha_results.pptx) · [Edit the circuit](research/figures/sha_circuit.pptx) · [SPICE netlist](research/circuits/sha.cir) · [Replay the transient](research/README.md#replay)
 
 </details>
 
-[Supported netlists](skills/figfet/references/netlist.md) · [36 figure questions](skills/figfet/references/questions.md) · [Plot from CSV](skills/figfet/references/measurements.md) · [Check input polarity](research/README.md#test-a-plausible-error)
+[Download the six paper figures](https://github.com/Barnabe-Zihan-Ding/figfet/releases/latest/download/FigFET-Paper-Examples.zip) · [Supported netlists](skills/figfet/references/netlist.md) · [36 figure questions](skills/figfet/references/questions.md) · [Plot from CSV](skills/figfet/references/measurements.md) · [Check input polarity](research/README.md#test-a-plausible-error)
 
 ## Redraw an existing schematic
 

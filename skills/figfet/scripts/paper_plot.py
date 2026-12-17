@@ -3,8 +3,9 @@
 import math
 from pptx.enum.dml import MSO_LINE_DASH_STYLE
 from pptx.enum.text import PP_ALIGN
+from pptx.enum.shapes import MSO_SHAPE
 from colors import BLUE, RED, INK, GRID, WHITE, ORANGE
-from symbols import canvas, group, label, line, path, circle, dashed
+from symbols import canvas, group, label, line, path, circle, dashed, rgb, unit
 
 WIDTHS = {"single": 252, "double": 504, "transactions": 7.16 * 72}
 PREFIX = {
@@ -122,6 +123,94 @@ def place(g, ident, x, y, s, width, align=PP_ALIGN.CENTER, c=INK, size=7.65):
     return q
 
 
+def _text_span(text):
+    """Allow for Arial Bold advances at 7.65 pt without a font dependency."""
+    widths = {
+        " ": 0.28,
+        "i": 0.28,
+        "l": 0.28,
+        ".": 0.28,
+        "(": 0.34,
+        ")": 0.34,
+        "t": 0.34,
+        "r": 0.40,
+        "f": 0.34,
+        "W": 0.95,
+        "m": 0.90,
+        "M": 0.84,
+        "w": 0.79,
+    }
+    return 3 + 7.65 * sum(
+        widths.get(c, 0.58 if c.isdigit() else 0.63 if c.islower() else 0.8)
+        for c in text
+    )
+
+
+def _free_slot(frame, width, height, segments):
+    """Find a clean legend rectangle, testing whole strokes including steep edges."""
+    left, top, right, bottom = frame
+    # Clip each segment to a candidate horizontal span, including clearance for
+    # markers and guides. Search the complementary vertical intervals.
+    for fraction in (1, 0, 0.5, 0.75, 0.25):
+        x = left + 3 + (right - left - width - 6) * fraction
+        spans = []
+        for (a, b), (c, d) in segments:
+            if a > c:
+                a, b, c, d = c, d, a, b
+            if c < x - 3 or a > x + width + 3:
+                continue
+            if c > a:
+                slope = (d - b) / (c - a)
+                b, d = (
+                    b + slope * max(0, x - 3 - a),
+                    d - slope * max(0, c - x - width - 3),
+                )
+            spans.append((min(b, d) - 3, max(b, d) + 3))
+        cursor = top + 3
+        gaps = []
+        for lo, hi in sorted(spans) + [(bottom - 3, bottom)]:
+            if lo - cursor >= height:
+                gaps.append((cursor, lo))
+            cursor = max(cursor, hi)
+        for lo, hi in gaps:
+            if lo == top + 3:
+                return x, lo
+            if hi == bottom - 3:
+                return x, hi - height
+        if gaps:
+            lo, hi = max(gaps, key=lambda gap: gap[1] - gap[0])
+            return x, (lo + hi - height) / 2
+    return None
+
+
+def _legend_layout(frame, labels, segments):
+    """Prefer stacked rows. If dense, grow the y domain for a clear in-frame key."""
+    left, top, right, bottom = frame
+    paired = len(labels) == 2
+    widths = [_text_span(t) + (18 if paired else 0) for t in labels]
+    padding = 5
+    if max(widths) + 2 * padding > right - left - 6:
+        raise ValueError("shorten legend key or use a wider panel")
+    layouts = [(max(widths), 13 * len(labels), [0] * len(labels))]
+    if paired and sum(widths) + 12 + 2 * padding <= right - left - 6:
+        layouts.append((sum(widths) + 12, 13, [0, widths[0] + 12]))
+    for width, height, offsets in layouts:
+        w, h = width + 2 * padding, height + 4
+        origin = _free_slot(frame, w, h, segments)
+        if origin:
+            break
+    extra = 0
+    if not origin:
+        origin = ((left + right - w) / 2, top + 3)
+        extra = h + 7
+    x, y = origin
+    rows = [
+        (x + padding + dx, y + 8.5 + (0 if dx else 13 * i), widths[i])
+        for i, dx in enumerate(offsets)
+    ]
+    return (x, y, w, h), rows, extra
+
+
 def draw_panel(parent, records, index, x0, y0, width, height, letter, keys):
     data = [r.panels[index] for r in records]
     p = data[0]
@@ -134,7 +223,7 @@ def draw_panel(parent, records, index, x0, y0, width, height, letter, keys):
         tol = records[0].config["tolerance"]
         yy.extend([-tol, tol])
     left, right = x0 + 33, x0 + width - 13
-    top, bottom = y0 + (33 if double else 20), y0 + height - 31
+    top, bottom = y0 + 20, y0 + height - 31
     xs, xu = engineering(max(map(abs, xx)), p.xu)
     ys, yu = engineering(max(map(abs, yy)), p.yu)
     # Log ticks use Hz with SI prefixes at the tick, never on both axis and tick.
@@ -172,32 +261,53 @@ def draw_panel(parent, records, index, x0, y0, width, height, letter, keys):
     if len(name) > 30 or len(p.xlabel) > 32:
         raise ValueError("shorten the axis title")
     place(g, "quantity", left + 65, top - 11, name, 130, PP_ALIGN.LEFT, size=8.2)
+    trigger = (
+        index == 0 and len(records[0].panels) > 1 and records[0].config.get("trigger")
+    )
+    colors = [RED, BLUE] if double else [ORANGE if trigger else BLUE]
+    notes = [summary(d, r.metrics) for d, r in zip(data, records)]
     if double:
-        for i, (text, col) in enumerate(zip(keys, (RED, BLUE))):
-            start = left + (right - left) / 2 * i
-            item = summary(data[i], records[i].metrics)
-            if p.highlight in ("unity_hz", "phase_unity_deg"):
-                item = item.replace("Unity at ", "").replace("At unity ", "")
-            if len(text) + len(item) < 17:
-                text += "  (" + item + ")"
-            mark = line(
-                g, (start, y0 + 8), (start + 14, y0 + 8), col, 1.1, "Legend " + str(i)
-            )
-            if i == 0:
-                mark.line.dash_style = MSO_LINE_DASH_STYLE.DASH
-            place(g, "key." + str(i), start + 61, y0 + 8, text, 86, PP_ALIGN.LEFT)
-    else:
-        metric = summary(p, records[0].metrics)
-        if (len(name) * 4.45 + len(metric) * 4.5 + 4) > right - left:
-            raise ValueError("shorten label for selected column width")
-        ink = (
-            ORANGE
-            if index == 0
-            and len(records[0].panels) > 1
-            and records[0].config.get("trigger")
-            else BLUE
-        )
-        place(g, "metric", right - 45, top - 11, metric, 90, PP_ALIGN.RIGHT, ink)
+        notes = [f"{key}  ({note})" for key, note in zip(keys, notes)]
+    # Retain data coordinates until the y range is final. The same simplified
+    # paths and guide endpoints drive both clearance testing and native export.
+    curves = [simplify([(X(x), y) for x, y in zip(d.x, d.y)]) for d in data]
+    guides = []
+    markers = []
+    if p.kind == "band":
+        for value in (-tol, tol):
+            guides.append(((left, value), (right, value), RED, 0.65))
+        if not double and records[0].metrics["settling_s"] is not None:
+            xx0 = X(records[0].config["start"] + records[0].metrics["settling_s"])
+            guides.append(((xx0, hi * ys), (xx0, lo * ys), INK, 0.55))
+    for i, (d, record, col) in enumerate(zip(data, records, colors)):
+        if len(d.x) <= 24 and p.kind != "step":
+            for j, (px, y) in enumerate(curves[i]):
+                markers.append((px, y, 1.65, col, f"sample.{i}.{j}"))
+        if not double and p.highlight == "undershoot_v":
+            py = min(d.y)
+            px = X(d.x[d.y.index(py)])
+            guides.append(((px, d.y[0]), (px, py), INK, 0.55))
+            markers.append((px, py, 1.9, BLUE, "Minimum"))
+        if not double and p.highlight == "average_v":
+            py = record.metrics["average_v"]
+            guides.append(((left, py), (right, py), INK, 0.55))
+        if d.highlight in ("unity_hz", "phase_unity_deg"):
+            xx0 = X(record.metrics["unity_hz"])
+            py = 0 if d.highlight == "unity_hz" else record.metrics["phase_unity_deg"]
+            guides.append(((xx0, lo * ys), (xx0, py), INK, 0.55))
+            markers.append((xx0, py, 1.95, col, "Crossover"))
+        if not double and p.highlight == "sfdr_db":
+            j = d.x.index(record.metrics["spur_hz"])
+            markers.append((X(d.x[j]), d.y[j], 2, RED, "Limiting spur"))
+    segments = []
+    for curve in curves:
+        pts = [(x, Y(y)) for x, y in curve]
+        segments.extend(zip(pts, pts[1:]))
+    segments.extend(((x, Y(y)), (u, Y(v))) for (x, y), (u, v), *_ in guides)
+    segments.extend(((x, Y(y)), (x, Y(y))) for x, y, *_ in markers)
+    area, rows, extra = _legend_layout((left, top, right, bottom), notes, segments)
+    if extra:
+        hi += (hi - lo) * extra / (bottom - top - extra)
     place(g, "axis", (left + right) / 2, bottom + 22, p.xlabel + " (" + xu + ")", 185)
     labels = [xt(t) for t in ticks]
     if len(set(labels)) != len(ticks) or any(len(s) > 6 for s in labels):
@@ -215,9 +325,33 @@ def draw_panel(parent, records, index, x0, y0, width, height, letter, keys):
         if top + 0.1 < py < bottom - 0.1:
             line(g, (left, py), (right, py), GRID, 0.38, "Grid")
         place(g, f"y.{i}", left - 18, py, text, 27, PP_ALIGN.RIGHT, size=7.1)
-    if p.kind == "band":
-        for value in (-tol, tol):
-            dashed(g, (left, Y(value)), (right, Y(value)), RED, 0.65)
+    # Interrupt only grid lines. All measured strokes paint above the clear area.
+    blank = g.add_shape(MSO_SHAPE.RECTANGLE, *map(unit, area))
+    blank.name = "Legend area"
+    blank.shadow.inherit = False
+    for effect in blank._element.xpath("./p:style/a:effectRef"):
+        effect.set("idx", "0")
+    blank.fill.solid()
+    blank.fill.fore_color.rgb = rgb(WHITE)
+    blank.line.fill.background()
+    for i, ((x, y, span), text, col) in enumerate(zip(rows, notes, colors)):
+        if double:
+            mark = line(g, (x, y), (x + 14, y), col, 1.06, f"Legend {i}")
+            if not i:
+                mark.line.dash_style = MSO_LINE_DASH_STYLE.DASH
+            place(
+                g,
+                f"key.{i}",
+                x + 18 + (span - 18) / 2,
+                y,
+                text,
+                span - 18,
+                PP_ALIGN.LEFT,
+            )
+        else:
+            place(g, "metric", x + span / 2, y, text, span, PP_ALIGN.CENTER, col)
+    for (x, y), (u0, y1), col, weight in guides:
+        dashed(g, (x, Y(y)), (u0, Y(y1)), col, weight)
     path(
         g,
         [(left, top), (right, top), (right, bottom), (left, bottom), (left, top)],
@@ -225,54 +359,18 @@ def draw_panel(parent, records, index, x0, y0, width, height, letter, keys):
         0.75,
         "Frame",
     )
-    for i, d in enumerate(data):
-        col = RED if double and i == 0 else BLUE
-        if (
-            not double
-            and index == 0
-            and len(records[0].panels) > 1
-            and records[0].config.get("trigger")
-        ):
-            col = ORANGE
-        points = [(X(x), Y(y)) for x, y in zip(d.x, d.y)]
+    for i, (curve, col) in enumerate(zip(curves, colors)):
+        points = [(x, Y(y)) for x, y in curve]
         if not all(
             left - 0.001 <= px <= right + 0.001 and top - 0.001 <= py <= bottom + 0.001
             for px, py in points
         ):
             raise ValueError("sample outside the plotted area")
-        small = simplify(points)
-        trace = path(g, small, col, 1.06, "trace." + str(i))
+        trace = path(g, points, col, 1.06, "trace." + str(i))
         if double and not i:
             trace.line.dash_style = MSO_LINE_DASH_STYLE.DASH
-        if len(points) <= 24 and p.kind != "step":
-            for j, (px, py) in enumerate(points):
-                circle(g, px, py, 1.65, WHITE, col, f"sample.{i}.{j}")
-        if not double and p.highlight == "undershoot_v":
-            px, py = points[d.y.index(min(d.y))]
-            dashed(g, (px, Y(d.y[0])), (px, py), INK, 0.55)
-            circle(g, px, py, 1.9, WHITE, BLUE, "Minimum")
-        if not double and p.highlight == "average_v":
-            py = Y(records[i].metrics["average_v"])
-            dashed(g, (left, py), (right, py), INK, 0.55)
-        if d.highlight in ("unity_hz", "phase_unity_deg"):
-            xx0 = X(records[i].metrics["unity_hz"])
-            py = Y(
-                0
-                if d.highlight == "unity_hz"
-                else records[i].metrics["phase_unity_deg"]
-            )
-            dashed(g, (xx0, bottom), (xx0, py), INK, 0.55)
-            circle(g, xx0, py, 1.95, WHITE, col, "Crossover")
-        if (
-            not double
-            and p.kind == "band"
-            and records[i].metrics["settling_s"] is not None
-        ):
-            xx0 = X(records[i].config["start"] + records[i].metrics["settling_s"])
-            dashed(g, (xx0, top), (xx0, bottom), INK, 0.55)
-        if not double and p.highlight == "sfdr_db":
-            px, py = points[d.x.index(records[i].metrics["spur_hz"])]
-            circle(g, px, py, 2, WHITE, RED, "Limiting spur")
+    for x, y, radius, col, role in markers:
+        circle(g, x, Y(y), radius, WHITE, col, role)
 
 
 def chart(records, width="single", keys=None, only=None):

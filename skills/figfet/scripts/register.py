@@ -30,6 +30,7 @@ from symbols import (
     finish_deck,
     group,
     label,
+    logic_driver,
     line,
     path,
     route,
@@ -105,8 +106,7 @@ def _expanded(g):
 
 def _inverter(g, x, y):
     q = group(g, "CMOS inverter")
-    path(q, [(x, y - 11), (x + 19, y), (x, y + 11), (x, y - 11)], INK, 1.22, "Inverter")
-    circle(q, x + 21.5, y, 2.5, WHITE, INK, "Output inversion")
+    logic_driver(q, x, y, invert=True)
 
 
 def _switch(g, x, y, low, feedback):

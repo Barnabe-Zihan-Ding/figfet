@@ -14,13 +14,25 @@ The three plotting inputs contain no reference answers. For the first input use 
 
 ## Build the paper figure
 
-[![Folded-cascode input pair and current mirrors alongside the output model and simulated load dependence](../figures/folded.png)](../figures/folded.pdf)
+The default build creates three independent figures. The optional `--overview` flag also exports a [review sheet](../figures/folded.pdf) with continuous panel letters.
 
-[Native PowerPoint](../figures/folded.pptx) · [Vector PDF](../figures/folded.pdf) · [Reviewed layout and plot generator](showcase.py) · [17-point sweep](sweep.csv)
+[![Folded-cascode amplifier, replica bias and output load](../figures/folded_circuit.png)](../figures/folded_circuit.pdf)
 
-In (a), the orange arrows show conventional branch current directions. The two small sinusoids indicate opposite input phases. The drawing uses a reviewed placement map for this netlist, with the voltage sources represented by labeled terminals. The generator reads the native slide back against the terminal assignments from the deck.
+[Edit the circuit](../figures/folded_circuit.pptx) · [Vector PDF](../figures/folded_circuit.pdf) · [SPICE netlist](folded.cir)
 
-In (b), the control voltage is the positive input minus the negative input. The downward source carries $-G_m v_{id}$, so a positive input drives the output up. The estimate assumes that the external load dominates the output capacitance. In (c) and (d), each marker denotes the unity crossing of the corresponding gain curve. In (e), the circles come from 17 ngspice runs from 1 to 12 pF. The line uses the input transconductance at the DC operating point. Red and blue identify the 2 and 8 pF loads throughout.
+The orange arrows show conventional branch current directions. The small sinusoids indicate opposite input phases. The drawing uses a reviewed placement map for this netlist, with the voltage sources represented by labeled terminals. The generator reads the native slide back against the terminal assignments from the deck.
+
+<a href="../figures/folded_model.pdf"><img src="../figures/folded_model.png" width="420" alt="Small-signal controlled source in parallel with output resistance and the load"></a>
+
+[Edit the model](../figures/folded_model.pptx) · [Single-column PDF](../figures/folded_model.pdf)
+
+The control voltage is the positive input minus the negative input. The downward source carries $-G_m v_{id}$, so a positive input drives the output up. The estimate assumes that the external load dominates the output capacitance.
+
+[![Simulated gain, phase and load dependence](../figures/folded_results.png)](../figures/folded_results.pdf)
+
+[Edit the plots](../figures/folded_results.pptx) · [Vector PDF](../figures/folded_results.pdf) · [Figure generator](showcase.py) · [17-point sweep](sweep.csv)
+
+In (a) and (b), each marker denotes the unity crossing of the corresponding gain curve. In (c), the circles come from 17 ngspice runs from 1 to 12 pF. The line uses the input transconductance at the DC operating point. Red and blue identify the 2 and 8 pF loads throughout.
 
 Run the first command for the committed CSV files. For a new simulation, run the last two commands instead. These commands use a fresh output directory and leave the reference records intact.
 

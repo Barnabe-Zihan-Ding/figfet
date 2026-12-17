@@ -1,8 +1,13 @@
-"""Make one double-column plate from FigFET's public SHA netlist and its 3 pF run.
+"""Build a schematic and a separate transient figure. Use --only plate for a review sheet.
 
 From the FigFET repository root:
     python research/circuits/run.py build/data
     python research/sha_plate.py build/data build/sha_plate --render
+
+To build just the schematic, no transient records are needed:
+    python research/sha_plate.py build/sha_plate --only circuit --render
+To build just the three plots:
+    python research/sha_plate.py build/data build/sha_plate --only results --render
 """
 
 # ruff: noqa: E402
@@ -17,8 +22,10 @@ if not (ROOT / "skills/figfet/scripts/netlist.py").is_file():
 sys.path.insert(0, str(ROOT / "skills/figfet/scripts"))
 
 from pptx.enum.dml import MSO_LINE_DASH_STYLE
+from pptx.util import Pt
 from symbols import (
     BLUE,
+    canvas,
     RED,
     INK,
     GREY,
@@ -88,7 +95,7 @@ def source(folder):
     return spec, [s * 1e9 for s in t], vin, vout, vh, clock, result
 
 
-def schematic(spec):
+def schematic(spec, height=376):
     v = automatic(spec["instances"])
     v.update(highlight=["outp", "outn"], contrast=["inp", "inm"])
     # Keep device footprints at full size. Use less vertical space in the diode and bias columns.
@@ -126,11 +133,11 @@ def schematic(spec):
         for p in route:
             if not isinstance(p, str):
                 p[1] = yy(p[1])
-    v["size"] = [504, 365]
+    v["size"] = [504, height]
     return draw(spec, v)
 
 
-def stages(g, t, clock):
+def stages(g, t, clock, letter):
     q = group(g, "Clock and signal directions")
     # The two ideal drive pulses in the deck are complementary over this window.
     for i in range(2):
@@ -151,7 +158,8 @@ def stages(g, t, clock):
         path(q, pts, RED, 1.05, "Input edge")
         annotate(q, (x + s * 90, 27), (x + s * 124, 27), "signal", INK)
     label(q, 280, 132, "10 µA", size=7.1)
-    label(q, 252, 247, "(a)")
+    if letter:
+        label(q, 252, 247, "(a)")
 
 
 def dashed(g, p, q, color=GREY, width=0.5):
@@ -160,7 +168,7 @@ def dashed(g, p, q, color=GREY, width=0.5):
 
 
 def plot(g, x0, x1, xlim, ylim, xticks, yticks, heading, panel):
-    y0, y1 = 270, 339
+    y0, y1 = 17, 86
 
     def x(t):
         return x0 + (t - xlim[0]) * (x1 - x0) / (xlim[1] - xlim[0])
@@ -168,7 +176,7 @@ def plot(g, x0, x1, xlim, ylim, xticks, yticks, heading, panel):
     def y(v):
         return y1 - (v - ylim[0]) * (y1 - y0) / (ylim[1] - ylim[0])
 
-    label(g, (x0 + x1) / 2, 260, heading)
+    label(g, (x0 + x1) / 2, 7, heading)
     for tick in xticks:
         if xlim[0] < tick < xlim[1]:
             dashed(g, (x(tick), y0), (x(tick), y1), GRID, 0.42)
@@ -180,7 +188,8 @@ def plot(g, x0, x1, xlim, ylim, xticks, yticks, heading, panel):
         line(g, (x0 - 2, y(tick)), (x0, y(tick)), INK, 0.65, "Tick")
         label(g, x0 - 11, y(tick), f"{tick:g}".replace("-", "−"), size=7.1)
     path(g, [(x0, y0), (x1, y0), (x1, y1), (x0, y1), (x0, y0)], INK, 0.76, "Axis frame")
-    label(g, (x0 + x1) / 2, 357, "(" + panel + ")   Time (ns)")
+    label(g, (x0 + x1) / 2, 104, "Time (ns)")
+    label(g, (x0 + x1) / 2, 115, f"({panel})")
     return x, y
 
 
@@ -191,8 +200,15 @@ def trace(g, t, values, span, x, y, c, name, dash=False):
         p.line.dash_style = MSO_LINE_DASH_STYLE.DASH
 
 
-def panels(g, t, vin, vout, vh, summary):
-    q = group(g, "(b) Full differential transient")
+def key(g, x, y, content, color, dashed_line=False, offset=23):
+    item = line(g, (x, y), (x + 13, y), color, 0.94 if dashed_line else 1.1, "Legend sample")
+    if dashed_line:
+        item.line.dash_style = MSO_LINE_DASH_STYLE.DASH
+    label(g, x + offset, y, content, color)
+
+
+def panels(g, t, vin, vout, vh, summary, letters):
+    q = group(g, f"({letters[0]}) Full differential transient")
     x, y = plot(
         q,
         25,
@@ -202,19 +218,17 @@ def panels(g, t, vin, vout, vh, summary):
         [0, 150, 300, 450, 600],
         [-0.3, 0, 0.3],
         "Differential voltage (V)",
-        "b",
+        letters[0],
     )
-    dashed(q, (x(400), 270), (x(400), 339), GREY, 0.75)
+    dashed(q, (x(400), y(0.4)), (x(400), y(-0.4)), GREY, 0.75)
     trace(q, t, vout, (0, 600), x, y, BLUE, "Output")
     trace(q, t, vin, (0, 600), x, y, RED, "Input", True)
     label(q, x(221), y(0.13), "Track")
     label(q, x(525), y(0.13), "Hold")
-    label(q, x(157), y(-0.095), sub("V", "O"), BLUE)
-    annotate(q, (x(133), y(-0.07)), (x(39), y(-0.02)), "leader", BLUE)
-    label(q, x(499), y(-0.12), sub("V", "IN"), RED)
-    annotate(q, (x(539), y(-0.15)), (x(560), y(-0.28)), "leader", RED)
+    key(q, x(138), y(-0.092), sub("V", "IN"), RED, True)
+    key(q, x(138), y(-0.232), sub("V", "O"), BLUE)
 
-    q = group(g, "(c) Track acquisition")
+    q = group(g, f"({letters[1]}) Track acquisition")
     x, y = plot(
         q,
         195,
@@ -223,8 +237,8 @@ def panels(g, t, vin, vout, vh, summary):
         (-0.4, 0.4),
         [0, 30, 60, 90, 120],
         [-0.3, 0, 0.3],
-        "Acquisition (V)",
-        "c",
+        "Differential voltage (V)",
+        letters[1],
     )
     trace(q, t, vout, (0, 120), x, y, BLUE, "Output")
     trace(q, t, vh, (0, 120), x, y, INK, "Held voltage")
@@ -232,15 +246,16 @@ def panels(g, t, vin, vout, vh, summary):
     end = 20 + summary["settling_s"] * 1e9
     for s in [20, end]:
         dashed(q, (x(s), y(-0.35)), (x(s), y(0.24) if s == end else y(-0.29)))
-    annotate(q, (x(20), y(-0.25)), (x(end), y(-0.25)), "dimension")
-    label(q, x(58), y(-0.15), sub("t", "s") + [(f" = {end - 20:.1f} ns", False)])
-    label(q, x(96), y(0.03), "±1 mV", BLUE)
-    annotate(q, (x(93), y(0.075)), (x(81), y(0.27)), "leader", BLUE)
-    label(q, x(9), y(0.19), sub("V", "H"))
-    annotate(q, (x(13), y(0.15)), (x(24), y(0.077)), "leader")
+    annotate(q, (x(20), y(-0.35)), (x(end), y(-0.35)), "dimension")
+    label(q, x(58), y(-0.21), sub("t", "s") + [(f" = {end - 20:.1f} ns", False)])
+    label(q, x(64), y(0.055), "±1 mV", BLUE)
+    annotate(q, (x(68), y(0.115)), (x(79), y(0.27)), "leader", BLUE)
+    key(q, x(87), y(0.155), sub("V", "IN"), RED, True)
+    key(q, x(87), y(0.006), sub("V", "H"), INK)
+    key(q, x(87), y(-0.143), sub("V", "O"), BLUE)
     circle(q, x(end), y(vout[round(end * 2)]), 1.45, WHITE, BLUE, "Settle point")
 
-    q = group(g, "(d) Capture edge")
+    q = group(g, f"({letters[2]}) Capture edge")
     x, y = plot(
         q,
         365,
@@ -250,56 +265,104 @@ def panels(g, t, vin, vout, vh, summary):
         [390, 405, 420, 435, 450],
         [0, 0.5, 1, 1.5],
         "Hold error (mV)",
-        "d",
+        letters[2],
     )
     trace(q, t, [(v - 0.3) * 1e3 for v in vout], (390, 450), x, y, BLUE, "Output error")
     trace(q, t, [(v - 0.3) * 1e3 for v in vh], (390, 450), x, y, INK, "Hold node error", True)
-    label(q, x(408), y(1.56), sub("V", "H") + [(" − 0.3 V", False)])
-    label(q, x(432), y(0.53), sub("V", "O") + [(" − 0.3 V", False)], BLUE)
-    annotate(q, (x(422), y(0.59)), (x(414), y(1.1)), "leader", BLUE)
-    label(q, x(438), y(1.57), f"{summary['hold_error_at_450ns_v'] * 1000:.3f} mV", BLUE)
+    key(q, x(419), y(0.63), sub("V", "H") + [(" − 0.3 V", False)], INK, True, 37)
+    key(q, x(419), y(0.25), sub("V", "O") + [(" − 0.3 V", False)], BLUE, False, 37)
+    label(q, x(432), y(1.61), f"{summary['hold_error_at_450ns_v'] * 1000:.3f} mV", BLUE)
+    annotate(q, (x(442), y(1.57)), (x(449), y(1.327)), "leader", BLUE)
     circle(q, x(450), y((vout[900] - 0.3) * 1000), 1.4, WHITE, BLUE, "Readout")
 
 
-def build(data, out, render=False):
-    spec, t, vin, vout, vh, clock, summary = source(data)
-    prs, pinmap = schematic(spec)
-    slide = prs.slides[0].shapes
-    layer = group(slide, "Timing and simulation")
-    stages(layer, t, clock)
-    panels(layer, t, vin, vout, vh, summary)
+def place(layer, top=0):
+    """Convert newly drawn 2x editing primitives to actual print points."""
     for obj in _leaves(layer):
         for k in ("left", "top", "width", "height"):
             setattr(obj, k, round(getattr(obj, k) / 2))
+        obj.top += Pt(top)
         for query, field in ((".//a:rPr[@sz]", "sz"), ("./p:spPr/a:ln[@w]", "w")):
             for el in obj._element.xpath(query):
                 el.set(field, str(round(int(el.get(field)) / 2)))
-    _regroup(slide)
-    out.mkdir(exist_ok=True, parents=True)
-    f = out / "sha_plate.pptx"
+
+
+def write(prs, out, kind, pinmap, summary):
+    _regroup(prs.slides[0].shapes)
+    f = out / f"sha_{kind}.pptx"
     finish_deck(prs).save(f)
     size, marks = read_page(f)
-    _, errors = extract(marks, pinmap)
-    errors += issues(inspect(f), native=True, clean=True) + check_geometry(size, marks)[0]
+    errors = issues(inspect(f), native=True, clean=True) + check_geometry(size, marks)[0]
+    if size[0] != 504:
+        errors.append("expected a 504 pt double-column page")
+    info = {}
+    if pinmap is not None:
+        errors.extend(extract(marks, pinmap)[1])
+        info["circuit"] = pinmap
+    if summary is not None:
+        info["simulation"] = summary
     if errors:
         raise ValueError(errors)
-    (out / "sha_plate.json").write_text(
-        json.dumps(dict(circuit=pinmap, simulation=summary), indent=2) + "\n"
-    )
-    print(summary)
+    f.with_suffix(".json").write_text(json.dumps(info, indent=2) + "\n")
+    return f
+
+
+def build(data, out, render=False, only=None):
+    if only == "circuit":
+        # Draw the first transition of the ideal complementary drives from the pinned deck.
+        spec = read_netlist(ROOT / "research/circuits/sha.cir")
+        cards = {v["card"] for v in spec["instances"].values()}
+        if (
+            not {
+                "vtrack track 0 pulse(1.8 0 400n 1n 1n 650n 1250n)",
+                "vhold hold 0 pulse(0 1.8 400n 1n 1n 650n 1250n)",
+            }
+            <= cards
+        ):
+            raise ValueError("review the clock schedules against the new deck")
+        t = [index * 0.5 for index in range(1201)]
+        clock = [1.8 * max(0.0, min(1.0, 401 - time)) for time in t]
+    else:
+        if data is None:
+            raise ValueError("supply a directory with simulation records")
+        spec, t, vin, vout, vh, clock, summary = source(data)
+        print(summary)
+    out.mkdir(exist_ok=True, parents=True)
+    decks = []
+    for kind in [only] if only else ("circuit", "results"):
+        combined = kind == "plate"
+        if kind == "results":
+            prs, slide = canvas(123)
+            prs.slide_width, prs.slide_height = Pt(504), Pt(123)
+            pinmap = None
+        else:
+            prs, pinmap = schematic(spec, 376 if combined else 251)
+            slide = prs.slides[0].shapes
+            layer = group(slide, "Drive signals")
+            stages(layer, t, clock, combined)
+            place(layer)
+        if kind != "circuit":
+            layer = group(slide, "Transient simulation")
+            panels(layer, t, vin, vout, vh, summary, "bcd" if combined else "abc")
+            place(layer, 253 if combined else 0)
+        decks.append(write(prs, out, kind, pinmap, summary if kind != "circuit" else None))
     if render:
         from render import render as export
 
-        export(out, ["sha_plate"], width_px=2100, proof_px=1060, check=True)
-        proof = print_audit(f, 177.8, pdf=f.with_suffix(".pdf"))
-        if proof["errors"] or proof["warnings"]:
-            raise ValueError(proof)
+        export(out, [f.stem for f in decks], width_px=2100, proof_px=1060, check=True)
+        for f in decks:
+            proof = print_audit(f, 177.8, pdf=f.with_suffix(".pdf"))
+            if proof["errors"] or proof["warnings"]:
+                raise ValueError(proof)
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("data", type=Path)
+    p.add_argument("data", type=Path, nargs="?")
     p.add_argument("out", type=Path)
     p.add_argument("--render", action="store_true")
+    p.add_argument("--only", choices=("circuit", "results", "plate"))
     args = p.parse_args()
-    build(args.data, args.out, args.render)
+    if args.data is None and args.only != "circuit":
+        p.error("a simulation data directory is required unless using --only circuit")
+    build(args.data, args.out, args.render, args.only)

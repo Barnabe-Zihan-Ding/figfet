@@ -1,4 +1,4 @@
-"""Build the folded-cascode plate from the public netlist, two AC records and a load sweep."""
+"""Build separate OTA circuit, small-signal and AC figures. Optionally add a review plate."""
 
 # ruff: noqa: E402
 import argparse
@@ -9,6 +9,7 @@ import math
 from pathlib import Path
 import sys
 from pptx.enum.dml import MSO_LINE_DASH_STYLE
+from pptx.util import Pt
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "skills/figfet/scripts"))
@@ -20,17 +21,28 @@ from native_page import read_page
 from panels import _leaves, _regroup
 from print_audit import check_geometry, audit as print_audit
 from inspect_pptx import inspect, issues as native_issues
-from symbols import label, line, circle, path, group, sub, finish_deck, annotate
+from symbols import (
+    label,
+    line,
+    circle,
+    path,
+    group,
+    sub,
+    finish_deck,
+    annotate,
+    canvas,
+    dashed,
+)
 from verify_drawing import extract
 from replay import evaluate, PIN, require
 
 LOADS = [1, 1.25, 1.5, 1.75, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9, 10, 11, 12]
 
 
-def layout():
+def layout(size):
     # Positions and visible pin connections only. Electrical nets come from the SPICE cards.
     return dict(
-        size=[504, 201],
+        size=list(size),
         omit=["VDD", "VINP", "VINN"],
         devices={
             "IP": [21, 155],
@@ -49,7 +61,7 @@ def layout():
             "M8": [313, 139, -1],
             "M9": [133, 175, 1],
             "M10": [313, 175, -1],
-            "CL": [358, 154, "v"],
+            "CL": [365, 154, "v"],
         },
         offsets={
             "IP": [23, -6],
@@ -84,7 +96,7 @@ def layout():
             ["inn", 236, 77, 0, -12],
             ["out", 388, 110, -2, -11],
         ],
-        grounds=[[21, 188], [80, 188], [133, 188], [223, 124], [313, 188], [358, 188]],
+        grounds=[[21, 188], [80, 188], [133, 188], [223, 124], [313, 188], [365, 188]],
         tags=[["xl", 154, 47], ["xr", 292, 47]],
         routes=[
             ["M13.S", [21, 15]],
@@ -127,8 +139,8 @@ def layout():
             ["M9.S", [133, 188]],
             ["M10.S", [313, 188]],
             [[313, 110], [388, 110]],
-            [[358, 110], "CL.A"],
-            ["CL.B", [358, 188]],
+            [[365, 110], "CL.A"],
+            ["CL.B", [365, 188]],
         ],
     )
 
@@ -146,7 +158,8 @@ def sweep(folder):
 
 def inputs(folder, sweep_path):
     require(
-        hashlib.sha256((HERE / "folded.cir").read_bytes()).hexdigest() == PIN, "Unexpected deck"
+        hashlib.sha256((HERE / "folded.cir").read_bytes()).hexdigest() == PIN,
+        "Unexpected deck",
     )
     curves = []
     for name in ("nominal", "loaded"):
@@ -156,11 +169,14 @@ def inputs(folder, sweep_path):
     with sweep_path.open() as stream:
         reader = csv.DictReader(stream)
         require(
-            reader.fieldnames == ["load_pf", "unity_hz", "estimate_hz"], "Unexpected sweep units"
+            reader.fieldnames == ["load_pf", "unity_hz", "estimate_hz"],
+            "Unexpected sweep units",
         )
         rows = [tuple(map(float, row.values())) for row in reader]
     require([row[0] for row in rows] == LOADS, "Incomplete capacitance sweep")
-    reference = json.loads((HERE / "report.json").read_text())["nominal"]["dc"]["gm_input_s"]
+    reference = json.loads((HERE / "report.json").read_text())["nominal"]["dc"][
+        "gm_input_s"
+    ]
     for pf, freq, estimate in rows:
         require(
             math.isclose(estimate, reference / (math.tau * pf * 1e-12), rel_tol=1e-5),
@@ -182,9 +198,14 @@ def inputs(folder, sweep_path):
             ),
             "Unmatched AC run",
         )
-        require(rec.rows == 721 and rec.metrics["unity_crossings"] == 1, "Incomplete AC analysis")
         require(
-            math.isclose({a: b for a, b, _ in rows}[pf], rec.metrics["unity_hz"], rel_tol=2e-6),
+            rec.rows == 721 and rec.metrics["unity_crossings"] == 1,
+            "Incomplete AC analysis",
+        )
+        require(
+            math.isclose(
+                {a: b for a, b, _ in rows}[pf], rec.metrics["unity_hz"], rel_tol=2e-6
+            ),
             "Sweep disagrees with AC samples",
         )
     return curves, rows
@@ -213,60 +234,76 @@ def decorate(g):
         label(g, x + sign * 31, 72, sub("I", str(n)), ORANGE)
         annotate(g, (x + sign * 6, 75), (x + sign * 6, 99), "current", ORANGE)
         label(g, x + sign * 16, 94, sub("I", str(n + 4)), ORANGE)
-    label(g, 193, 202, "(a)")
-    for i, (c, v) in enumerate([(RED, "2 pF"), (BLUE, "8 pF")]):
-        legend(g, 369, 144 + 17 * i, c, v)
 
 
-def equivalent(g):
+def equivalent(g, compact=False):
     from symbols import source, route, resistor, ground, cap, dot
 
-    source(g, 411, 77, controlled=True)
-    route(g, [(411, 67), (411, 35), (494, 35)])
-    circle(g, 494, 35)
-    label(g, 490, 24, sub("v", "o"))
-    route(g, [(411, 87), (411, 122), (477, 122), (477, 79.6)])
-    resistor(g, 446, 77)
-    route(g, [(446, 35), (446, 64)])
-    route(g, [(446, 90), (446, 130)])
-    for p in ((446, 35), (477, 35), (446, 122)):
+    # The first-order output model has its own single-column page. On the optional
+    # overview it occupies the narrow right-hand strip with equations underneath.
+    a, r, c, out = (411, 446, 477, 494) if compact else (15, 72, 114, 140)
+    top, mid, base = (35, 77, 122) if compact else (15, 44, 73)
+    source(g, a, mid, controlled=True)
+    route(g, [(a, mid - 10), (a, top), (out, top)])
+    circle(g, out, top)
+    label(g, out - 4, top - 9, sub("v", "o"))
+    route(g, [(a, mid + 10), (a, base), (c, base), (c, mid + 2.6)])
+    resistor(g, r, mid)
+    line(g, (r, top), (r, mid - 13))
+    line(g, (r, mid + 13), (r, base + 8))
+    for p in ((r, top), (c, top), (r, base)):
         dot(g, *p)
-    ground(g, 446, 130)
-    cap(g, 477, 77)
-    line(g, (477, 35), (477, 74.4))
-    label(g, 489, 77, sub("C", "L"))
-    label(g, 459, 77, sub("R", "o"))
-    label(g, 429, 57, sub("−G", "m") + sub("v", "id"))
-    label(g, 447, 152, sub("G", "m") + sub(" ≈ g", "m1"))
+    ground(g, r, base + 8)
+    cap(g, c, mid)
+    line(g, (c, top), (c, mid - 2.6))
+    label(g, c + 13, mid, sub("C", "L"))
+    label(g, r + 13, mid, sub("R", "o"))
     label(
         g,
-        447,
-        173,
-        sub("f", "u") + sub(" ≈ g", "m1") + [(" / (2π", False)] + sub("C", "L") + [(")", False)],
+        429 if compact else 44,
+        57 if compact else mid,
+        sub("−G", "m") + sub("v", "id"),
     )
-    label(g, 447, 202, "(b)")
+    x, y = (447, 152) if compact else (201, 44)
+    if not compact:
+        label(g, x, y - 20, sub("v", "id") + sub(" = v", "IN+") + sub(" − v", "IN−"))
+    label(g, x, y, sub("G", "m") + sub(" ≈ g", "m1"))
+    label(
+        g,
+        x,
+        y + 20,
+        sub("f", "u")
+        + sub(" ≈ g", "m1")
+        + [(" / (2π", False)]
+        + sub("C", "L")
+        + [(")", False)],
+    )
 
 
 def legend(g, x, y, col, text):
-    ln = line(g, (x - 4, y), (x + 6, y), col, 1.15, "Key")
+    ln = line(g, (x - 8, y), (x + 6, y), col, 1.15, "Key")
     if col == RED:
         ln.line.dash_style = MSO_LINE_DASH_STYLE.DASH
-    label(g, x + 18, y, text, col)
+    label(g, x + 20, y, text, col)
 
 
 def frame(g, x, y, w, h, xticks, yticks):
     for t, txt in xticks:
+        xx = x + t * w
         if 0 < t < 1:
-            line(g, (x + t * w, y), (x + t * w, y + h), GRID, 0.38, "Grid")
-        label(g, x + t * w, y + h + 8, txt, size=7.1)
+            dashed(g, (xx, y), (xx, y + h), GRID, 0.42)
+        line(g, (xx, y + h), (xx, y + h + 2), INK, 0.65, "Tick")
+        label(g, xx, y + h + 7, txt, size=7.1)
     for t, txt in yticks:
+        yy = y + h * (1 - t)
         if 0 < t < 1:
-            line(g, (x, y + h * (1 - t)), (x + w, y + h * (1 - t)), GRID, 0.38, "Grid")
-        label(g, x - 11, y + h * (1 - t), txt, size=7.1)
+            dashed(g, (x, yy), (x + w, yy), GRID, 0.42)
+        line(g, (x - 2, yy), (x, yy), INK, 0.65, "Tick")
+        label(g, x - 11, yy, txt, size=7.1)
     path(g, [(x, y), (x + w, y), (x + w, y + h), (x, y + h), (x, y)], INK, 0.78, "Axes")
 
 
-def bode(g, x, y, w, h, curves, phase=False):
+def bode(g, x, y, w, h, curves, letter, phase=False):
     lo, hi = (-190, 10) if phase else (-60, 100)
 
     def X(f):
@@ -275,7 +312,10 @@ def bode(g, x, y, w, h, curves, phase=False):
     def Y(v):
         return y + h * (hi - v) / (hi - lo)
 
-    xticks = [(k / 9, s) for k, s in [(0, "1"), (2, "100"), (4, "10k"), (6, "1M"), (8, "100M")]]
+    xticks = [
+        (k / 9, s)
+        for k, s in [(0, "1"), (2, "100"), (4, "10k"), (6, "1M"), (8, "100M")]
+    ]
     yticks = [-180, -135, -90, -45, 0] if phase else [-40, 0, 40, 80]
     frame(
         g,
@@ -287,39 +327,43 @@ def bode(g, x, y, w, h, curves, phase=False):
         [((val - lo) / (hi - lo), str(val).replace("-", "−")) for val in yticks],
     )
     p = 1 if phase else 0
-    label(g, x + 19, y - 11, "Phase (°)" if phase else "Gain (dB)", size=8.3)
+    label(g, x + w / 2, y - 10, "Phase (°)" if phase else "Gain (dB)")
     if not phase:
         line(g, (x, Y(0)), (x + w, Y(0)), GREY, 0.6, "Zero gain")
-    for i, (rec, c) in enumerate(zip(curves, (RED, BLUE))):
-        legend(g, x + 65 + 45 * i, y - 11, c, ("2 pF", "8 pF")[i])
+    series = list(zip(curves, (RED, BLUE)))
+    for i, (rec, c) in enumerate(series):
+        legend(g, x + w - 46, y + 7 + 12 * i, c, ("2 pF", "8 pF")[i])
         panel = rec.panels[p]
         data = list(zip(panel.x, panel.y))
         require(all(lo <= v <= hi for _, v in data), "Response outside plotted range")
         obj = path(g, [(X(f), Y(v)) for f, v in data], c, 1.15, "AC response")
         if i == 0:
             obj.line.dash_style = MSO_LINE_DASH_STYLE.DASH
+    # Both unity markers must remain visible where the phase traces nearly coincide.
+    for i, (rec, c) in enumerate(series):
         f = rec.metrics["unity_hz"]
         val = rec.metrics["phase_unity_deg"] if phase else 0
         xx, yy = X(f), Y(val)
         circle(g, xx, yy, 2, WHITE, c, "Measurement")
         if phase:
-            dx, dy = (-23, -22) if i == 0 else (-39, 21)
+            dx, dy = (-43, -18) if i == 0 else (-39, 18)
             descr = f"{val:.2f}°".replace("-", "−")
         else:
-            dx, dy = (-14, -30) if i == 0 else (-30, 17)
+            dx, dy = (3, -0.235 * h) if i == 0 else (-30, 17)
             descr = f"{f / 1e6:.4g} MHz"
         label(g, xx + dx, yy + dy, descr, c)
         annotate(
             g,
             (xx + dx, yy + dy + (6 if dy < 0 else -6)),
-            (xx - 2, yy + (-3 if dy < 0 else 3)),
+            (xx + (0 if dx > 0 else -2), yy + (-3 if dy < 0 else 3)),
             "leader",
             c,
         )
-    label(g, x + w / 2, y + h + 20, ("(d)" if phase else "(c)") + "   Frequency (Hz)")
+    label(g, x + w / 2, y + h + 18, "Frequency (Hz)")
+    label(g, x + w / 2, y + h + 29, f"({letter})")
 
 
-def summary_plot(g, x, y, w, h, rows):
+def summary_plot(g, x, y, w, h, rows, letter):
     def X(f):
         return x + w * f / 12.5
 
@@ -335,33 +379,63 @@ def summary_plot(g, x, y, w, h, rows):
         [(v / 12.5, str(v)) for v in range(0, 13, 2)],
         [(v / 42, str(v)) for v in range(0, 41, 10)],
     )
-    label(g, x + 18, y - 11, sub("f", "u") + [(" (MHz)", False)])
+    label(g, x + w / 2, y - 10, sub("f", "u") + [(" (MHz)", False)])
     pf_grid = [1 + i / 40 for i in range(441)]
     path(g, [(X(a), Y(rows[0][2] / a)) for a in pf_grid], INK, 1.05, "Dominant pole")
     for a, b, c in rows:
         col = {2: RED, 8: BLUE}.get(a, INK)
         circle(g, X(a), Y(b), 2.15 if col != INK else 1.6, WHITE, col, "Measurement")
-    circle(g, x + 68, y + 12, 1.6, WHITE, INK, "Key")
-    label(g, x + 98, y + 12, "Simulation")
-    line(g, (x + 62, y + 25), (x + 74, y + 25), INK, 1.05, "Key")
-    label(g, x + 98, y + 25, sub("g", "m1") + [(" / (2π", False)] + sub("C", "L") + [(")", False)])
+    circle(g, x + 72, y + 10, 1.6, WHITE, INK, "Key")
+    label(g, x + 102, y + 10, "Simulation")
+    line(g, (x + 66, y + 20), (x + 78, y + 20), INK, 1.05, "Key")
+    label(
+        g,
+        x + 102,
+        y + 20,
+        sub("g", "m1") + [(" / (2π", False)] + sub("C", "L") + [(")", False)],
+    )
     for pf, txt, col in [(2, "2 pF", RED), (8, "8 pF", BLUE)]:
         xx, yy = X(pf), Y(dict((a, b) for a, b, _ in rows)[pf])
         label(g, xx + 20, yy - 18, txt, col)
         annotate(g, (xx + 15, yy - 12), (xx + 2, yy - 2), "leader", col)
-    label(g, x + w / 2, y + h + 20, [("(e)   ", False)] + sub("C", "L") + [(" (pF)", False)])
+    label(g, x + w / 2, y + h + 18, sub("C", "L") + [(" (pF)", False)])
+    label(g, x + w / 2, y + h + 29, f"({letter})")
 
 
-def build(folder, records, sweep_path):
-    curves, rows = inputs(records, sweep_path)
-    deck, mapping = draw(read_netlist(HERE / "folded.cir"), layout())
-    slide = deck.slides[0].shapes
-    added = group(slide, "Signal flow and transfer")
-    decorate(group(added, "Bias, folding currents and load"))
-    equivalent(group(added, "First-order output model"))
-    for i in (0, 1):
-        bode(group(added, ("Gain", "Phase")[i]), 23 + 170 * i, 234, 141, 79, curves, i)
-    summary_plot(group(added, "Output load sweep"), 364, 234, 135, 79, rows)
+def figure(folder, name, size, curves, rows):
+    overview = name == "folded"
+    if name == "folded_circuit" or overview:
+        deck, mapping = draw(read_netlist(HERE / "folded.cir"), layout(size))
+        slide = deck.slides[0].shapes
+    else:
+        mapping = None
+        deck, slide = canvas(size[1], size[0])
+        deck.slide_width, deck.slide_height = map(Pt, size)
+    added = group(slide, name.replace("_", " ").title())
+    if mapping:
+        decorate(group(added, "Bias and folding currents"))
+    if name == "folded_model" or overview:
+        equivalent(group(added, "First-order output model"), compact=overview)
+    if overview:
+        label(added, 193, 202, "(a)")
+        label(added, 447, 202, "(b)")
+    if name == "folded_results" or overview:
+        letters, y, h = ("cde", 234, 79) if overview else ("abc", 17, 90)
+        for i, title in enumerate(("Gain", "Phase")):
+            bode(
+                group(added, title),
+                23 + 170 * i,
+                y,
+                141,
+                h,
+                curves,
+                letters[i],
+                phase=i == 1,
+            )
+        summary_plot(
+            group(added, "Output load sweep"), 364, y, 135, h, rows, letters[2]
+        )
+    # Only added layers use 2x editing units. The netlist renderer already uses print points.
     for obj in _leaves(added):
         for k in ("left", "top", "width", "height"):
             setattr(obj, k, round(getattr(obj, k) / 2))
@@ -369,18 +443,32 @@ def build(folder, records, sweep_path):
             for e in obj._element.xpath(pattern):
                 e.set(attr, str(round(int(e.get(attr)) / 2)))
     _regroup(slide)
-    deck.slide_height = 342 * 12700
-    out = folder / "folded.pptx"
+    out = folder / f"{name}.pptx"
     finish_deck(deck).save(out)
     size, marks = read_page(out)
     issues = (
-        extract(marks, mapping)[1]
+        (extract(marks, mapping)[1] if mapping else [])
         + check_geometry(size, marks)[0]
         + native_issues(inspect(out), native=True, clean=True)
     )
     if issues:
         raise ValueError(issues)
-    (folder / "folded-map.json").write_text(json.dumps(mapping, indent=2) + "\n")
+    if name == "folded_circuit":
+        (folder / "folded-map.json").write_text(json.dumps(mapping, indent=2) + "\n")
+
+
+def build(folder, records, sweep_path, overview=False):
+    curves, rows = inputs(records, sweep_path)
+    pages = {
+        "folded_circuit": (401, 198),
+        "folded_model": (252, 92),
+        "folded_results": (504, 144),
+    }
+    if overview:
+        pages["folded"] = (504, 350)
+    for name, size in pages.items():
+        figure(folder, name, size, curves, rows)
+    return pages
 
 
 if __name__ == "__main__":
@@ -389,17 +477,30 @@ if __name__ == "__main__":
     parser.add_argument("--records", type=Path, default=HERE)
     parser.add_argument("--sweep", action="store_true")
     parser.add_argument("--render", action="store_true")
+    parser.add_argument(
+        "--overview", action="store_true", help="Also build the combined review plate"
+    )
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     if args.sweep:
         if args.output.resolve() == HERE:
             parser.error("Use a separate directory for the new sweep")
         sweep(args.output)
-    build(args.output, args.records, (args.output if args.sweep else HERE) / "sweep.csv")
+    pages = build(
+        args.output,
+        args.records,
+        (args.output if args.sweep else HERE) / "sweep.csv",
+        args.overview,
+    )
     if args.render:
         from render import render
 
-        render(args.output, ["folded"], width_px=2400, proof_px=1060, check=True)
-        proof = print_audit(args.output / "folded.pptx", 177.8, pdf=args.output / "folded.pdf")
-        if proof["errors"] or proof["warnings"]:
-            raise ValueError(proof)
+        render(args.output, pages, width_px=2400, proof_px=1060, check=True)
+        for name, (width, _) in pages.items():
+            proof = print_audit(
+                args.output / f"{name}.pptx",
+                width * 25.4 / 72,
+                pdf=args.output / f"{name}.pdf",
+            )
+            if proof["errors"] or proof["warnings"]:
+                raise ValueError(proof)

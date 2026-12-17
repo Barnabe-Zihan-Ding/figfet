@@ -12,6 +12,8 @@ For a standalone trace or schematic redraw use [the circuit proof](redraw.md). I
 
 ## At print size
 
+Read back the saved slide at its actual width. The device check uses [the house dimensions](style.md#device-sizes) and `scripts/print_profile.json`. It checks recognized device types, sizes, strokes, amplifier tip and polarity positions, source symbols and arrow geometry, plate pairs, and cathode bars. The existing MOS and rail checks also run. Keep the library object names so a source lead can be distinguished from a current source. A generic polygon, renamed object, screenshot or imported image still requires visual inspection. Compare source direction and input polarity with the circuit separately.
+
 Use the actual manuscript width. Without a width, a 1008 pt editing page is placed at 504 pt and other pages use native size. The geometry reader resolves nested group offsets and scales. Use a single native FigFET slide with standard named primitives. Flatten unsupported group transforms in the generator before checking. Run `inspect_pptx.py --native --clean` as well.
 
 - Review hard errors before export. These cover the 6.5 pt floor for explicit base type, English labels, selected named strokes, MOS geometry and lead extension, filled junctions and horizontal rails. For a supply, reserve at least 1.5 pt past the outer stems on **each** side. Use a longer overhang where space permits.

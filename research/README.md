@@ -2,19 +2,33 @@
 
 [Study protocol](protocol.md) · [Numerical checks](circuits/README.md) · [Original vs refreshed](adaptation/README.md) · [Planning check](planning.md) · [Reader study design](adaptation/readers.md)
 
+## Trace a two-phase converter
+
+[![Two synchronous bridges, local DCR feedback and a shared compensation network](figures/current_mode.png)](figures/current_mode.pdf)
+
+[Grouped PowerPoint](figures/current_mode.pptx) · [Vector PDF](figures/current_mode.pdf) · [Implementation](../skills/figfet/scripts/current_mode.py)
+
+Each phase clock sets a latch and restarts its slope ramp. The high-side driver draws its floating supply from the bootstrap capacitor. The nonoverlap logic keeps both gate commands from being high together. Each inductor feeds the common output through its winding resistance.
+
+Follow a blue path back from the sense amplifier. With negligible amplifier input current and $R_S C_S = L/r_L$, the filter voltage tracks the winding resistance drop $r_L i_L$. When the amplified signal plus the ramp exceeds the control voltage, the comparator resets that phase's latch. A rise in output voltage lowers the common command through the transconductance amplifier. The short pulses and ripple sketches show relative timing in this illustrative design. The gate drivers include level shifting.
+
+Run `python skills/figfet/scripts/current_mode.py build/buck --render` to regenerate the 177.8 mm implementation. The OTA and sampling simulations below are independent examples.
+
 ## Start with a circuit
 
-[![19-transistor differential track-and-hold with two transmission gates and a shared bias](figures/sha.png)](figures/sha.pdf)
+[![19-transistor differential track-and-hold with two transmission gates and a shared bias](figures/sha_circuit.png)](figures/sha_circuit.pdf)
 
-[Source netlist](circuits/sha.cir) · [Native slide](figures/sha.pptx) · [Vector proof](figures/sha.pdf) · [Regulator example](figures/ldo.pdf) · [Editable regulator](figures/ldo.pptx)
+[Source netlist](circuits/sha.cir) · [Native slide](figures/sha_circuit.pptx) · [Vector proof](figures/sha_circuit.pdf) · [Regulator example](figures/ldo.pdf) · [Editable regulator](figures/ldo.pptx)
 
 The track-and-hold uses complementary switches, two unity buffers and a common bias. Each switch symbol represents two MOS devices. Trace the output feedback to the input of each buffer. The wire map preserves the two gate signals and every boundary terminal. This example tests readable omission without losing electrical relationships.
 
-### Add the sampling and settling waveforms
+### Trace acquisition and hold error
 
-[![Differential track-and-hold, two complementary clocks and three time-domain views](figures/sha_plate.png)](figures/sha_plate.pdf)
+[![Three time-domain views of the differential output](figures/sha_results.png)](figures/sha_results.pdf)
 
-[Editable slide](figures/sha_plate.pptx) · [Vector PDF](figures/sha_plate.pdf) · [Figure generator](sha_plate.py)
+[Editable plots](figures/sha_results.pptx) · [Vector PDF](figures/sha_results.pdf) · [Figure generator](sha_plate.py) · [Optional review sheet](figures/sha_plate.pdf)
+
+The default build writes two separate figures. Select `--only circuit` or `--only results` for one output, or `--only plate` for the combined review sheet.
 
 The 3 pF load case uses the same netlist as the schematic above. All plotted voltages are differential. The first step starts at 20 ns. The output reaches the ±1 mV band at 80 ns and remains there through the end of the evaluation window at 395 ns. The 60.0 ns label measures that interval from the input step to entry into the band. The switch starts to open at 400 ns. At 450 ns the output is 1.257 mV above its 0.3 V target.
 

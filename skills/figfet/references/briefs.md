@@ -12,6 +12,17 @@ Identify the **subject**, the **event or comparison**, and **what must be visibl
 - **Why is one case better?** Hold unrelated geometry and axes fixed. Highlight only the causal difference. A marked failure needs a defined criterion. Compare the results under matching conditions.
 - **What is missing from this paper?** Map each unsupported claim to the least complicated evidence that would resolve it. Skip material already readable in the existing figures. If the user asks only for advice, return the proposed figures and reasons without changing files.
 
+## Draw a complete system
+
+For a two-phase peak-current buck, build the standalone reference with `python "$FIGFET/scripts/current_mode.py" build/buck --render`. The slide and PDF are at final size. Treat it as a routing example and redraw the author's actual control scheme.
+
+1. Follow one complete path from decision to actuator to plant. Repeat that geometry for each physical channel. Use a shared bus for a shared node. Stack outlines only for alternate states of one block.
+2. Give the sensing return a clear lane above each bridge. Use a second, uninterrupted route for the common voltage loop. Keep drivers, gate leads, supply references, sensing polarity and real summing nodes explicit. A repeated internal function such as dead-time generation can stay a block with visible ports.
+3. Verify the loop in both directions. In the example, a positive current raises the left plate voltage of the sensing capacitor relative to the output. With matched time constants, `R_S C_S = L / r_L`, that voltage tracks the winding resistance drop. The compensated current signal resets its own latch. A higher output lowers the shared peak command. The small pulse and triangular trace show relative timing only.
+4. Move linearized equivalents and calibrated results to their own figures. Keep the same node vocabulary across the set. A gallery montage can be split even if its original examples use shared letters.
+
+## Starting points
+
 Use the nearest starting point from the table. Combine or redraw as needed. None of the example diagrams identifies an unspecified user's design. A new charge pump, PLL, bandgap or switched network can use the shared symbols and plot helpers without a dedicated template.
 
 If the author names an individual panel, a set of views or a new column width, follow [standalone panels](panels.md) on the selected revision.

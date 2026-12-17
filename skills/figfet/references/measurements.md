@@ -37,6 +37,8 @@ Inputs must be finite numeric samples on a strictly increasing axis. Split repea
 | `statistics` | Unique numeric sample IDs, finite y. Exact empirical CDF with repeated values and sample standard deviation. Report nonconvergence separately. |
 | `power` | Load in A, total output power in W and column `pin_w` in W. Both powers must share boundaries, sign, averaging interval and bias accounting. |
 
+Export plots independently of the circuit and model. Each key and its matching sample stay together inside the axes. Review the proof after changing the input record. The generator searches clear positions and can expand the y range for dense traces. Check the readout, axes, and any direct labels at print size.
+
 For matched overlays declare exactly one changing `--factor` in `conditions`. Use two short `--keys` in record order. The checker compares supplied metadata, not unrecorded bench settings. Verify that the keys describe the actual records, sign convention, stimulus and observation intervals. A material second difference warrants separate plots. A changed sweep or missing control cannot support a causal improvement claim.
 
 For multiple alternatives, use the same full-resolution inputs. Compare a combined two-panel view, stacked column view or isolated detail with its companion. Keep filenames, panel selection, definitions, provenance and hashes together. Verify axes against actual sample coordinates, inspect proof sizes and check labels against the independent source.

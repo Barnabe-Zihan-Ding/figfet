@@ -15,7 +15,7 @@ Record source, revision, units, conditions, extraction point, transform, panel a
 
 ## Prepare the final panel
 
-Use one clear x and y quantity with units. Keep axes black, thin guides neutral and curve keys in empty space. Reuse the figure's signal colors. Use symbols or direct labels to preserve meaning in grayscale. Numeric arrows terminate at the two real endpoints of the difference. Avoid arrows for emphasis alone.
+Use one clear x and y quantity with units. Keep axes black and thin guides neutral. Put the entire legend inside each axes box, including line samples, marker glyphs, series names and any metric shown next to a key. Prefer direct labels in clear areas inside the frame. Test full line segments and arrowheads against the label area, even when both samples lie outside it. If no space remains, try a different corner, shorter names, extra headroom with accurate ticks, or separate panels. Never erase a curve to make room. Reuse the figure's signal colors. Use symbols or direct labels to preserve meaning in grayscale. Numeric arrows terminate at the two real endpoints of the difference. Avoid arrows for emphasis alone.
 
 Build traces as chart series or editable vector polylines. Preserve data separately. A polyline is geometry, not a PowerPoint chart with editable worksheet cells. If density requires thinning for drawing, preserve extrema, events and endpoints and calculate metrics on the unthinned record. Do not filter away inconvenient behavior.
 

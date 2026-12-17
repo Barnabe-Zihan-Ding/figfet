@@ -26,6 +26,7 @@ class Mark:
     text: str
     runs: tuple
     signature: str
+    vertices: tuple = ()
 
     @property
     def box(self):
@@ -60,6 +61,26 @@ def _semantic(node):
     )
 
 
+def _vertices(props, fx, fy, angle):
+    """Unit-box vertices for simple library outlines. Ignore data polylines."""
+    geom = props.find("a:custGeom/a:pathLst/a:path", NS)
+    if geom is None or angle or len(geom) > 6:
+        return ()
+    try:
+        w, h = float(geom.get("w", 0)), float(geom.get("h", 0))
+        if w <= 0 or h <= 0:
+            return ()
+        pts = [
+            (float(p.get("x")) / w, float(p.get("y")) / h)
+            for p in geom.findall(".//a:pt", NS)
+        ]
+        return tuple(
+            (round(1 - x if fx else x, 5), round(1 - y if fy else y, 5)) for x, y in pts
+        )
+    except (TypeError, ValueError):
+        return ()
+
+
 def _walk(parent, scale, ox=0, oy=0, sx=1, sy=1, groups=()):
     for node in parent:
         kind = node.tag.split("}")[-1]
@@ -89,7 +110,9 @@ def _walk(parent, scale, ox=0, oy=0, sx=1, sy=1, groups=()):
         angle = int(tr.get("rot", "0")) % 21600000
         if group:
             if any(child.tag != "{" + NS["a"] + "}xfrm" for child in props):
-                raise ValueError(f"unsupported group effect or inherited styling on {name}")
+                raise ValueError(
+                    f"unsupported group effect or inherited styling on {name}"
+                )
             if fx or fy or angle:
                 raise ValueError(f"review flipped or rotated group {name}")
             u, v = pair("chOff")
@@ -98,7 +121,13 @@ def _walk(parent, scale, ox=0, oy=0, sx=1, sy=1, groups=()):
                 raise ValueError(f"degenerate group {name}")
             ax, ay = sx * (w / cw if cw else 1), sy * (h / ch if ch else 1)
             yield from _walk(
-                node, scale, ox + sx * x - ax * u, oy + sy * y - ay * v, ax, ay, groups + (name,)
+                node,
+                scale,
+                ox + sx * x - ax * u,
+                oy + sy * y - ay * v,
+                ax,
+                ay,
+                groups + (name,),
             )
             continue
         line = props.find("a:ln", NS)
@@ -156,6 +185,7 @@ def _walk(parent, scale, ox=0, oy=0, sx=1, sy=1, groups=()):
             text,
             tuple(runs),
             sig,
+            _vertices(props, fx, fy, angle) if typ == "custom" else (),
         )
 
 
@@ -183,7 +213,11 @@ def read_page(path, width_mm=None):
         ):
             raise ValueError("unsupported slide relationship")
         actual = "ppt/" + targets[0].removeprefix("/ppt/")
-        parts = [n for n in deck.namelist() if re.fullmatch(r"ppt/slides/slide[0-9]+[.]xml", n)]
+        parts = [
+            n
+            for n in deck.namelist()
+            if re.fullmatch(r"ppt/slides/slide[0-9]+[.]xml", n)
+        ]
         if parts != [actual]:
             raise ValueError("missing, duplicate or unreferenced slide parts")
         slide = ET.fromstring(deck.read(actual))

@@ -54,26 +54,36 @@ python -m pip install python-pptx==1.0.2
 
 ## 从你的网表和仿真数据开始
 
-> 用 $figfet 画出这台折叠共源共栅 OTA，说明负载增大时单位增益频率为什么会下降。电路和仿真结果放在同一张双栏图里。
+### 系统实现图
 
-[![折叠共源共栅 OTA 电路、输出小信号模型、增益与相位响应及 17 个负载点](research/figures/folded.png)](research/figures/folded.pdf)
+> 用 $figfet 把双相同步降压转换器画成双栏主图。每一相的电流检测路径都要能追到 PWM 锁存器，还要看清两相如何共用电压反馈。
 
-[可编辑 PPTX](research/figures/folded.pptx) · [矢量 PDF](research/figures/folded.pdf) · [SPICE 网表](research/transfer/folded.cir) · [负载扫描数据](research/transfer/sweep.csv) · [复现步骤](docs/zh-CN/research.md#复现实验)
+[![两路交错同步降压电路、自举驱动、蓝色电感直流电阻检测路径与共用电压环](research/figures/current_mode.png)](research/figures/current_mode.pdf)
 
-三张曲线图中的红、蓝标记对应同一组负载。负载从 2 pF 增至 8 pF 时，仿真得到的单位增益频率从 **19.22 MHz 降至 4.835 MHz**。其余 15 个负载点展示了一阶估算与电路仿真的吻合程度。
+[编辑电路图](research/figures/current_mode.pptx) · [矢量 PDF](research/figures/current_mode.pdf) · [沿回路读图](docs/zh-CN/research.md#双相降压转换器) · [绘图脚本](skills/figfet/scripts/current_mode.py)
+
+### 仿真结果图
+
+> 这几组 OTA 交流仿真用了不同的负载。画出增益和相位，再比较单位增益频率与输出主极点模型的估算结果。
+
+[![折叠共源共栅 OTA 增益、相位与 17 点电容负载扫描](research/figures/folded_results.png)](research/figures/folded_results.pdf)
+
+[编辑曲线图](research/figures/folded_results.pptx) · [OTA 电路图](research/figures/folded_circuit.pdf) · [小信号模型](research/figures/folded_model.pdf) · [SPICE 网表](research/transfer/folded.cir) · [复现步骤](docs/zh-CN/research.md#复现实验)
+
+三张子图里的红、蓝标记分别对应 2 pF 和 8 pF 负载。负载增大后，仿真得到的单位增益频率从 **19.22 MHz 降至 4.835 MHz**。电路、小信号模型和曲线各有独立的可编辑原稿。
 
 <details>
 <summary><strong>时域示例</strong> · 全差分采样保持电路、建立过程与保持误差</summary>
 
-> 保留两路采样通道，标出采样边沿、进入 ±1 mV 误差带的建立时间，以及开关断开后的误差。
+> 标出采样边沿、进入 ±1 mV 误差带的建立时间，以及开关断开后的误差。
 
-[![互补传输门、双通道缓冲器、差分波形、建立细节与保持误差](research/figures/sha_plate.png)](research/figures/sha_plate.pdf)
+[![差分电压、建立时间与保持误差](research/figures/sha_results.png)](research/figures/sha_results.pdf)
 
-[可编辑 PPTX](research/figures/sha_plate.pptx) · [矢量 PDF](research/figures/sha_plate.pdf) · [SPICE 网表](research/circuits/sha.cir) · [重跑瞬态仿真](docs/zh-CN/research.md#复现实验)
+[编辑曲线图](research/figures/sha_results.pptx) · [编辑电路图](research/figures/sha_circuit.pptx) · [SPICE 网表](research/circuits/sha.cir) · [重跑瞬态仿真](docs/zh-CN/research.md#复现实验)
 
 </details>
 
-[网表导入](docs/zh-CN/research.md#只给网表) · [按问题选图](docs/zh-CN/research.md#还没想好画什么) · [仿真与复现](docs/zh-CN/research.md) · [输入极性对照](research/figures/polarity.pdf)
+[下载六张论文插图原稿](https://github.com/Barnabe-Zihan-Ding/figfet/releases/latest/download/FigFET-Paper-Examples.zip) · [网表导入](docs/zh-CN/research.md#只给网表) · [按问题选图](docs/zh-CN/research.md#还没想好画什么) · [仿真与复现](docs/zh-CN/research.md) · [输入极性对照](research/figures/polarity.pdf)
 
 ## 重绘已有电路图
 

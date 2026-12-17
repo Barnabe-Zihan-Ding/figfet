@@ -36,11 +36,13 @@ jobs:
           python research/evaluate.py build/data build/trials --render
           python skills/figfet/scripts/netlist.py research/circuits/sha.cir build/sha.json --draw build/sha.pptx
           python skills/figfet/scripts/netlist.py research/circuits/sha.cir build/check.json --verify build/sha.pptx
-      - name: Rebuild the two README figures from the sample records
+      - name: Rebuild the system and independent paper figures
         run: |
           . .venv/bin/activate
-          python research/transfer/showcase.py build/ota-plate --render
+          python skills/figfet/scripts/current_mode.py build/buck --render
+          python research/transfer/showcase.py build/ota-plate --overview --render
           python research/sha_plate.py build/data build/sha-plate --render
+          python research/sha_plate.py build/data build/sha-review --only plate --render
       - name: Verify revision against a new load and inspect the other controls
         run: |
           . .venv/bin/activate
@@ -53,7 +55,7 @@ jobs:
       - name: Check native circuit colors and print clearances
         run: |
           . .venv/bin/activate
-          for key in sha ldo; do
+          for key in sha ldo current_mode; do
             python skills/figfet/scripts/artwork_audit.py "research/figures/$key.pptx" --width-mm 177.8 --paths signal --pdf "research/figures/$key.pdf"
           done
       - name: Check the standalone skill package

@@ -1,6 +1,21 @@
 {
   "source": "FigFET v2.0.0; reference hierarchy in references/style.md",
   "unit": "placed pt",
+  "device_boxes": {
+    "Source": ["ellipse", 20, 20, 0.82],
+    "Dependent source": ["custom", 20, 20, 0.84],
+    "Amplifier": ["custom", 34, 36, 1.27],
+    "Gate driver": ["custom", 19, 22, 1.22],
+    "Inverter": ["custom", 19, 22, 1.22],
+    "TG forward": ["custom", 13.5, 13.5, 1.17],
+    "TG reverse": ["custom", 13.5, 13.5, 1.17],
+    "TG inversion": ["ellipse", 4.2, 4.2, 0.82],
+    "Diode": ["custom", 12, 10, 0.95],
+    "Inductor": ["custom", 32, 8.6, 1.35],
+    "Resistor": ["custom", 26, 6.7, 1.17],
+    "Base": ["line", 0, 22, 1.35],
+    "Capacitor plate": ["line", 10, 0, 1.35]
+  },
   "gate_gap": 3.5,
   "minimum_type": 6.5,
   "rail_overhang": 1.5,

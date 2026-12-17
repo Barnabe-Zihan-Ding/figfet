@@ -190,11 +190,30 @@ def fet(g, x, y, pmos=False, side=-1, horizontal=False, bulk=False, reverse=Fals
     return pins
 
 
-def diode(g, x, y):
-    path(g, [(x - 6, y - 5), (x + 6, y - 5), (x, y + 5), (x - 6, y - 5)], INK, 0.95, "Diode")
-    line(g, (x - 6, y + 5), (x + 6, y + 5), INK, 1.2, "Cathode")
+def diode(g, x, y, *, horizontal=False):
+    """The catalog diode, with A to K running down or to the right."""
 
-    return {"A": (x, y - 5), "K": (x, y + 5)}
+    def p(u, v):
+        return (x + v, y + u) if horizontal else (x + u, y + v)
+
+    path(g, [p(-6, -5), p(6, -5), p(0, 5), p(-6, -5)], INK, 0.95, "Diode")
+    line(g, p(-6, 5), p(6, 5), INK, 1.2, "Cathode")
+    return {"A": p(0, -5), "K": p(0, 5)}
+
+
+def logic_driver(g, x, y, *, invert=False):
+    """Reuse the register's logic triangle. The output bubble denotes inversion."""
+    name = "Inverter" if invert else "Gate driver"
+    path(g, [(x, y - 11), (x + 19, y), (x, y + 11), (x, y - 11)], INK, 1.22, name)
+    if invert:
+        circle(g, x + 21.5, y, 2.5, WHITE, INK, "Output inversion")
+    dy = 11 * (19 - 7) / 19
+    return {
+        "in": (x, y),
+        "out": (x + (24 if invert else 19), y),
+        "V+": (x + 7, y - dy),
+        "V-": (x + 7, y + dy),
+    }
 
 
 def bjt(g, x, y, pnp=False):

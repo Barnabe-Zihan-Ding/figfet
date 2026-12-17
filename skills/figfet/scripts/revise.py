@@ -205,8 +205,15 @@ def apply(path, changed, width):
             raise ValueError("moved label leaves the page")
         if abs(change["dx"]) > 12 * 25400 or abs(change["dy"]) > 3 * 25400:
             raise ValueError("movement exceeds the local annotation band")
-        if (
-            q.name != "axis"
+        if q.name in ("metric", "key.0", "key.1"):
+            left, top, right, bottom = next(
+                m.box for m in same if m.name == "Legend area"
+            )
+            a, b, c, d = q.box
+            if a < left or b < top or c > right or d > bottom:
+                raise ValueError("moved label leaves the in-frame legend area")
+        elif (
+            q.name == "quantity"
             and y + 5 >= frame[1]
             or q.name == "axis"
             and y - 5 <= frame[3] + 11

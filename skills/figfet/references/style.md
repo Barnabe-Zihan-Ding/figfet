@@ -1,6 +1,8 @@
 # Print style and symbol geometry
 
-Work at the **included size**. A 504 pt canvas occupies 177.8 mm at print. The examples use a 2× PowerPoint editing scale, so the 355.6 mm page should be placed at half width. For one column, rearrange onto 252 pt rather than shrinking an entire two-column figure. Recalculate when the journal uses different dimensions.
+Work at the **included size**. A 504 pt canvas occupies 177.8 mm at print. The studio gallery uses a 2× PowerPoint editing scale, so the 355.6 mm page should be placed at half width. For one column, rearrange onto 252 pt rather than shrinking an entire two-column figure. Recalculate when the journal uses different dimensions.
+
+The standalone current-mode system, OTA and track-and-hold paper figures use their actual page dimensions. Check page width before scaling a file. Keep circuit, model and performance views independently placeable. Place keys and line samples together inside the axes, with the tick values and axis titles outside.
 
 ## How to learn a reference
 
@@ -39,9 +41,11 @@ Write down what the reader compares. In the shared-ladder paper, Figs. 4 and 5 u
 - **A single mechanism.** Keep the circuit black and the tracked path blue. Introduce red when the reader needs to locate an opposing action, residual or failure. Use arrow weight to separate signal and current, leaving the supply rail black.
 - **Proof at publication width.** Cover the legend and follow one quantity across views. Check again in grayscale using direct labels, dashes, squares or circles. Keep red fills small enough for the trace to remain visible. Use `palette.json` and respect the author's approved color assignments.
 
-## Geometry in points at print
+## Device sizes
 
-| Part | Starting geometry |
+Use the reviewed symbol plate and the dimensions below for new work. These are FigFET house dimensions in points at placement. Compare the symbol at its intended width in the paper, including free space for leads and labels. Keep the standard pin names and drawing roles in the generated slide.
+
+| Part | Geometry at placement |
 |---|---|
 | Main figure type | Arial Bold, upright, 7.65 pt. Ticks about 7.1 pt. Panel titles 8.2 pt. Subscripts about 5.15 pt. Use the same scale in a series. |
 | Conductors and frames | 0.75 pt core wires, 0.82 pt port rings, 0.9 pt blocks. For lighter or denser panels use 0.66–0.82 pt wires. |
@@ -50,7 +54,13 @@ Write down what the reader compares. In the shared-ladder paper, Figs. 4 and 5 u
 | Contact and phase switch | Solid junction ~3.4 pt outside diameter, open contact ring ~3.9 pt. Contacts 16 pt apart. Open blade lifts 8 pt. |
 | R, C, L | R uses a 16 × 6.7 pt active zigzag with 5 pt leads. C typically uses 10 pt plates, 5.2 pt center separation. L uses four loop turns in a 32 pt lead span. |
 | Source and amplifier | Independent circle Ø20 pt, dependent diamond 20 × 20 pt. Amplifier 34 × 36 pt, inputs at ±9 pt. |
+| Source internals | `source` uses a 0.82 pt circle or a 0.84 pt diamond. Center the 12.8 pt current arrow with a 1.05 pt shaft. Voltage signs lie 4 pt above and below center. |
+| Linear and decision stages | `amp` and `comparator_symbol` use a 1.27 pt outline. Start at the input edge. Both ports meet that edge 9 pt from center, and the tip is 34 pt away on the centerline. For a return path pass `side=-1`. Keep the decision step inside a comparator. |
+| Logic output | `logic_driver` uses the register triangle, 19 × 22 pt, 1.22 pt outline. A bubble denotes inversion. Use its returned supply pins when showing a bootstrap. |
+| Diode | `diode` uses a 12 pt base and 10 pt axial length, a 0.95 pt outline and a 12 pt cathode bar at 1.2 pt. Use `horizontal=True` for a right-facing diode. |
 | Graph | Grid 0.35–0.5 pt, axis 0.7–0.85 pt, active trace 0.9–1.2 pt, guides ~0.55 pt. Limit markers to sampled points. |
+
+For a dense channel, reserve the complete footprint before connecting the wires. Reposition neighbors, lengthen the return lane or move a local detail to its own figure. Netlist pins can remain on their routing grid by extending the leads up to the catalog plates. Do not change the plate gap. Keep enlarged teaching details and the frozen gallery's legacy grid spacings local to those examples.
 
 Use English throughout the artwork. Translate user-supplied labels, even inside tiny waveforms and review sheets. Preserve symbols, units and proper identifiers. Run the label and PDF checks, then read the English in context. Script detection cannot distinguish every language written in Latin characters or read outlined text.
 
