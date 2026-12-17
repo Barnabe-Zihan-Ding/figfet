@@ -38,8 +38,10 @@ python "$S/artwork_audit.py" build/figure.pptx --width-mm 177.8 --paths opposed
 python "$S/render.py" --circuit --width-mm 177.8 --paths opposed --width-px 2400 --proof-px 880 build/figure.pptx
 ```
 
+Check plain elbows for stray junction dots. At a MOS gate, if a long outer loop returns to nearly the same row, try moving the two endpoints onto a shared track. Check for an intervening device, paths that must cross without contact and branches on the return. A visually short route can be electrically wrong. The checker flags simple three-leg returns after a gate extension and two-arm corners on recognized native wires. It never rewires a circuit.
+
 The circuit export checks native ink, named symbol geometry, text, likely detached explanations and the selected color pair. It checks the matching PDF for selectable embedded text, raster objects and likely collisions. It checks the PNG margins before replacing previous exports in the same directory. Fix problems in the generator and rerun. Without a renderer, report the missing proof and share only what was actually checked.
 
-When a heading or a key is explicitly requested, use `render.py --check` in a review folder and run `artwork_audit.py` with `--pdf` and the specific `--allow header`, `--allow separator`, `--allow footer` or `--allow annotation` needed. Review each exception. For another explicitly approved palette or a composite plate, use [the general proof workflow](proofs.md) and compare with that target.
+When an exception is justified, use `render.py --check` in a review folder and run `artwork_audit.py` with `--pdf` and the specific `--allow header`, `--allow separator`, `--allow footer`, `--allow annotation` or `--allow return` needed. Reserve the latter for a deliberate feedback path after checking the more direct option. Review each exception. For another explicitly approved palette or a composite plate, use [the general proof workflow](proofs.md) and compare with that target.
 
 Check each candidate at inclusion width and enlarged. Inspect all gate extensions, no-dot crossings, label gaps, return paths, arrow meanings and voltage polarity. Run [the mapped wiring checks](routing.md) separately. A color match cannot prove what a current does. Keep the terminal record and verification notes outside the clean PDF.

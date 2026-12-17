@@ -16,6 +16,7 @@ from zipfile import BadZipFile, ZipFile
 
 from artwork_text import unsupported
 from colors import DATA
+from circuit_routes import inspect_routes
 from native_page import NS, read_page
 from inspect_pptx import inspect, issues
 from print_audit import check_geometry, proof_warnings
@@ -29,6 +30,7 @@ PATHS = {
 NEUTRAL = {VECTOR[k] for k in ("secondary", "inactive", "guide")}
 PALETTE = NEUTRAL | {VECTOR[k] for k in ("ink", "paper", "emphasis", "contrast", "second_path")}
 EXCEPTIONS = {
+    "return": "an intentional outer gate feedback route after reviewing the shorter path",
     "header": "an explicitly requested standalone heading",
     "footer": "a requested explanation or key below the circuit",
     "separator": "a requested long neutral dividing rule",
@@ -219,6 +221,9 @@ def audit(path, width_mm=None, pdf=None, allow=(), paths=None):
             )
     errors.extend(check_geometry(size, marks)[0])
     errors.extend(_collisions(marks))
+    corners, detours = inspect_routes(marks)
+    errors.extend(corners)
+    (exceptions if "return" in allow else errors).extend(detours)
     # Text alone cannot substitute for a highlighted wire or current arrow.
     for role in PATHS.get(paths, ()):
         color = VECTOR[role]

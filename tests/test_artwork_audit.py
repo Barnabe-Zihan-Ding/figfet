@@ -16,7 +16,7 @@ sys.path.insert(0, str(SCRIPTS))
 
 from artwork_audit import audit  # noqa: E402
 from colors import BLUE, GRID, ORANGE, RED  # noqa: E402
-from symbols import block, canvas, circle, fet, group, label, line, rgb, sub  # noqa: E402
+from symbols import block, canvas, circle, dot, fet, group, label, line, rgb, route, sub  # noqa: E402
 
 
 class StandaloneStyle(unittest.TestCase):
@@ -104,6 +104,28 @@ class StandaloneStyle(unittest.TestCase):
         fet(self.layer, 60, 90)
         label(self.layer, 34, 90, sub("V", "B"))
         self.assertIn("missing MOS gate wire", str(self.check()["errors"]))
+
+    def test_elbows_and_true_junctions(self):
+        route(self.layer, [(40, 80), (70, 80), (70, 102)])
+        dot(self.layer, 70, 80)
+        self.assertIn("plain elbow", str(self.check("return")["errors"]))
+        line(self.layer, (70, 80), (86, 80))
+        self.assertFalse(self.check()["errors"])
+
+    def test_gate_return_and_intentional_obstruction(self):
+        fet(self.layer, 38, 80, side=1)
+        route(self.layer, [(53, 80), (64, 80), (64, 111), (162, 111), (162, 82)])
+        self.assertIn("review long return", str(self.check()["errors"]))
+        report = self.check("return")
+        self.assertFalse(report["errors"])
+        self.assertEqual(len(report["exceptions"]), 1)
+        block(self.layer, 95, 72, 52, 20, "Buffer")
+        self.assertFalse(self.check()["errors"])
+
+    def test_distant_feedback_rows_are_not_local_returns(self):
+        fet(self.layer, 200, 78)
+        route(self.layer, [(185, 78), (171, 78), (171, 110), (90, 110), (90, 85)])
+        self.assertFalse(self.check()["errors"])
 
     def test_path_ink_and_matching_type(self):
         self.prs.save(self.path)

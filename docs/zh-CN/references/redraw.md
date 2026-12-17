@@ -28,6 +28,8 @@ python "$S/artwork_audit.py" build/figure.pptx --width-mm 177.8 --paths opposed
 python "$S/render.py" --circuit --width-mm 177.8 --paths opposed --width-px 2400 --proof-px 880 build/figure.pptx
 ```
 
+普通两臂拐角不能有实心结点。栅极线绕到器件外面又回到几乎同一行时，先尝试把两端对齐，逐个复核交叉和分支。程序能识别一部分这样的折返，不会自动改线。确需保留外圈反馈时，可在复核后使用 `--allow return`。
+
 程序先检查原生图元、指定色对、字形、线宽和孤立说明，再检查本次渲染的 PDF 及 PNG。失败时保留同目录中已有的导出文件。若用户指定标题或底栏，先在单独审阅目录用 `render.py --check` 出图，再向 `artwork_audit.py` 传入对应的 `--pdf` 以及特定的 `--allow header`、`--allow separator`、`--allow footer` 或 `--allow annotation`。独立指定的其他配色和多面板图用[通用校样流程](proofs.md)检查。
 
 按印刷宽度和放大三至四倍分别阅读。检查图内英文、所有栅极引线、交叉、下标、回线和灰度辨识度。单独按[布线检查](routing.md)逐端核对连接。保留原始文件及核对记录，避免在公开样例中包含他人的原图和私人设计。

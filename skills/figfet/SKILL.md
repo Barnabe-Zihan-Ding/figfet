@@ -13,7 +13,7 @@ Start from the paper's claim and the electrical connections. Discuss the work in
 When asked to redraw, improve or adapt a paper schematic, screenshot or PDF, follow [the redraw workflow](references/redraw.md) **before sketching**. The input gives visible connections and notation. Use FigFET styling unless the author explicitly names another style target. Never inherit the source screenshot's RGB values, page chrome or spacing by accident.
 
 - Build a visible pin table and a fresh grouped schematic with `scripts/symbols.py`. Import `INK, BLUE, RED, ORANGE` from `colors.py`. For opposite actions use red `#EE0000` and blue `#0000FF` on the paths and their direct labels. Keep ordinary connections black.
-- Allocate room by branch count. Align device rows and the dominant path, then route the returns. Omit stage banners, horizontal dividers and running explanations above or below a standalone circuit. Put prose in the caption outside the artwork.
+- Allocate room by branch count. Align device rows and the dominant path, then route the returns. Check ordinary elbows for stray dots. When two terminals almost share a row, try aligning them before taking the wire outside the device bank. Omit stage banners, horizontal dividers and running explanations above or below a standalone circuit. Put prose in the caption outside the artwork.
 - **Run** `python "$S/render.py" --circuit --width-mm 177.8 --paths opposed --proof-px 880 build/figure.pptx` for that two-column comparison. Set `S` to this skill's scripts directory. Choose the actual width and path roles from the guide. Correct failed checks in the source. Inspect the proof and trace the circuit separately before delivery.
 
 ## Interpret the brief
