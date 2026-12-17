@@ -1,0 +1,13 @@
+* CMOS inverting Schmitt trigger with positive feedback at both series stacks
+Vdd vdd 0 1.8
+Vin in 0 PWL(0 0 10n 0 210n 1.8 230n 1.8 430n 0 440n 0)
+M1 nx in 0 0 nmod w=4u l=0.5u
+M2 out in nx 0 nmod w=4u l=0.5u
+M3 px in vdd vdd pmod w=8u l=0.5u
+M4 out in px vdd pmod w=8u l=0.5u
+M5 vdd out nx 0 nmod w=4u l=0.5u
+M6 0 out px vdd pmod w=8u l=0.5u
+CL out 0 20f
+.model nmod nmos level=1 vto=0.42 kp=170u gamma=0.35 phi=0.7 lambda=0.035 tox=10n cgso=0.2n cgdo=0.2n
+.model pmod pmos level=1 vto=-0.42 kp=75u gamma=0.35 phi=0.7 lambda=0.04 tox=10n cgso=0.2n cgdo=0.2n
+.end

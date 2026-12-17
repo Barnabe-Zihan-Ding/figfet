@@ -1,0 +1,21 @@
+* Five-stage CMOS ring oscillator with equal lumped load per inverter
+Vdd vdd 0 1.8
+MN1 y1 y5 0 0 nmod w=2u l=0.5u
+MP1 y1 y5 vdd vdd pmod w=4u l=0.5u
+C1 y1 0 100f
+MN2 y2 y1 0 0 nmod w=2u l=0.5u
+MP2 y2 y1 vdd vdd pmod w=4u l=0.5u
+C2 y2 0 100f
+MN3 y3 y2 0 0 nmod w=2u l=0.5u
+MP3 y3 y2 vdd vdd pmod w=4u l=0.5u
+C3 y3 0 100f
+MN4 y4 y3 0 0 nmod w=2u l=0.5u
+MP4 y4 y3 vdd vdd pmod w=4u l=0.5u
+C4 y4 0 100f
+MN5 y5 y4 0 0 nmod w=2u l=0.5u
+MP5 y5 y4 vdd vdd pmod w=4u l=0.5u
+C5 y5 0 100f
+.ic v(y1)=0 v(y2)=1.8 v(y3)=0 v(y4)=1.8 v(y5)=0
+.model nmod nmos level=1 vto=0.42 kp=170u gamma=0.35 phi=0.7 lambda=0.035 tox=10n cgso=0.2n cgdo=0.2n
+.model pmod pmos level=1 vto=-0.42 kp=75u gamma=0.35 phi=0.7 lambda=0.04 tox=10n cgso=0.2n cgdo=0.2n
+.end

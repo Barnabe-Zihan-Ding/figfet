@@ -1,0 +1,12 @@
+* Floating differential source driving a cross-coupled CMOS full-wave rectifier
+Vrf src n SIN(0 1.5 10Meg)
+Rs src p 50
+M1 p n 0 0 nmod w=30u l=0.5u
+M2 n p 0 0 nmod w=30u l=0.5u
+M3 p n out out pmod w=60u l=0.5u
+M4 n p out out pmod w=60u l=0.5u
+RL out 0 5k
+CL out 0 500p
+.model nmod nmos level=1 vto=0.42 kp=170u gamma=0.35 phi=0.7 lambda=0.035 tox=10n cgso=0.2n cgdo=0.2n
+.model pmod pmos level=1 vto=-0.42 kp=75u gamma=0.35 phi=0.7 lambda=0.04 tox=10n cgso=0.2n cgdo=0.2n
+.end

@@ -52,6 +52,18 @@ python -m pip install python-pptx==1.0.2
 
 新开一个会话，附上网表、草图或数据，用 `$figfet` 调用。可以用中文提需求，图内文字统一使用英文。[从 v1 升级](docs/zh-CN/setup.md#从-v1-升级)
 
+## 从你的网表和仿真数据开始
+
+> 用 $figfet 把两路采样支路画清楚。另有三组交流仿真，帮我判断哪两组可以直接对比，另一组能说明什么。
+
+[![从晶体管网表导入的全差分采样保持电路](research/figures/sha.png)](research/figures/sha.pdf)
+
+[下载可编辑电路图](research/figures/sha.pptx) · [网表、性能图与实验复现](docs/zh-CN/research.md)
+
+[![折叠共源共栅 OTA 的两组负载对照](research/figures/load.png)](research/figures/load.pdf)
+
+这两组只改变负载。再看[输入对调实验](research/figures/polarity.pdf)，增益曲线几乎完全重合，相位却相差 180°。图中数据来自公开示例网表的 ngspice 仿真。
+
 ## 一个需求，三种构图
 
 > 用 $figfet 把这组 ADC 数据画成双栏图。频谱里要能看清限制 SFDR 的杂散，同时保留动态性能、DNL 和 INL。先给我三个版本。

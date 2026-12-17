@@ -29,5 +29,12 @@ jobs:
         run: |
           . .venv/bin/activate
           python skills/figfet/scripts/studio.py build/chain --only pipeline --panel a --columns both --render
+      - name: Replay transistor-level records and check their publication plots
+        run: |
+          . .venv/bin/activate
+          python research/circuits/run.py build/data
+          python research/evaluate.py build/data build/trials --render
+          python skills/figfet/scripts/netlist.py research/circuits/sha.cir build/sha.json --draw build/sha.pptx
+          python skills/figfet/scripts/netlist.py research/circuits/sha.cir build/check.json --verify build/sha.pptx
       - name: Check the standalone skill package
         run: python3 tools/package_skill.py

@@ -1,0 +1,24 @@
+{
+  "id": "nominal",
+  "family": "folded",
+  "analysis": "ac",
+  "csv": "nominal.csv",
+  "sha256": "ea897b6c0f9452a38d5da7db74b549cf90cc7f91009c9e504aa5b5873b4a9451",
+  "x": "frequency_hz",
+  "y": "gain_db",
+  "phase_deg": "phase_deg",
+  "source": "schematic simulation",
+  "units": {
+    "frequency_hz": "Hz",
+    "gain_db": "dB",
+    "phase_deg": "deg"
+  },
+  "conditions": {
+    "positive_source_gate": "M1",
+    "supply_v": 3.3,
+    "temperature_c": 27,
+    "common_mode_v": 1.2,
+    "differential_ac_v": 1,
+    "load_f": 2e-12
+  }
+}

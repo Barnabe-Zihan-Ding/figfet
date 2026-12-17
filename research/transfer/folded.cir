@@ -1,0 +1,24 @@
+* Single-ended folded-cascode OTA with replica PMOS bias and cascoded NMOS mirror
+Vdd vdd 0 3.3
+VinP inp 0 dc 1.2 ac 0.5
+VinN inn 0 dc 1.2 ac 0.5 180
+M1 xl inp tail 0 nmod w=12u l=1u
+M2 xr inn tail 0 nmod w=12u l=1u
+M3 xl bp vdd vdd pmod w=40u l=1u
+M4 xr bp vdd vdd pmod w=40u l=1u
+M5 left bpc xl vdd pmod w=25u l=1u
+M6 out bpc xr vdd pmod w=25u l=1u
+M7 left left yl 0 nmod w=13u l=1u
+M8 out left yr 0 nmod w=13u l=1u
+M9 yl yl 0 0 nmod w=10u l=1u
+M10 yr yl 0 0 nmod w=10u l=1u
+M11 tail bn 0 0 nmod w=12u l=1u
+M12 bn bn 0 0 nmod w=4u l=1u
+M13 bp bp vdd vdd pmod w=40u l=1u
+M14 bpc bpc bp vdd pmod w=50u l=1u
+Ip bpc 0 30u
+In vdd bn 10u
+CL out 0 2p
+.model nmod nmos level=1 vto=0.52 kp=155u gamma=0.4 phi=0.7 lambda=0.04 tox=12n cgso=0.23n cgdo=0.23n
+.model pmod pmos level=1 vto=-0.55 kp=65u gamma=0.4 phi=0.7 lambda=0.04 tox=12n cgso=0.23n cgdo=0.23n
+.end

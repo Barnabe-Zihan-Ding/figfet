@@ -1,6 +1,6 @@
 ---
 name: figfet
-description: Choose, draw or review IEEE-style figures for analog, mixed-signal, power, RF and digital IC papers from plain-language requests, circuits, manuscript claims or data. Use for schematics, imager readout, high-speed links, node waveforms, timing diagrams, ADC decisions, error-feedback SARs, LC oscillators, Gilbert mixers, bandgap references, level shifters, Class-AB OTAs, 6T SRAM, interleaved converters, PLLs, CMOS transmission gates, LDO feedback, converter phases, performance plots and editable grouped PowerPoint figures with vector PDF export. Extract or reflow individual panels at one- or two-column width.
+description: Choose, draw or review IEEE-style figures for analog, mixed-signal, power, RF and digital IC papers from plain-language requests, SPICE and Spectre netlists, CSV or TSV simulation records and manuscript claims. Use for schematics, imager readout, high-speed links, node waveforms, timing diagrams, ADC decisions, error-feedback SARs, LC oscillators, Gilbert mixers, bandgap references, level shifters, Class-AB OTAs, 6T SRAM, interleaved converters, PLLs, CMOS transmission gates, LDO feedback, converter phases, performance plots and editable grouped PowerPoint figures with vector PDF export. Extract or reflow individual panels at one- or two-column width.
 license: MIT
 ---
 
@@ -15,6 +15,12 @@ When the author describes a circuit, a phenomenon or a desired explanation in th
 - For **what connects where**, prioritize the electrical topology. For **what changes and why**, attach a few correlated miniature traces to the actual nodes. For **when a state changes**, use phase snapshots or synchronized timing. For **how much**, use calibrated data and a quantitative plot.
 - If the user requests a figure, make it. Use the examples as building blocks. Adapt the topology, polarity, events, labels and meaningful details even if this requires a new generator. If they ask which figures to include, make recommendations tied to their claims without silently editing the manuscript.
 - Before delivery, compare the actual drawing against the request. Confirm the right nodes, event signs, excluded elements, units, evidence level and physical width. In particular, an illustrative pulse cannot support an absolute performance claim.
+
+## Use the author's files
+
+- With **unknown plot intent**, inspect the files first. Use [36 engineering questions](references/questions.md) to propose the smallest useful set of panels and say what would need another run. Distinguish a single observation, a matched change and coverage over a sweep. Calculate from every valid sample. Keep incomplete runs visible in the record.
+- With **CSV or TSV**, use the [measurement workflow](references/measurements.md). Inspect the headers with `publish.py` and bind the chosen quantities, units, provenance and conditions before generating the plot, metrics and caption. Compare matched runs only when the declared changing factor is isolated. For the two parameterized reference circuits use [study refresh](references/adapt.md).
+- With **SPICE or Spectre**, read [structural import and projections](references/netlist.md). Never pass an arbitrary deck to a solver on import. Follow unknown wrappers to their definitions or preserve opaque interfaces. Verify the actual output, including a deliberately omitted branch or collapsed boundary, against the source.
 
 ## Extract an individual panel
 

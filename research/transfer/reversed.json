@@ -1,0 +1,24 @@
+{
+  "id": "reversed",
+  "family": "folded",
+  "analysis": "ac",
+  "csv": "reversed.csv",
+  "sha256": "9dd19d82942ce71629197ac1f0a5712edff715f007c245003aeccb8fd59ddd59",
+  "x": "frequency_hz",
+  "y": "gain_db",
+  "phase_deg": "phase_deg",
+  "source": "schematic simulation",
+  "units": {
+    "frequency_hz": "Hz",
+    "gain_db": "dB",
+    "phase_deg": "deg"
+  },
+  "conditions": {
+    "positive_source_gate": "M2",
+    "supply_v": 3.3,
+    "temperature_c": 27,
+    "common_mode_v": 1.2,
+    "differential_ac_v": 1,
+    "load_f": 2e-12
+  }
+}

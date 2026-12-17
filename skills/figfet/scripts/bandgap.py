@@ -11,6 +11,8 @@ import math
 from pathlib import Path
 
 from check_wiring import audit
+from study_sources import configured, check_value
+from sample_bandgap import MARKERS
 from routing import route_path, mirror_path
 from symbols import (
     BLUE,
@@ -43,19 +45,35 @@ def ptat(t):
     return KQ * (273.15 + t) * math.log(8)
 
 
-def terms(t):
+def terms(t, r2=R2):
     """Return V_EB3 and I R2 in volts, given temperature in degrees Celsius."""
     T = 273.15 + t
     T0 = 300.15
     i = ptat(t) / R1
     # PNP emitter current is (1 + 1/BF) times collector current.
     Is = 1e-16 * (T / T0) ** 3 * math.exp((1.11 / KQ) * (1 / T0 - 1 / T))
-    return KQ * T * math.log(i / (1.01 * Is)), i * R2
+    return KQ * T * math.log(i / (1.01 * Is)), i * r2
 
 
-def samples():
-    rows = Path(__file__).with_name("bandgap.csv").read_text(encoding="ascii").splitlines()
+def samples(csv_text=None):
+    if csv_text is None:
+        csv_text = Path(__file__).with_name("bandgap.csv").read_text(encoding="ascii")
+    rows = csv_text.splitlines()
+    if not rows or rows[0] != "temp_c,veb3_v,ir2_v":
+        raise ValueError("Unexpected bandgap CSV header")
     return [tuple(map(float, row.split(","))) for row in rows[1:]]
+
+
+def validate(data, r2):
+    check_value("bandgap", r2 / 1000)
+    if any(len(row) != 3 for row in data) or [row[0] for row in data] != list(MARKERS):
+        raise ValueError("Incomplete bandgap marker sweep")
+    for t, a, b in data:
+        eb, ir = terms(t, r2)
+        if not (abs(eb - a) < 2e-6 and abs(ir - b) < 15e-6):
+            raise ValueError(
+                f"Bandgap samples disagree with R2 at {t:g} °C. Run study_refresh.py"
+            )
 
 
 def _spec():
@@ -113,7 +131,7 @@ def _spec():
     )
 
 
-def _core(g):
+def _core(g, r2):
     s = _spec()
 
     def attach(name, anchors):
@@ -132,7 +150,7 @@ def _core(g):
             resistor(dev, x, 115)
             attach(f"R{n - 1}", {"H": (x, 102), "L": (x, 128)})
             label(dev, x - (19 if n == 2 else 21), 109, sub("R", str(n - 1)))
-            label(dev, x - (19 if n == 2 else 21), 120, f"{(R1 if n == 2 else R2) / 1000:g} kΩ")
+            label(dev, x - (19 if n == 2 else 21), 120, f"{(R1 if n == 2 else r2) / 1000:g} kΩ")
     amp = group(g, "A1 / DC error amplifier")
     path(amp, [(65, 85), (83, 53), (101, 85), (65, 85)], INK, 0.94, "Error amplifier")
     for x, t in [(74, "−"), (92, "+")]:
@@ -169,11 +187,11 @@ def _core(g):
     return s
 
 
-def _plot_text(g, x, y, text, color=INK):
+def _plot_text(g, x, y, text, color=INK, *, width=None):
     # Opaque backgrounds keep the light grid off the small subscript glyphs.
     from draw_examples import rgb
 
-    shape = label(g, x, y, text, color)
+    shape = label(g, x, y, text, color, width=width)
     shape.fill.solid()
     shape.fill.fore_color.rgb = rgb(WHITE)
 
@@ -203,7 +221,9 @@ def _balance(g):
         return 92 - v * 1.50
 
     label(g, 434, 10, sub("I = V", "T") + sub(" ln 8 / R", "1"))
-    _axes(g, x, y, [5, 7, 9, 11, 13, 15], [-45, -30, -15, 0, 15, 30, 45], "Branch current, I (µA)")
+    _axes(
+        g, x, y, [5, 7, 9, 11, 13, 15], [-45, -30, -15, 0, 15, 30, 45], "Branch current, I (µA)"
+    )
     label(g, 310, 10, sub("V", "Y") + sub(" − V", "X") + [(" (mV)", False)])
     line(g, (282, 92), (492, 92), INK, 0.72, "Balance")
     for j, (t, c) in enumerate([(-40, BLUE), (27, INK), (125, ORANGE)]):
@@ -226,21 +246,33 @@ def _balance(g):
     label(g, 380, 197, "(b)  Current at zero input error", size=8.5)
 
 
-def _sweep(g, total):
+def _range(values):
+    # Keep clear margins at both extremes, even for a monotonic sweep.
+    vmin = min(values)
+    vmax = max(values)
+    for step in (0.5, 1, 1.5, 2, 2.5, 3, 4, 5):
+        first = step * math.floor(vmin / step - 0.25)
+        if first + 5.75 * step >= vmax:
+            return [first + j * step for j in range(7)]
+    raise ValueError("Output range exceeds the bandgap panel")
+
+
+def _sweep(g, total, r2, data):
     left = 282 if total else 35
+    values = [sum(terms(t, r2)) * 1000 for t in range(-40, 126)]
+    if total:
+        trace = values + [(a + b) * 1000 for _, a, b in data]
+        yt = _range(trace)
+    else:
+        yt = [300, 400, 500, 600, 700, 800]
 
     def x(t):
         return left + 210 * (t + 40) / 165
 
     def y(mv):
-        return 329 - (mv - 1161.5) * 95 / 3 if total else 329 - (mv - 300) * 0.19
+        return 329 - (mv - yt[0]) * 95 / (yt[-1] - yt[0]) if total else 329 - (mv - 300) * 0.19
 
     xt = [-40, -10, 20, 50, 80, 110, 125]
-    yt = (
-        [1161.5, 1162, 1162.5, 1163, 1163.5, 1164, 1164.5]
-        if total
-        else [300, 400, 500, 600, 700, 800]
-    )
     _axes(g, x, y, xt, yt, "Temperature (°C)")
     label(g, left + 25, 220, sub("V", "REF") + [(" (mV)", False)] if total else "Voltage (mV)")
     line(g, (left + 89, 220), (left + 104, 220), INK, 1.12, "Key")
@@ -251,15 +283,28 @@ def _sweep(g, total):
         color = [RED, BLUE, INK][n]
         points = []
         for t in range(-40, 126):
-            a, b = terms(t)
+            a, b = terms(t, r2)
             points.append((x(t), y(1000 * (a, b, a + b)[n])))
         path(g, points, color, 1.15, ["CTAT", "PTAT", "Sum"][n])
-        for t, a, b in samples():
+        for t, a, b in data:
             circle(g, x(t), y(1000 * (a, b, a + b)[n]), 2, WHITE, color, "DC operating point")
     if total:
-        _plot_text(g, 387, 273.5, sub("V", "REF") + sub(" = V", "EB3") + sub(" + IR", "2"))
-        values = [sum(terms(t)) for t in range(-40, 126)]
-        _plot_text(g, 387, 289.5, f"{(max(values) - min(values)) * 1000:.2f} mV peak to peak")
+        # Reserve the full text rectangle under the curve. With strong
+        # temperature drift the empty corner depends on the sign of the slope.
+        u, v = 387, 273.5
+        spread = f"{max(values) - min(values):.2f} mV peak to peak"
+        if r2 != R2:
+
+            def bottom(center):
+                return max(y(val) for i, val in enumerate(values) if abs(x(i - 40) - center) < 53)
+
+            u = min(range(338, 437), key=bottom)
+            if bottom(u) > 292:
+                raise ValueError("No clear annotation space for bandgap sweep")
+            v = (bottom(u) + 329 - 16) / 2
+            spread = f"{max(values) - min(values):.2f} mV p-p (analytic)"
+        _plot_text(g, u, v, sub("V", "REF") + sub(" = V", "EB3") + sub(" + IR", "2"))
+        _plot_text(g, u, v + 16, spread, width=94 if r2 != R2 else None)
     else:
         _plot_text(g, 106, 242, sub("V", "EB3") + [("  (CTAT)", False)], RED)
         _plot_text(g, 106, 319, sub("IR", "2") + [("  (PTAT)", False)], BLUE)
@@ -267,15 +312,22 @@ def _sweep(g, total):
         g,
         left + 105,
         366,
-        "(d)  Residual curvature" if total else "(c)  Opposing temperature coefficients",
+        ("(d)  Residual curvature" if r2 == R2 else "(d)  Reference temperature drift")
+        if total
+        else "(c)  Opposing temperature coefficients",
         size=8.5,
     )
 
 
-def bandgap():
+def bandgap(*, data=None, r2_ohm=None):
+    if data is None:
+        data = samples()
+    if r2_ohm is None:
+        r2_ohm = round(configured("bandgap")[1] * 1000)
+    validate(data, r2_ohm)
     prs, g = canvas(375)
-    s = _core(group(g, "(a) Bandgap core"))
+    s = _core(group(g, "(a) Bandgap core"), r2_ohm)
     _balance(group(g, "(b) Input balance"))
-    _sweep(group(g, "(c) PTAT and CTAT terms"), False)
-    _sweep(group(g, "(d) Output voltage"), True)
+    _sweep(group(g, "(c) PTAT and CTAT terms"), False, r2_ohm, data)
+    _sweep(group(g, "(d) Output voltage"), True, r2_ohm, data)
     return prs, s

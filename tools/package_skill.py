@@ -25,6 +25,7 @@ PATTERNS = (
     "scripts/*.py",
     "assets/*.svg",
     "assets/*.png",
+    "assets/*.json",
 )
 
 

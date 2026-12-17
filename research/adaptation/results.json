@@ -1,0 +1,195 @@
+{
+  "baseline": "4f617406be397204c8a48eaedbcf15851bc8d3ed",
+  "current_study_sources": {
+    "mixer.py": "0ac00819a5f5378c8f0ed87a9465414ce35774a106cd5df9df5ee31e25e84a4c",
+    "sample_mixer.py": "7b9473d76171df7e148e303d0cb43b16c37c84b57a0813c1ceae4c2eed5ae802",
+    "bandgap.py": "5223e0f38b258c187981382fafea0054c2f94e9bf06866768fcc6d7d405fb7f1",
+    "sample_bandgap.py": "5e2ed758c0747b45f512f1094b72181c11542fd7b2185e0029e68da8df10baab",
+    "study_sources.py": "317b3907f617077e562d8a26a88185eef2e947b00af7d001c410f4bce157d29b"
+  },
+  "python": "3.11.15",
+  "python_pptx": "1.0.2",
+  "ngspice": "ngspice-46 : Circuit level simulation program",
+  "mixer": {
+    "oracle": [
+      {
+        "deck_sha256": "f67298499a6f0f72e8d6932ec791b0ef426b0c206c3177dc95eccd5eb3d33bff",
+        "solver_output_sha256": "9853987bac5cc137adcbe97ee449688e5bb12a259e3aee1667a9081235de7dca",
+        "points": 4000,
+        "rf_mhz": 110,
+        "lo_mhz": 100,
+        "if_mhz": 10,
+        "if_peak_mv": 63.272847,
+        "gain_db": 10.003782
+      },
+      {
+        "deck_sha256": "42a106bdb51c725a4770b637cee8c9a79150da547e32cf3cd87180fbebf11412",
+        "solver_output_sha256": "f92cdb4fb3e03671aaadc7c3eb529ddf8201bfe8ab76381039522f9632f8759b",
+        "points": 4000,
+        "rf_mhz": 110,
+        "lo_mhz": 90,
+        "if_mhz": 20,
+        "if_peak_mv": 63.272913,
+        "gain_db": 10.003791
+      }
+    ],
+    "same_original": true,
+    "frozen": {
+      "original": {
+        "status": "matched",
+        "native_sha256": "09f32bf7fd20f2314922261faf747509e5cdea1569dc14a46874479f7cb428ae",
+        "stem_mhz": 9.9999,
+        "labels": [
+          "10 MHz",
+          "10.00 dB",
+          "190 MHz",
+          "210 MHz",
+          "410 MHz",
+          "fLO = 100 MHz",
+          "vIF = 63.27 mV peak"
+        ]
+      },
+      "deck_only": {
+        "status": "inconsistent",
+        "native_sha256": "09f32bf7fd20f2314922261faf747509e5cdea1569dc14a46874479f7cb428ae",
+        "stem_mhz": 9.9999,
+        "labels": [
+          "10 MHz",
+          "10.00 dB",
+          "190 MHz",
+          "210 MHz",
+          "410 MHz",
+          "fLO = 100 MHz",
+          "vIF = 63.27 mV peak"
+        ]
+      },
+      "new_samples": {
+        "status": "failed",
+        "diagnostic": "KeyError: 1"
+      }
+    },
+    "current": {
+      "original": {
+        "status": "matched",
+        "native_sha256": "09f32bf7fd20f2314922261faf747509e5cdea1569dc14a46874479f7cb428ae",
+        "stem_mhz": 9.9999,
+        "labels": [
+          "10 MHz",
+          "10.00 dB",
+          "190 MHz",
+          "210 MHz",
+          "410 MHz",
+          "fLO = 100 MHz",
+          "vIF = 63.27 mV peak"
+        ]
+      },
+      "deck_only": {
+        "status": "blocked",
+        "diagnostic": "ValueError: Mixer samples and LO disagree. Refresh the study with study_refresh.py"
+      },
+      "new_samples": {
+        "status": "matched",
+        "native_sha256": "7cbba2d5ab013516f0eb7ea310ed32b996463ac055c024193ea10700592b9415",
+        "stem_mhz": 20.0,
+        "labels": [
+          "10.00 dB",
+          "160 MHz",
+          "20 MHz",
+          "200 MHz",
+          "380 MHz",
+          "fLO = 90 MHz",
+          "vIF = 63.27 mV peak"
+        ]
+      }
+    }
+  },
+  "bandgap": {
+    "oracle": [
+      {
+        "deck_sha256": "9c6585d6d9eaff21401e10abca15e191dc5aa7819dc329e288f41e4c74bebbec",
+        "solver_output_sha256": "8d2484319d248738535895ee306e18d40c9fb3438123106642fe2b3c8136a7ca",
+        "points": 166,
+        "r2_kohm": 53.1,
+        "simulated_pp_mv": 1.904006,
+        "analytic_pp_mv": 1.903779
+      },
+      {
+        "deck_sha256": "3a26263eb99d71df6606c4cb4c25bf8e6e0eb0d997786126c73660167969f993",
+        "solver_output_sha256": "0cf942c81499f6c067c8ad65bc86809baf241448dff0d41ce4ad4d096864abc7",
+        "points": 166,
+        "r2_kohm": 51.0,
+        "simulated_pp_mv": 11.0464,
+        "analytic_pp_mv": 11.045254
+      }
+    ],
+    "same_original": true,
+    "frozen": {
+      "original": {
+        "status": "matched",
+        "native_sha256": "8ea33026209107e48998f3b7fa97f605c43409829d5cd1a082277797c643adfa",
+        "max_marker_error_c": 1.6e-05,
+        "max_marker_error_mv": 2e-06,
+        "outside_frame": 0,
+        "labels": [
+          "1.90 mV peak to peak",
+          "5.6 kΩ",
+          "53.1 kΩ"
+        ]
+      },
+      "deck_only": {
+        "status": "inconsistent",
+        "native_sha256": "8ea33026209107e48998f3b7fa97f605c43409829d5cd1a082277797c643adfa",
+        "max_marker_error_c": 1.6e-05,
+        "max_marker_error_mv": 26.754921,
+        "outside_frame": 0,
+        "labels": [
+          "1.90 mV peak to peak",
+          "5.6 kΩ",
+          "53.1 kΩ"
+        ]
+      },
+      "new_samples": {
+        "status": "inconsistent",
+        "native_sha256": "762b1fa5789a134a28381758dd4e8d38b71e159b0ab563822152355f789f7109",
+        "max_marker_error_c": 1.6e-05,
+        "max_marker_error_mv": 2e-06,
+        "outside_frame": 9,
+        "labels": [
+          "1.90 mV peak to peak",
+          "5.6 kΩ",
+          "53.1 kΩ"
+        ]
+      }
+    },
+    "current": {
+      "original": {
+        "status": "matched",
+        "native_sha256": "8ea33026209107e48998f3b7fa97f605c43409829d5cd1a082277797c643adfa",
+        "max_marker_error_c": 1.6e-05,
+        "max_marker_error_mv": 2e-06,
+        "outside_frame": 0,
+        "labels": [
+          "1.90 mV peak to peak",
+          "5.6 kΩ",
+          "53.1 kΩ"
+        ]
+      },
+      "deck_only": {
+        "status": "blocked",
+        "diagnostic": "ValueError: Bandgap samples disagree with R2 at -40 °C. Run study_refresh.py"
+      },
+      "new_samples": {
+        "status": "matched",
+        "native_sha256": "696d6c9af99a100c9f1a4509ac6d310fc3f81070c3dd129bb7ed2234567a2c19",
+        "max_marker_error_c": 1.6e-05,
+        "max_marker_error_mv": 5e-06,
+        "outside_frame": 0,
+        "labels": [
+          "11.05 mV p-p (analytic)",
+          "5.6 kΩ",
+          "51 kΩ"
+        ]
+      }
+    }
+  }
+}

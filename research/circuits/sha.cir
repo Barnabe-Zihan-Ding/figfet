@@ -1,0 +1,35 @@
+* Differential track-and-hold with two CMOS unity-gain buffers and a shared mirror bias
+Vdd vdd 0 1.8
+Vp inp 0 PWL(0 0.75 20n 0.75 21n 1.05 450n 1.05 451n 0.75)
+Vn inm 0 PWL(0 1.05 20n 1.05 21n 0.75 450n 0.75 451n 1.05)
+Vtrack track 0 PULSE(1.8 0 400n 1n 1n 650n 1250n)
+Vhold hold 0 PULSE(0 1.8 400n 1n 1n 650n 1250n)
+It vdd vb 10u
+M8 vb vb 0 0 nmod w=5u l=1u
+MS1 hp track inp 0 nmod w=6u l=0.5u
+MS2 hp hold inp vdd pmod w=12u l=0.5u
+MS3 hn track inm 0 nmod w=6u l=0.5u
+MS4 hn hold inm vdd pmod w=12u l=0.5u
+CHp hp 0 4p
+CHn hn 0 4p
+MP1 lp outp tp 0 nmod w=12u l=1u
+MP2 xp hp tp 0 nmod w=12u l=1u
+MP3 lp lp vdd vdd pmod w=24u l=1u
+MP4 xp lp vdd vdd pmod w=24u l=1u
+MP5 tp vb 0 0 nmod w=10u l=1u
+MP6 outp xp vdd vdd pmod w=192u l=1u
+MP7 outp vb 0 0 nmod w=40u l=1u
+CCp xp outp 1.5p
+CLp outp 0 3p
+MN1 ln outn tn 0 nmod w=12u l=1u
+MN2 xn hn tn 0 nmod w=12u l=1u
+MN3 ln ln vdd vdd pmod w=24u l=1u
+MN4 xn ln vdd vdd pmod w=24u l=1u
+MN5 tn vb 0 0 nmod w=10u l=1u
+MN6 outn xn vdd vdd pmod w=192u l=1u
+MN7 outn vb 0 0 nmod w=40u l=1u
+CCn xn outn 1.5p
+CLn outn 0 3p
+.model nmod nmos level=1 vto=0.42 kp=170u gamma=0.35 phi=0.7 lambda=0.035 tox=10n cgso=0.2n cgdo=0.2n
+.model pmod pmos level=1 vto=-0.42 kp=75u gamma=0.35 phi=0.7 lambda=0.04 tox=10n cgso=0.2n cgdo=0.2n
+.end

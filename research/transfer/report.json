@@ -1,0 +1,51 @@
+{
+  "simulator": "ngspice-46",
+  "source_sha256": "83cbb84d15ab2c13b44ded3c0ab6551890c2362f7b4869bad291c48320862730",
+  "nominal": {
+    "deck_sha256": "169f74da5ede61d3e242e551c0214f17a22e6df7906df76657f50d11709490b6",
+    "dc": {
+      "output_v": 1.430142827285,
+      "gm_input_s": 0.00024498487072470725,
+      "supply_a": 0.0001000005667247,
+      "minimum_margin_v": 0.12072669821379234,
+      "max_kcl_error_a": 3.353218127869113e-10
+    },
+    "low_gain_db": 93.95122273601,
+    "low_phase_deg": -0.1483043151426,
+    "expected_polarity_retained": true,
+    "solver_cross_hz": 19216265.92055253,
+    "first_order_hz": 19495276.57928306
+  },
+  "loaded": {
+    "deck_sha256": "09eab996e7ab9178e5e8deea9efa62bdf30c06eb0edd3981d17782675b70c66e",
+    "dc": {
+      "output_v": 1.430142827285,
+      "gm_input_s": 0.00024498487072470725,
+      "supply_a": 0.0001000005667247,
+      "minimum_margin_v": 0.12072669821379234,
+      "max_kcl_error_a": 3.353218127869113e-10
+    },
+    "low_gain_db": 93.95079045881,
+    "low_phase_deg": -0.5905454860023,
+    "expected_polarity_retained": true,
+    "solver_cross_hz": 4834627.299162409,
+    "first_order_hz": 4873819.144820765
+  },
+  "reversed": {
+    "deck_sha256": "8850f8db4f06904991bcc83cb83ffd6b0c84947d6bf9523b71e822b118c962cd",
+    "dc": {
+      "output_v": 1.430142827231,
+      "gm_input_s": 0.00024498487072470725,
+      "supply_a": 0.0001000005667247,
+      "minimum_margin_v": 0.12072669821379234,
+      "max_kcl_error_a": 3.353217792901464e-10
+    },
+    "low_gain_db": 93.95122273602,
+    "low_phase_deg": 179.8516956849,
+    "expected_polarity_retained": false,
+    "solver_cross_hz": 19216265.92055253,
+    "first_order_hz": 19495276.57928306,
+    "largest_gain_change_db": 2.000888343900442e-11
+  },
+  "unity_frequency_ratio": 3.974715056914876
+}

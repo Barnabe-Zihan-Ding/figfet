@@ -1,0 +1,20 @@
+* PMOS-pass LDO with NMOS differential error amplifier and ESR-compensated capacitive output
+Vdd vdd 0 1.8
+Vref ref 0 0.75
+It vdd vb 10u
+M1 nl fb tail 0 nmod w=12u l=1u
+M2 vg ref tail 0 nmod w=12u l=1u
+M3 nl nl vdd vdd pmod w=24u l=1u
+M4 vg nl vdd vdd pmod w=24u l=1u
+M5 tail vb 0 0 nmod w=10u l=1u
+M6 vb vb 0 0 nmod w=5u l=1u
+M7 out vg vdd vdd pmod w=1500u l=0.5u
+Rtop out fb 60k
+Rbot fb 0 100k
+Resr out cap 1
+CL cap 0 1u
+Vload out load 0
+Istep load 0 PULSE(1m 10m 5u 400n 400n 15u 60u)
+.model nmod nmos level=1 vto=0.42 kp=170u gamma=0.35 phi=0.7 lambda=0.035 tox=10n cgso=0.2n cgdo=0.2n
+.model pmod pmos level=1 vto=-0.42 kp=75u gamma=0.35 phi=0.7 lambda=0.04 tox=10n cgso=0.2n cgdo=0.2n
+.end

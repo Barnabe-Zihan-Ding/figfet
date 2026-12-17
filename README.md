@@ -52,6 +52,18 @@ Use the Python environment your agent will run. For PDF and PNG export, install 
 
 Start a new session, attach your pin list, sketch or data and invoke `$figfet`. [Upgrading from v1](docs/setup.md#upgrading-from-v1)
 
+## Bring your own circuit or data
+
+> Use $figfet to draw the two sample paths in my netlist. I also have three AC runs. Which two can I compare, and what would the third tell a reviewer?
+
+[![A differential track-and-hold drawn from its transistor netlist](research/figures/sha.png)](research/README.md)
+
+[Edit this schematic](research/figures/sha.pptx) · [Supported netlists](skills/figfet/references/netlist.md) · [36 figure questions](skills/figfet/references/questions.md) · [Plot from CSV](skills/figfet/references/measurements.md)
+
+[![Gain and phase of a folded-cascode OTA from two ngspice runs](research/figures/load.png)](research/transfer/README.md)
+
+The two load cases share an input polarity. [Swapping the inputs](research/figures/polarity.pdf) leaves gain unchanged and shifts phase by 180°. Explore the [replayable studies](research/README.md) or [change the LO and reference resistor](skills/figfet/references/adapt.md).
+
 ## One prompt, three layouts
 
 > Use $figfet to plot my ADC data across two columns. Make the spur that limits SFDR easy to find. Keep the dynamic performance, DNL and INL. Show three options.

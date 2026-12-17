@@ -1,0 +1,18 @@
+* Two-stage Miller OTA with differential NMOS input and mirror-biased common-source output
+Vdd vdd 0 1.8
+Vp inp 0 dc 0.9 ac 0.5
+Vn inm 0 dc 0.9 ac 0.5 180
+It vdd vb 10u
+M1 nl inm tail 0 nmod w=12u l=1u
+M2 vx inp tail 0 nmod w=12u l=1u
+M3 nl nl vdd vdd pmod w=24u l=1u
+M4 vx nl vdd vdd pmod w=24u l=1u
+M5 tail vb 0 0 nmod w=10u l=1u
+M6 out vx vdd vdd pmod w=192u l=1u
+M7 out vb 0 0 nmod w=40u l=1u
+M8 vb vb 0 0 nmod w=5u l=1u
+Cc vx out 1.5p
+CL out 0 3p
+.model nmod nmos level=1 vto=0.42 kp=170u gamma=0.35 phi=0.7 lambda=0.035 tox=10n cgso=0.2n cgdo=0.2n
+.model pmod pmos level=1 vto=-0.42 kp=75u gamma=0.35 phi=0.7 lambda=0.04 tox=10n cgso=0.2n cgdo=0.2n
+.end
