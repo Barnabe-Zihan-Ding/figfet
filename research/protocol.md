@@ -1,0 +1,17 @@
+# Engineering study protocol
+
+## Scope
+
+The experimental unit is a circuit topology. Four operating points of the same design remain a single cluster. This is an engineering pilot with inspectable circuits, not a blinded generalization trial. Freeze FigFET v2.2.0 at `4f617406be397204c8a48eaedbcf15851bc8d3ed`. Separate tests of electrical connectivity, analytical validity, vector export and preservation of human edits. Report unsupported and failed cases. Never count a skipped task as a pass.
+
+## Planned tests
+
+1. **Adaptation.** Change only the LO of the differential mixer from 100 to 90 MHz or R2 of the reference from 53.1 to 51 kΩ. Replay the trusted ngspice decks, rebuild the frozen examples with the replacement samples and inspect native marks. Compare with the parameter-aware refresh. Target the difference frequency and VREF range. Compare visible annotations against the proper analytical or simulated source.
+2. **Transfer.** Use transistor-level regulator, sampler, amplifier, hysteretic input, rectifier and oscillator decks. Select four declared operating points per topology before inspecting figure quality. Keep every run. Independently compute extrema and excursion on the full record. Where specified, check settling or gain crossing against the solver-side implementation. Require a native figure and an exact link to the source bytes. Compare floating-point results within relative 1e−6 or absolute 1e−15 in the recorded units.
+3. **Perturbation.** Pair each point with the next in cyclic order. Test acceptance when the announced comparison variable changes, rejection with an additional uncontrolled difference, and rejection of stale source hashes. Compare against the same checks with condition matching or hashing disabled. Use an identical record pair on both sides. This is a software fault test. No estimates of human preference follow from it.
+4. **Revision.** Change the input record with a hand-positioned label. Compare reuse of the old deck, clean regeneration and selective refresh for visible numerical freshness and retention of the move. In a separate trial substitute an incorrect numerical label. Count conflicts and false approvals. The controlled edits are scripted.
+5. **Regression.** Compare existing examples with their checked-in native masters. Run the full test suite, vector checks, print proofs and an independent pin comparison when a mapping exists. Count breaks, polarity errors and missing pins separately from text and spacing issues.
+
+## Future external evaluation
+
+Before a claim about generalization, hold out independent designs by topology and source, including proprietary models represented by opaque ports. Freeze brief, data, metric definitions and acceptable alternatives with an independent circuit reviewer. Randomize figure order and hide method identity. Balance answer order for tasks such as tracing a feedback path or identifying the limiting condition. Measure correctness first, then time to a usable revision and print readability. Compare the same model, input, budget and repair limit across direct prompting, style rules, the frozen skill and the full method. Compare circuit editors only on mutually supported input and output tasks. Estimate uncertainty by independent circuit, retaining paired observations. Publish failures and a license inventory with all reusable cases. Do not substitute repeated runs of a single design or model for independent human observations.
