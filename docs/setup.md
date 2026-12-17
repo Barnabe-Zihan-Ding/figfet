@@ -32,10 +32,13 @@ python3 -m venv .venv
 python -m pip install -r requirements.txt
 python skills/figfet/scripts/studio.py build --only comparator
 python skills/figfet/scripts/check_wiring.py build/comparator.json
+python skills/figfet/scripts/verify_drawing.py build/comparator.pptx --example comparator
 python skills/figfet/scripts/inspect_pptx.py build/comparator.pptx --native --clean --width-mm 177.8
 ```
 
 Open `build/comparator.pptx` to edit the transistors and timing traces. Use a new output directory for each revision. Keep manual edits separate from files you plan to regenerate.
+
+Rendering uses bundled samples. Install ngspice only to [replay the three circuit studies](../skills/figfet/references/routing.md). After manual changes, inspect the [rendered differences](../skills/figfet/references/proofs.md) and the native wiring separately.
 
 ## Rendering
 

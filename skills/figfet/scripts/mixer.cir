@@ -1,0 +1,28 @@
+* FigFET illustrative double-balanced CMOS mixer. Generic Level 1, no PDK.
+* RF and LO amplitudes at each gate are half the differential peak.
+VDD dd 0 1.8
+VRFP rfp 0 SIN(0.75 10m 110Meg)
+VRFN rfn 0 SIN(0.75 -10m 110Meg)
+VLOP lop 0 SIN(1.25 0.25 100Meg)
+VLON lon 0 SIN(1.25 -0.25 100Meg)
+I0 tail 0 200u
+R1 dd on 4k
+R2 dd op 4k
+M1 x rfp tail 0 NM W=20u L=0.5u
+M2 y rfn tail 0 NM W=20u L=0.5u
+M3 on lop x 0 NM W=20u L=0.5u
+M4 op lon x 0 NM W=20u L=0.5u
+M5 on lon y 0 NM W=20u L=0.5u
+M6 op lop y 0 NM W=20u L=0.5u
+.model NM NMOS (LEVEL=1 VTO=0.40 KP=200u LAMBDA=0.02)
+.options reltol=1e-6
+.control
+set wr_singlescale
+set wr_vecnames
+save v(rfp) v(rfn) v(lop) v(lon) v(on) v(op) @m1[id] @m2[id] @m3[id] @m4[id] @m5[id] @m6[id]
+tran 25p 200n 0 10p
+linearize
+wrdata mixer.dat v(rfp) v(rfn) v(lop) v(lon) v(on) v(op) @m1[id] @m2[id] @m3[id] @m4[id] @m5[id] @m6[id]
+quit
+.endc
+.end

@@ -21,7 +21,7 @@
   <a href="README.md">English</a> &nbsp;·&nbsp;
   <a href="#安装">安装</a> &nbsp;·&nbsp;
   <a href="docs/zh-CN/gallery/README.md">分类画廊</a> &nbsp;·&nbsp;
-  <a href="gallery/FigFET-gallery.pdf">39 张图册</a> &nbsp;·&nbsp;
+  <a href="gallery/FigFET-gallery.pdf">42 张图册</a> &nbsp;·&nbsp;
   <a href="docs/zh-CN/gallery/options.md">多版对照</a> &nbsp;·&nbsp;
   <a href="https://github.com/Barnabe-Zihan-Ding/figfet/releases/latest">下载</a>
 </p>
@@ -74,12 +74,12 @@ python -m pip install python-pptx==1.0.2
 
 [查看完整画廊](docs/zh-CN/gallery/README.md) · [低中频接收机的镜像抑制](examples/quadrature.pdf) · [按绘图需求选图](docs/zh-CN/references/briefs.md)
 
-每张图提供可编辑的 PPTX、矢量 PDF、PNG 和生成代码。示例使用解析模型或合成数据。
+每张图提供可编辑的 PPTX、矢量 PDF、PNG 和生成代码。示例使用解析模型、合成数据或教学电路的 ngspice 仿真。
 
 | [数据转换器](docs/zh-CN/gallery/converters.md) | [模拟与射频电路](docs/zh-CN/gallery/analog.md) |
 |:---|:---|
 | [![噪声整形 SAR](docs/media/collections/converters.png)](docs/zh-CN/gallery/converters.md) | [![交叉耦合 LC 振荡器](docs/media/collections/analog.png)](docs/zh-CN/gallery/analog.md) |
-| **8 张** · 噪声整形、逐次逼近、流水线与采样 | **9 张** · LC 调谐、推挽驱动、锁相、接收机与滤波 |
+| **8 张** · 噪声整形、逐次逼近、流水线与采样 | **11 张** · 振荡器、混频器、推挽驱动、带隙基准与锁相环 |
 
 | [电源管理](docs/zh-CN/gallery/power.md) | [性能结果与统计](docs/zh-CN/gallery/results.md) |
 |:---|:---|
@@ -89,7 +89,7 @@ python -m pip install python-pptx==1.0.2
 | [传感器与版图](docs/zh-CN/gallery/physical.md) | [数字时序与器件符号](docs/zh-CN/gallery/library.md) |
 |:---|:---|
 | [![4T 像素与列采样](docs/media/collections/physical.png)](docs/zh-CN/gallery/physical.md) | [![6T SRAM 位单元与噪声容限](docs/media/collections/library.png)](docs/zh-CN/gallery/library.md) |
-| **3 张** · 芯片堆叠、器件剖面与电容匹配 | **4 张** · SRAM、寄存器、器件符号与标注线宽 |
+| **3 张** · 芯片堆叠、器件剖面与电容匹配 | **5 张** · SRAM、电平转换、寄存器、器件符号与标注 |
 
 ## 直接用 Python 出图
 
@@ -103,9 +103,15 @@ python skills/figfet/scripts/studio.py build/panels --only pipeline --panel a --
 
 打开 `build/adc/compare.pptx` 可以同时看三版，单图另存。ADC 性能图与 LDO 节点响应图有内置三版命令。其他题材由智能体根据电路构图，再用[对照页工具](docs/zh-CN/references/briefs.md#比较多种构图)汇总。
 
+## 从电路到仿真结果
+
+[混频器](examples/mixer.pdf) · [带隙基准](examples/bandgap.pdf) · [电平转换器](examples/shifter.pdf)
+
+三张图都附带[网表、仿真条件和复现方法](docs/zh-CN/references/routing.md)。改过 PowerPoint 后，检查器会回读导线、连接点和 MOS 端子，并把标签与定稿逐项比对。
+
 ## 投稿前核对
 
-- **电路连接。** 检查器会核对标准 MOS 符号是否引出真实的栅极导线。六张示例附正交布线清单，可据此检查开路、短路和缺少的连接点。仍需结合真实电路核对[端口极性和工作状态](docs/zh-CN/references/circuits.md)。
+- **电路连接。** 检查器会核对标准 MOS 符号是否引出真实的栅极导线。九张示例支持从 [PPTX 回读接线](docs/zh-CN/references/routing.md)并与独立清单比对，可据此检查开路、短路和缺少的连接点。仍需结合真实电路核对[端口极性和工作状态](docs/zh-CN/references/circuits.md)。
 - **版本差异。** [检查成图并对比两个 PDF](docs/zh-CN/references/proofs.md)。差异图会标出线条移位和颜色变化，24 组符号各有固定样张。
 - **印刷尺寸。** 示例采用两倍编辑画布，[图册](gallery/FigFET-gallery.pdf)按 177.8 mm 排版。请在实际栏宽下检查[线宽、字号、颜色与留白](docs/zh-CN/references/style.md)。
 - **数据口径。** 定量结果要提供原始数据、单位和测试条件。示意波形只用于解释机制。[结果图说明](docs/zh-CN/references/results.md)

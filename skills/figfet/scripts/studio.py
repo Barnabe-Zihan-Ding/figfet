@@ -41,8 +41,14 @@ from class_ab import class_ab
 from vco import vco
 from multiphase import multiphase
 from sram import sram
+from mixer import mixer
+from shifter import shifter
+from bandgap import bandgap
+
+STUDIES = {"mixer": mixer, "shifter": shifter, "bandgap": bandgap}
 
 BUILDERS = {
+    **STUDIES,
     "ns_sar": ns_sar,
     "class_ab": class_ab,
     "vco": vco,
@@ -88,10 +94,12 @@ def generate(folder, keys, *, ldo_options=None):
             demo(folder)
         elif key in ("pair", "sampler"):
             build(key, folder)
-        elif key == "ota":
-            deck, spec = ota()
-            finish_deck(deck).save(folder / "ota.pptx")
-            (folder / "ota.json").write_text(json.dumps(spec, indent=2) + "\n", encoding="utf-8")
+        elif key == "ota" or key in STUDIES:
+            deck, spec = (ota if key == "ota" else STUDIES[key])()
+            finish_deck(deck).save(folder / f"{key}.pptx")
+            (folder / f"{key}.json").write_text(
+                json.dumps(spec, indent=2) + "\n", encoding="utf-8"
+            )
         else:
             options = (ldo_options or {}) if key == "ldo_nodes" else {}
             finish_deck(BUILDERS[key](**options)).save(folder / (key + ".pptx"))
@@ -125,6 +133,8 @@ CATEGORIES = {
     "analog": (
         "vco",
         "class_ab",
+        "mixer",
+        "bandgap",
         "pll",
         "quadrature",
         "amplifier",
@@ -145,7 +155,7 @@ CATEGORIES = {
         "budget",
     ),
     "physical": ("imager", "section", "matching"),
-    "library": ("sram", "register", "symbols", "notation"),
+    "library": ("sram", "shifter", "register", "symbols", "notation"),
 }
 ALL = [key for section in CATEGORIES.values() for key in section]
 

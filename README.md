@@ -21,7 +21,7 @@
   <a href="README.zh-CN.md">简体中文</a> &nbsp;·&nbsp;
   <a href="#install">Install</a> &nbsp;·&nbsp;
   <a href="gallery/README.md">Gallery</a> &nbsp;·&nbsp;
-  <a href="gallery/FigFET-gallery.pdf">39 proofs</a> &nbsp;·&nbsp;
+  <a href="gallery/FigFET-gallery.pdf">42 proofs</a> &nbsp;·&nbsp;
   <a href="gallery/options/README.md">Layouts</a> &nbsp;·&nbsp;
   <a href="https://github.com/Barnabe-Zihan-Ding/figfet/releases/latest">Downloads</a>
 </p>
@@ -74,12 +74,12 @@ The wide version runs left to right. The narrow version folds the eight stages i
 
 [All collections](gallery/README.md) · [Featured RF receiver](examples/quadrature.pdf) · [Choose a figure by topic](skills/figfet/references/briefs.md)
 
-Each drawing includes an editable slide, vector proof, PNG and generator. The examples use analytical models or synthetic data.
+Each drawing includes an editable slide, vector proof, PNG and generator. The examples use analytical models, synthetic data or illustrative ngspice runs.
 
 | [Data converters](gallery/converters.md) | [Analog and RF circuits](gallery/analog.md) |
 |:---|:---|
 | [![Noise-shaping SAR](docs/media/collections/converters.png)](gallery/converters.md) | [![Cross-coupled LC oscillator](docs/media/collections/analog.png)](gallery/analog.md) |
-| **8 figures** · Noise shaping, SAR switching, pipelines and sampling | **9 figures** · LC tuning, Class-AB drive, PLLs, receivers and filters |
+| **8 figures** · Noise shaping, SAR switching, pipelines and sampling | **11 figures** · Oscillators, mixers, Class-AB drive, references and PLLs |
 
 | [Power management](gallery/power.md) | [Performance and statistics](gallery/results.md) |
 |:---|:---|
@@ -89,7 +89,7 @@ Each drawing includes an editable slide, vector proof, PNG and generator. The ex
 | [Sensors and layout](gallery/physical.md) | [Digital timing and symbols](gallery/library.md) |
 |:---|:---|
 | [![4T pixel and column sampling](docs/media/collections/physical.png)](gallery/physical.md) | [![6T SRAM cell and noise margins](docs/media/collections/library.png)](gallery/library.md) |
-| **3 figures** · Stacked dies, device cross-sections and capacitor matching | **4 figures** · SRAM, registers, device symbols and annotation weights |
+| **3 figures** · Stacked dies, device cross-sections and capacitor matching | **5 figures** · SRAM, level shifting, registers, symbols and annotations |
 
 ## Run without an agent
 
@@ -103,9 +103,15 @@ python skills/figfet/scripts/studio.py build/panels --only pipeline --panel a --
 
 Open `build/adc/compare.pptx`. Each option also has its own clean slide. The CLI includes three-layout presets for ADC performance and LDO node responses. For other figures the agent constructs alternatives with the [drawing primitives and review tool](skills/figfet/references/briefs.md#compare-layouts).
 
+## From schematic to simulation
+
+[Mixer](examples/mixer.pdf) · [Bandgap reference](examples/bandgap.pdf) · [Level shifter](examples/shifter.pdf)
+
+Trace each result to the [netlist and replay instructions](skills/figfet/references/routing.md). After a PowerPoint edit, read back the wires, junctions and MOS terminals and compare every label with the approved drawing.
+
 ## Check a figure before submission
 
-- **Connections.** Inspect the [pin and polarity rules](skills/figfet/references/circuits.md). The inspector checks for a visible wire at each standard MOS gate. Six examples provide orthogonal wire maps. The checker detects breaks, shorts and missing junctions against declared pins. Verify the source circuit and operating states independently.
+- **Connections.** Inspect the [pin and polarity rules](skills/figfet/references/circuits.md). The inspector checks for a visible wire at each standard MOS gate. Nine examples support [PPTX readback](skills/figfet/references/routing.md) against a reviewed pin map. The checker detects breaks, shorts and missing junctions against declared pins. Verify the source circuit and operating states independently.
 - **Changes.** [Check the placed figure and compare two PDFs](skills/figfet/references/proofs.md). The difference image shows moved strokes and recolored paths. A fixed master protects each of the 24 library symbols.
 - **Print size.** Use the [geometry and color guide](skills/figfet/references/style.md) at the actual inclusion width. The default decks use a 2× editing canvas. The [proof book](gallery/FigFET-gallery.pdf) places the examples at 177.8 mm.
 - **Evidence.** Supply the raw values and test conditions for quantitative plots. The [results guide](skills/figfet/references/results.md) distinguishes conceptual waveforms from numerical claims.

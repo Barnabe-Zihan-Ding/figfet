@@ -3,6 +3,7 @@
 from dataclasses import dataclass
 from hashlib import sha256
 import math
+import re
 from pathlib import Path
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
@@ -87,6 +88,8 @@ def _walk(parent, scale, ox=0, oy=0, sx=1, sy=1, groups=()):
         fx, fy = [tr.get("flip" + i) in ("1", "true") for i in "HV"]
         angle = int(tr.get("rot", "0")) % 21600000
         if group:
+            if any(child.tag != "{" + NS["a"] + "}xfrm" for child in props):
+                raise ValueError(f"unsupported group effect or inherited styling on {name}")
             if fx or fy or angle:
                 raise ValueError(f"review flipped or rotated group {name}")
             u, v = pair("chOff")
@@ -164,7 +167,28 @@ def read_page(path, width_mm=None):
             raise ValueError("expected a single slide")
         size = info.find("p:sldSz", NS)
         w, h = [int(size.get(k)) / 12700 for k in ("cx", "cy")]
-        slide = ET.fromstring(deck.read("ppt/slides/slide1.xml"))
+        rel = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+        rid = info.find("p:sldIdLst/p:sldId", NS).get("{" + rel + "}id")
+        links = ET.fromstring(deck.read("ppt/_rels/presentation.xml.rels"))
+        targets = [
+            r.get("Target")
+            for r in links
+            if rid
+            and r.get("Id") == rid
+            and r.get("Type") == rel + "/slide"
+            and r.get("TargetMode", "Internal") == "Internal"
+        ]
+        if len(targets) != 1 or not re.fullmatch(
+            r"(?:/ppt/)?slides/slide[1-9][0-9]*[.]xml", targets[0] or ""
+        ):
+            raise ValueError("unsupported slide relationship")
+        actual = "ppt/" + targets[0].removeprefix("/ppt/")
+        parts = [n for n in deck.namelist() if re.fullmatch(r"ppt/slides/slide[0-9]+[.]xml", n)]
+        if parts != [actual]:
+            raise ValueError("missing, duplicate or unreferenced slide parts")
+        slide = ET.fromstring(deck.read(actual))
+        if slide.get("show") in ("0", "false"):
+            raise ValueError("hidden slide")
     if width_mm is None:
         scale = 0.5 if abs(w - 1008) < 0.01 else 1.0
     else:

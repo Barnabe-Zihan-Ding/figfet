@@ -1,0 +1,25 @@
+FigFET | unloaded bandgap, balanced operating branch
+* Deliberately idealized circuit, no startup network or dynamic op-amp model.
+VDD dd 0 1.8
+M1 x gate dd dd mirror w=10u l=1u
+M2 y gate dd dd mirror w=10u l=1u
+M3 ref gate dd dd mirror w=10u l=1u
+E1 gate 0 y x 1e6
+R1 y e2 5.6k
+R2 ref e3 53.1k
+Q1 0 0 x unit 1
+Q2 0 0 e2 unit 8
+Q3 0 0 e3 unit 1
+.model unit pnp (is=1e-16 bf=100 xti=3 eg=1.11)
+.model mirror pmos (level=1 kp=50u vto=-0.45 lambda=0)
+.options tnom=27 reltol=1e-8 abstol=1e-15 vntol=1e-10
+.nodeset v(x)=0.65 v(y)=0.65 v(gate)=1.15 v(e2)=0.60 v(e3)=0.65 v(ref)=1.16
+.control
+set wr_vecnames
+set wr_singlescale
+set numdgt=12
+dc temp -40 125 1
+wrdata bandgap.dat v(x) v(y) v(e2) v(e3) v(ref) v(gate) i(vdd)
+quit
+.endc
+.end

@@ -10,7 +10,7 @@ python3 scripts/inspect_pptx.py build/hybrid.pptx --width-mm 177.8 --native --cl
 python3 scripts/render.py --check --proof-px 880 build/hybrid.pptx
 ```
 
-用 `python3 scripts/studio.py --list` 查看目录。按类别生成时可运行 `python3 scripts/studio.py build --category results`。六个类别为 `converters`、`analog`、`power`、`results`、`physical` 和 `library`。省略 `--only` 和 `--category` 即生成全部 39 个示例。再次生成会覆盖同名文件，手工修改的版本应另存到其他目录。只导出来源可信的演示文稿，并确认 PNG 和 PDF 与当前源文件对应。多版导出参见[比较多种构图](briefs.md#比较多种构图)。默认预览宽 1600 px。矢量 PDF 使用两倍编辑页面尺寸，在 LaTeX 中插入时应明确指定宽度。
+用 `python3 scripts/studio.py --list` 查看目录。按类别生成时可运行 `python3 scripts/studio.py build --category results`。六个类别为 `converters`、`analog`、`power`、`results`、`physical` 和 `library`。省略 `--only` 和 `--category` 即生成全部 42 个示例。再次生成会覆盖同名文件，手工修改的版本应另存到其他目录。只导出来源可信的演示文稿，并确认 PNG 和 PDF 与当前源文件对应。多版导出参见[比较多种构图](briefs.md#比较多种构图)。默认预览宽 1600 px。矢量 PDF 使用两倍编辑页面尺寸，在 LaTeX 中插入时应明确指定宽度。
 
 单独出图可参阅[单栏和双栏子图](panels.md)。拆出的页面已按实际印刷尺寸设置。
 
@@ -18,6 +18,9 @@ python3 scripts/render.py --check --proof-px 880 build/hybrid.pptx
 |---|---|---|
 | `ns_sar` | `ns_sar.py` | 输入 21.10 LSB 与上次残差 0.25 LSB 相加。五次比较得到 10101，减去 21.50 LSB 的码中心，留下 −0.15 LSB 残差。红方块和蓝圆圈对比白量化误差模型下的带内功率。过采样率为 16 时两者相差 18.92 dB。 |
 | `vco` | `vco.py` | 电容阵列选码和调谐电压共同确定 4.983 GHz 的载频。顺着红蓝两个节点看互补电压与支路电流。相噪采用独立的示例模型，积分区间为 100 kHz 至 10 MHz。 |
+| `mixer` | `mixer.py` | 110 MHz 差分输入与 100 MHz 本振产生 10 MHz 中频。示例一级模型给出的中频峰值为 63.27 mV，对应电压转换增益为 10.00 dB。蓝色正弦是灰色差分输出的一次傅里叶分量。 |
+| `bandgap` | `bandgap.py` | 1∶8 的发射极面积比决定 R1 中的电流。两项温度斜率互相抵消后，−40 至 125 °C 范围内仍有 1.90 mV 的峰峰变化。圆点为 ngspice 在空载非零工作支路上的直流采样点。该模型不描述启动和环路动态。 |
+| `shifter` | `shifter.py` | 从 0.9 V 输入沿交叉耦合 PMOS 对追踪至 1.8 V 输出。在各自电源幅值的一半处读数，20 fF 负载的上升和下降延迟分别为 62.9 ps、196.5 ps。节点小波形与完整图采用同一次仿真的上升沿样本。 |
 | `class_ab` | `class_ab.py` | 4 ns 时上拉和下拉管各导通 120 µA，为静态电流 30 µA 的四倍。输出级模型采用给定的互补栅压，分开展示共模检测与差分负载响应。 |
 | `multiphase` | `multiphase.py` | 理想 2:1 前级给两个降压桥臂供电，母线为 4 V。开关频率 2 MHz、占空比 3/8，每个 1 µH 支路的纹波峰峰值为 468.75 mA。两路相差半周期，共用输出端的合成电流纹波为 187.50 mA。 |
 | `sram` | `sram.py` | 匹配的平方律模型给出保持和读取时的静态噪声容限，分别为 354 mV 和 178 mV。直流读测试将两条位线钳在高电平。时序图中预充后位线浮置，读出差分信号，再由写驱动器施加数据。 |
@@ -103,7 +106,7 @@ finish_deck(deck).save("sampling_gate.pptx")
 
 ## 各项检查的适用范围
 
-`check_wiring.py` 读取 `comparator`、`amplifier`、`ldo_nodes`、`ota`、`pair` 和 `sampler` 生成的 JSON。对新设计，应根据可信的引脚清单独立填写 `expected`。用 `pins` 指定精确的整数坐标，`wires` 指定正交折线，`dots` 标出真实连接点，`rails` 可选，用于指定电源轨样式。器件的不同端子分别记录。每个预期网络名对应图上一片连续相连的导线。异地同名端口或分开绘制的地符号应分别使用独立的键，再人工核对其逻辑等价性。
+`check_wiring.py` 读取 `comparator`、`amplifier`、`ldo_nodes`、`ota`、`pair`、`sampler`、`mixer`、`bandgap` 和 `shifter` 生成的 JSON。对新设计，应根据可信的引脚清单独立填写 `expected`。用 `pins` 指定精确的整数坐标，`wires` 指定正交折线，`dots` 标出真实连接点，`rails` 可选，用于指定电源轨样式。器件的不同端子分别记录。每个预期网络名对应图上一片连续相连的导线。异地同名端口或分开绘制的地符号应分别使用独立的键，再人工核对其逻辑等价性。
 
 ```json
 {"expected":{"A":"net","B":"net","C":"net"},

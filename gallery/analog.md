@@ -8,7 +8,7 @@
 python skills/figfet/scripts/studio.py build --category analog
 ```
 
-All drawings use editable PowerPoint groups. Values come from analytical models or synthetic examples.
+All drawings use editable PowerPoint groups. The examples use analytic models, synthetic data or illustrative ngspice runs.
 
 ## LC oscillator tuning and phase noise
 
@@ -25,6 +25,22 @@ The selected capacitor bank and tuning voltage set the 4.983 GHz carrier. Follow
 [PowerPoint](../examples/class_ab.pptx) · [PDF](../examples/class_ab.pdf) · [PNG](../examples/class_ab.png) · [class_ab source](../skills/figfet/scripts/class_ab.py)
 
 At 4 ns the sourcing and sinking devices each conduct 120 µA, four times the 30 µA idle current. The output-cell model uses prescribed complementary gate voltages. The common-mode sensing path is shown separately from the differential load response.
+
+## Double-balanced Gilbert mixer
+
+[![Double-balanced Gilbert mixer](../examples/mixer.png)](../examples/mixer.pdf)
+
+[PowerPoint](../examples/mixer.pptx) · [PDF](../examples/mixer.pdf) · [PNG](../examples/mixer.png) · [Source](../skills/figfet/scripts/mixer.py) · [SPICE](../skills/figfet/scripts/mixer.cir) · [Pin map](../examples/mixer.json)
+
+The 110 MHz differential input and 100 MHz LO produce a 10 MHz component. Its 63.27 mV peak corresponds to 10.00 dB of voltage conversion gain in the illustrative Level 1 model. The blue sinusoid is the first Fourier component of the gray trace.
+
+## Bandgap reference and residual curvature
+
+[![Bandgap reference and residual curvature](../examples/bandgap.png)](../examples/bandgap.pdf)
+
+[PowerPoint](../examples/bandgap.pptx) · [PDF](../examples/bandgap.pdf) · [PNG](../examples/bandgap.png) · [Source](../skills/figfet/scripts/bandgap.py) · [SPICE](../skills/figfet/scripts/bandgap.cir) · [Pin map](../examples/bandgap.json)
+
+The 1∶8 emitter-area ratio sets the current through R1. Follow the opposing voltage slopes to the remaining 1.90 mV peak-to-peak variation over −40 to 125 °C. Circles show selected ngspice DC points on the unloaded conducting branch. Startup and loop dynamics are outside this model.
 
 ## Charge-pump PLL and edge alignment
 

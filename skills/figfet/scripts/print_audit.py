@@ -1,6 +1,8 @@
 """Check FigFET's print geometry, approved symbol plates and optional PDF clearances."""
 
 import argparse
+from dataclasses import replace
+from statistics import median
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -103,7 +105,7 @@ def check_geometry(size, marks):
             stems = [
                 wire.a[0]
                 for wire in vertical
-                if x <= wire.a[0] <= u and y in (wire.a[1], wire.b[1])
+                if x <= wire.a[0] <= u and min(abs(y - wire.a[1]), abs(y - wire.b[1])) < 0.002
             ]
             if (
                 y != v
@@ -151,9 +153,42 @@ def proof_warnings(pdf, size, marks):
     return issues
 
 
-def audit(path, width_mm=None, plate=None, pdf=None):
+def panel_ratios(marks):
+    """Recover isolate()'s uniform scale from the named library, keeping type in print pt."""
+    lengths, strokes = PROFILE["length"], PROFILE["stroke"]
+    dims = [m.length / lengths[m.name] for m in marks if m.name in lengths and m.kind == "line"]
+    samples = [
+        m.stroke / strokes[m.name]
+        for m in marks
+        if m.name in strokes and m.kind != "rect" and m.stroke > 0
+    ]
+    for m in marks:
+        if m.name == "Direction" and m.groups and m.groups[-1].startswith("Annotation / "):
+            target = PROFILE["arrows"].get(m.groups[-1].split()[-1])
+            if target and m.stroke > 0:
+                samples.append(m.stroke / target)
+    factor = median(dims) if dims else median(samples) if samples else 1.0
+    if factor <= 0:
+        raise ValueError("degenerate panel geometry")
+    weight = min(1.7, max(0.74, factor))
+    return factor, weight
+
+
+def audit(path, width_mm=None, plate=None, pdf=None, panel=False):
     size, marks = read_page(path, width_mm)
-    errors, warnings = check_geometry(size, marks)
+    if panel and plate:
+        raise ValueError("compare masters at their original page size")
+    factor, weight = panel_ratios(marks) if panel else (1.0, 1.0)
+
+    def normalized(p):
+        return tuple(v / factor for v in p)
+
+    checks = (
+        [replace(m, a=normalized(m.a), b=normalized(m.b), stroke=m.stroke / weight) for m in marks]
+        if panel
+        else marks
+    )
+    errors, warnings = check_geometry(size, checks)
     report = inspect(path, size[0] * 25.4 / 72)
     for slide in report["slides"]:
         errors.extend(slide["gate_issues"])
@@ -167,7 +202,12 @@ def audit(path, width_mm=None, plate=None, pdf=None):
     if pdf:
         warnings.extend(proof_warnings(pdf, size, marks))
     return dict(
-        file=Path(path).name, size_pt=size, marks=len(marks), errors=errors, warnings=warnings
+        file=Path(path).name,
+        size_pt=size,
+        marks=len(marks),
+        relative_panel_scale=round(factor, 5) if panel else None,
+        errors=errors,
+        warnings=warnings,
     )
 
 
@@ -177,10 +217,15 @@ if __name__ == "__main__":
     p.add_argument("--width-mm", type=float)
     p.add_argument("--plate", choices=PROFILE["plates"])
     p.add_argument("--pdf", type=Path)
+    p.add_argument(
+        "--panel",
+        action="store_true",
+        help="relative device proportions for an isolated panel, with type at actual width",
+    )
     p.add_argument("--strict", action="store_true", help="also fail on review warnings")
     args = p.parse_args()
     try:
-        report = audit(args.deck, args.width_mm, args.plate, args.pdf)
+        report = audit(args.deck, args.width_mm, args.plate, args.pdf, args.panel)
     except (ValueError, OSError, subprocess.SubprocessError) as exc:
         p.error(str(exc))
     print(json.dumps(report, indent=2, ensure_ascii=False))

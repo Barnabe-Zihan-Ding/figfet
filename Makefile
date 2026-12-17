@@ -1,12 +1,12 @@
 PYTHON ?= python3
 TOOLS := skills/figfet/scripts
-EXAMPLES := ns_sar adc_system comparator sar pipeline mdac sampler charge vco class_ab pll quadrature amplifier filter chopper ota pair multiphase interleaved hybrid buck interlock ldo ldo_nodes link performance scope settling variation design_map losses budget imager section matching sram register symbols notation
+EXAMPLES := ns_sar adc_system comparator sar pipeline mdac sampler charge vco class_ab mixer bandgap pll quadrature amplifier filter chopper ota pair multiphase interleaved hybrid buck interlock ldo ldo_nodes link performance scope settling variation design_map losses budget imager section matching sram shifter register symbols notation
 
 .PHONY: demo test render
 
 demo:
 	$(PYTHON) $(TOOLS)/studio.py build
-	@set -e; for f in comparator amplifier ota pair sampler ldo_nodes; do \
+	@set -e; for f in comparator amplifier ota pair sampler ldo_nodes shifter mixer bandgap; do \
 		$(PYTHON) $(TOOLS)/check_wiring.py build/$$f.json; \
 	done
 	@set -e; for f in $(EXAMPLES); do \

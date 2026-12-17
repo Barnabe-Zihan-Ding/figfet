@@ -8,7 +8,7 @@ python3 scripts/inspect_pptx.py build/hybrid.pptx --width-mm 177.8 --native --cl
 python3 scripts/render.py --check --proof-px 880 build/hybrid.pptx
 ```
 
-Use `python3 scripts/studio.py --list` for the catalogue. Select a group with `python3 scripts/studio.py build --category results`. The six groups are `converters`, `analog`, `power`, `results`, `physical` and `library`. Omit both selectors to generate all 39 examples. Rebuilding writes files of the same stem. Keep manual revisions in a separate directory. Export only trusted decks. Verify that the PNG and PDF correspond to the current source. For multi-version export, see [Compare layouts](briefs.md#compare-layouts). The default preview is 1600 px wide. The vector PDF uses the 2× working page size. Set explicit inclusion width in LaTeX.
+Use `python3 scripts/studio.py --list` for the catalogue. Select a group with `python3 scripts/studio.py build --category results`. The six groups are `converters`, `analog`, `power`, `results`, `physical` and `library`. Omit both selectors to generate all 42 examples. Rebuilding writes files of the same stem. Keep manual revisions in a separate directory. Export only trusted decks. Verify that the PNG and PDF correspond to the current source. For multi-version export, see [Compare layouts](briefs.md#compare-layouts). The default preview is 1600 px wide. The vector PDF uses the 2× working page size. Set explicit inclusion width in LaTeX.
 
 For [standalone panels](panels.md), use `--panel` and `--columns`. The separate panels use a 1:1 page size.
 
@@ -16,6 +16,9 @@ For [standalone panels](panels.md), use `--panel` and `--columns`. The separate 
 |---|---|---|
 | `ns_sar` | `ns_sar.py` | A 5-bit conversion starts at 21.10 LSB with 0.25 LSB of stored residue. The five comparisons give 10101. Subtract the code center of 21.50 LSB to recover the next residue of −0.15 LSB. The red squares and blue circles compare integrated error power with a white-error model. At OSR 16 the difference is 18.92 dB. |
 | `vco` | `vco.py` | The selected capacitor bank and tuning voltage set the 4.983 GHz carrier. Follow the red and blue node voltages to the complementary branch currents. The separate phase-noise model integrates from 100 kHz to 10 MHz. |
+| `mixer` | `mixer.py` | The 110 MHz differential input and 100 MHz LO produce a 10 MHz component. Its 63.27 mV peak corresponds to 10.00 dB of voltage conversion gain in the illustrative Level 1 model. The blue sinusoid is the first Fourier component of the gray trace. |
+| `bandgap` | `bandgap.py` | The 1∶8 emitter-area ratio sets the current through R1. Follow the opposing voltage slopes to the remaining 1.90 mV peak-to-peak variation over −40 to 125 °C. Circles show selected ngspice DC points on the unloaded conducting branch. Startup and loop dynamics are outside this model. |
+| `shifter` | `shifter.py` | Follow the 0.9 V input through the cross-coupled PMOS pair to the 1.8 V output. At 20 fF the simulated rising and falling delays are 62.9 ps and 196.5 ps, measured at half of each local supply. The node sketches use the same rising-edge samples as the full traces. |
 | `class_ab` | `class_ab.py` | At 4 ns the sourcing and sinking devices each conduct 120 µA, four times the 30 µA idle current. The output-cell model uses prescribed complementary gate voltages. The common-mode sensing path is shown separately from the differential load response. |
 | `multiphase` | `multiphase.py` | An ideal 2:1 stage feeds two buck legs from 4 V. At 2 MHz and 3/8 duty, each 1 µH branch carries 468.75 mA peak-to-peak ripple. A half-period shift reduces the sum to 187.50 mA peak to peak. Both currents feed one output. |
 | `sram` | `sram.py` | The largest squares show 354 mV hold and 178 mV read margins for a matched square-law cell. For the DC read test both lines stay high. In the timing panel they float after precharge, develop a differential signal and then receive the write data. |
@@ -101,7 +104,7 @@ finish_deck(deck).save("sampling_gate.pptx")
 
 ### Scope of checks
 
-`check_wiring.py` reads the generated JSON for `comparator`, `amplifier`, `ldo_nodes`, `ota`, `pair` and `sampler`. For a new design declare `expected` independently from an authoritative pin list. Use `pins` for exact integer coordinates, `wires` for orthogonal polylines, `dots` for physical junctions and optional `rails` for supply styling. Distinct terminals of a component remain separate. Specify one connected drawn island per expected name. Use separate island keys for remote equal labels or separate grounds and verify their logical equivalence manually.
+`check_wiring.py` reads the generated JSON for `comparator`, `amplifier`, `ldo_nodes`, `ota`, `pair`, `sampler`, `mixer`, `bandgap` and `shifter`. For a new design declare `expected` independently from an authoritative pin list. Use `pins` for exact integer coordinates, `wires` for orthogonal polylines, `dots` for physical junctions and optional `rails` for supply styling. Distinct terminals of a component remain separate. Specify one connected drawn island per expected name. Use separate island keys for remote equal labels or separate grounds and verify their logical equivalence manually.
 
 ```json
 {"expected":{"A":"net","B":"net","C":"net"},

@@ -32,10 +32,13 @@ python3 -m venv .venv
 python -m pip install -r requirements.txt
 python skills/figfet/scripts/studio.py build --only comparator
 python skills/figfet/scripts/check_wiring.py build/comparator.json
+python skills/figfet/scripts/verify_drawing.py build/comparator.pptx --example comparator
 python skills/figfet/scripts/inspect_pptx.py build/comparator.pptx --native --clean --width-mm 177.8
 ```
 
 打开 `build/comparator.pptx` 即可编辑晶体管和时序波形。建议每次修订使用新的输出目录。手工编辑过的文件请另存，避免下次生成时被覆盖。
+
+直接绘图无需安装仿真器。需要重新计算混频器、电平转换器和带隙基准的采样点时，请安装 ngspice，参阅[复现命令和成图回读](references/routing.md)。若手工改过 PowerPoint，应分别检查[版面差异](references/proofs.md)与实际连接。
 
 ## 导出 PDF 和 PNG
 

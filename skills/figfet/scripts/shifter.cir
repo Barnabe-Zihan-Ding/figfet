@@ -1,0 +1,32 @@
+* Dual-rail noninverting CMOS translator. Illustrative models, SI units.
+* D G S B model. Tied bodies and explicit effective shunt capacitances.
+.model N NMOS (LEVEL=1 VTO=0.35 KP=170u LAMBDA=0.06)
+.model P PMOS (LEVEL=1 VTO=-0.40 KP=60u LAMBDA=0.06)
+VL L 0 0.90
+VH H 0 1.80
+VIN IN 0 PULSE(0 0.90 200p 40p 40p 860p 2n)
+M1 B IN L L P W=1.6u L=0.18u
+M2 B IN 0 0 N W=0.8u L=0.18u
+M3 Y X H H P W=0.5u L=0.18u
+M4 X Y H H P W=0.5u L=0.18u
+M5 Y B 0 0 N W=4u L=0.18u
+M6 X IN 0 0 N W=4u L=0.18u
+M7 OUT X H H P W=2u L=0.18u
+M8 OUT X 0 0 N W=1u L=0.18u
+CB B 0 6f
+CX X 0 8f
+CY Y 0 8f
+CL OUT 0 20f
+.temp 27
+.control
+set wr_singlescale
+set numdgt=14
+foreach load 5 10 20 30 40 50 60 70 80
+  alter CL = $load * 1e-15
+  tran 0.5p 2n
+  wrdata trace-$load v(in) v(b) v(x) v(y) v(out)
+  destroy all
+end
+quit
+.endc
+.end

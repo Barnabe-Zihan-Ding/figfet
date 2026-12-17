@@ -8,7 +8,7 @@
 python skills/figfet/scripts/studio.py build --category analog
 ```
 
-所有图都可在 PowerPoint 中分组编辑。示例采用解析模型或合成数据。
+所有图都可在 PowerPoint 中分组编辑。示例采用解析模型、合成数据或教学电路的 ngspice 仿真。
 
 ## LC 振荡器调谐与相位噪声
 
@@ -25,6 +25,22 @@ python skills/figfet/scripts/studio.py build --category analog
 [可编辑 PPTX](../../../examples/class_ab.pptx) · [PDF](../../../examples/class_ab.pdf) · [PNG](../../../examples/class_ab.png) · [生成代码](../../../skills/figfet/scripts/class_ab.py)
 
 4 ns 时上拉和下拉管各导通 120 µA，为静态电流 30 µA 的四倍。输出级模型采用给定的互补栅压，分开展示共模检测与差分负载响应。
+
+## 双平衡 Gilbert 混频器
+
+[![双平衡 Gilbert 混频器](../../../examples/mixer.png)](../../../examples/mixer.pdf)
+
+[PowerPoint](../../../examples/mixer.pptx) · [PDF](../../../examples/mixer.pdf) · [PNG](../../../examples/mixer.png) · [源码](../../../skills/figfet/scripts/mixer.py) · [网表](../../../skills/figfet/scripts/mixer.cir) · [接线表](../../../examples/mixer.json)
+
+110 MHz 差分输入与 100 MHz 本振产生 10 MHz 中频。示例一级模型给出的中频峰值为 63.27 mV，对应电压转换增益为 10.00 dB。蓝色正弦是灰色差分输出的一次傅里叶分量。
+
+## 带隙基准与残余曲率
+
+[![带隙基准与残余曲率](../../../examples/bandgap.png)](../../../examples/bandgap.pdf)
+
+[PowerPoint](../../../examples/bandgap.pptx) · [PDF](../../../examples/bandgap.pdf) · [PNG](../../../examples/bandgap.png) · [源码](../../../skills/figfet/scripts/bandgap.py) · [网表](../../../skills/figfet/scripts/bandgap.cir) · [接线表](../../../examples/bandgap.json)
+
+1∶8 的发射极面积比决定 R1 中的电流。两项温度斜率互相抵消后，−40 至 125 °C 范围内仍有 1.90 mV 的峰峰变化。圆点为 ngspice 在空载非零工作支路上的直流采样点。该模型不描述启动和环路动态。
 
 ## 电荷泵锁相环与边沿对齐
 

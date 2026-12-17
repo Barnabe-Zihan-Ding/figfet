@@ -60,6 +60,26 @@ class DistributionTests(unittest.TestCase):
                 check=True,
                 capture_output=True,
             )
+            for name in ("mixer", "bandgap", "shifter"):
+                subprocess.run(
+                    [sys.executable, "-E", script, "maps", "--only", name],
+                    cwd=work,
+                    check=True,
+                    capture_output=True,
+                )
+                subprocess.run(
+                    [
+                        sys.executable,
+                        "-E",
+                        script.with_name("verify_drawing.py"),
+                        f"maps/{name}.pptx",
+                        "--example",
+                        name,
+                    ],
+                    cwd=work,
+                    check=True,
+                    capture_output=True,
+                )
             for width, points in (("single", 252), ("double", 504)):
                 with ZipFile(work / f"out/vco_a_{width}.pptx") as slide:
                     props = ET.fromstring(slide.read("docProps/core.xml"))

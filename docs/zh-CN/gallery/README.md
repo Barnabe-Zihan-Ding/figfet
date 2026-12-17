@@ -1,6 +1,6 @@
 # FigFET 画廊
 
-[首页](../../../README.zh-CN.md) · [39 张图册](../../../gallery/FigFET-gallery.pdf) · [多版构图对照](options.md) · [English](../../../gallery/README.md)
+[首页](../../../README.zh-CN.md) · [42 张图册](../../../gallery/FigFET-gallery.pdf) · [多版构图对照](options.md) · [English](../../../gallery/README.md)
 
 ## 从正交失配到镜像抑制
 
@@ -15,7 +15,7 @@
 | [数据转换器](converters.md) | [模拟与射频电路](analog.md) |
 |:---|:---|
 | [![噪声整形 SAR](../../../docs/media/collections/converters.png)](converters.md) | [![交叉耦合 LC 振荡器](../../../docs/media/collections/analog.png)](analog.md) |
-| **8 张** · 噪声整形、逐次逼近、流水线与采样 | **9 张** · LC 调谐、推挽驱动、锁相、接收机与滤波 |
+| **8 张** · 噪声整形、逐次逼近、流水线与采样 | **11 张** · 振荡器、混频器、推挽驱动、带隙基准与锁相环 |
 
 | [电源管理](power.md) | [性能结果与统计](results.md) |
 |:---|:---|
@@ -25,6 +25,6 @@
 | [传感器与版图](physical.md) | [数字时序与器件符号](library.md) |
 |:---|:---|
 | [![4T 像素与列采样](../../../docs/media/collections/physical.png)](physical.md) | [![6T SRAM 位单元与噪声容限](../../../docs/media/collections/library.png)](library.md) |
-| **3 张** · 芯片堆叠、器件剖面与电容匹配 | **4 张** · SRAM、寄存器、器件符号与标注线宽 |
+| **3 张** · 芯片堆叠、器件剖面与电容匹配 | **5 张** · SRAM、电平转换、寄存器、器件符号与标注 |
 
-每张图提供分组 PPTX、矢量 PDF、PNG 及生成代码。数值来自解析模型或合成数据。生成自己的图时可参阅[从需求选图](../references/briefs.md)与[复现指南](../setup.md)。
+每张图提供分组 PPTX、矢量 PDF、PNG 及生成代码。数值来自解析模型、合成数据或教学电路的 ngspice 仿真。生成自己的图时可参阅[从需求选图](../references/briefs.md)与[复现指南](../setup.md)。

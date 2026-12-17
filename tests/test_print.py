@@ -17,6 +17,7 @@ sys.path.insert(0, str(ROOT / "skills/figfet/scripts"))
 import print_audit as pa
 from compare_proofs import compare, difference
 from studio import generate
+from panels import isolate
 
 
 def leaves(shapes):
@@ -68,6 +69,18 @@ class PrintChecks(unittest.TestCase):
             ):
                 self.assertIn(phrase, errors)
             self.assertTrue(pa.audit(ROOT / "examples/ota.pptx", 88.9)["errors"])
+
+    def test_isolated_device_scale(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for col in ("single", "double"):
+                deck = Presentation(ROOT / "examples/mixer.pptx")
+                path = Path(tmp) / (col + ".pptx")
+                isolate(deck, "mixer", "a", col).save(path)
+                self.assertEqual(pa.audit(path, panel=True)["errors"], [])
+                gate = next(m for m in leaves(deck.slides[0].shapes) if m.name == "Gate")
+                gate.left += Pt(1)
+                deck.save(path)
+                self.assertIn("channel gap", str(pa.audit(path, panel=True)["errors"]))
 
     def test_ink_and_color(self):
         a = Image.new("RGB", (16, 16), "white")

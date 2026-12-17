@@ -1,6 +1,6 @@
 ---
 name: figfet
-description: Choose, draw or review IEEE-style figures for analog, mixed-signal, power, RF and digital IC papers from plain-language requests, circuits, manuscript claims or data. Use for schematics, imager readout, high-speed links, node waveforms, timing diagrams, ADC decisions, error-feedback SARs, LC oscillators, Class-AB OTAs, 6T SRAM, interleaved converters, PLLs, CMOS transmission gates, LDO feedback, converter phases, performance plots and editable grouped PowerPoint figures with vector PDF export. Extract or reflow individual panels at one- or two-column width.
+description: Choose, draw or review IEEE-style figures for analog, mixed-signal, power, RF and digital IC papers from plain-language requests, circuits, manuscript claims or data. Use for schematics, imager readout, high-speed links, node waveforms, timing diagrams, ADC decisions, error-feedback SARs, LC oscillators, Gilbert mixers, bandgap references, level shifters, Class-AB OTAs, 6T SRAM, interleaved converters, PLLs, CMOS transmission gates, LDO feedback, converter phases, performance plots and editable grouped PowerPoint figures with vector PDF export. Extract or reflow individual panels at one- or two-column width.
 license: MIT
 ---
 
@@ -39,11 +39,11 @@ Render every candidate, inspect it and give a common-scale A/B/C preview with th
 1. Establish the one question the figure answers. Check the manuscript's actual inclusion width and adjacent figures. If unknown, start at 88.9 or 177.8 mm and state the assumption. Read the netlist, tables, equations, phase schedule or data as appropriate. Do not reuse labels or results from sample decks.
 2. Map figure IDs to instances, visible pin names and corresponding local views. Keep a short table of what connects in each phase. Check the output sign by perturbing one input. Resolve discrepancies using the technical source. Flag a consequential ambiguity that remains after inspection.
 3. Choose colors by meaning. Default to red and blue for opposites or before/after, orange and blue for coordinated energy paths or samples, and black with selective blue for a single mechanism. Match each arrow to its waveform and direct label. Draw the dominant path first. Reserve corridors for bias, clocks and feedback before adding labels. Show a mechanism once in full. Keep consequential boundaries on the overview when moving internals into a local panel. Use functional silhouettes, aligned ports and compact white space. Avoid line hops, broken frames and labels that cover wires. Extend each MOS gate with at least 6 pt of straight external wire at print scale before a bend, junction or named port. A label alone leaves the gate unconnected. For a CMOS transmission gate (TG), use the four-terminal star in `symbols.tg` with two intersecting triangles, explicit complementary control wires and one PMOS bubble. Use `tg_devices` for a transistor detail and `switch` for an unspecified switch. Inspect the leads after export.
-4. For design alternatives change the reading order or abstraction level while preserving the circuit and data. Compare at equal **physical width**. Once the user selects a layout, preserve its good decisions and edit the requested scope. For a whole paper use one shared style and device dictionary.
-5. Build grouped native primitives by default for editable schematics. Generate the PDF from the same geometry. Keep real traces reproducible from source values. Match panel letters, variable case, units and numerical claims to captions, tables and text.
-6. Inspect every new render at the final column width and at 3–4×. Trace each path, including returns, against the source. Inspect type baselines, ports, line joins, overlaps, edge clipping and available white space. Fix source and re-export. Distinguish script checks from actual visual and electrical review.
-
-7. Follow [the proof checks](references/proofs.md). Run `print_audit.py` on native FigFET figures with the actual width and matching PDF. Review reported overlaps against the image. For revisions compare both proofs at a fixed origin. Preserve the approved masters.
+4. For differential blocks, feedback and crowded wiring use [placement, routing and edited-slide checks](references/routing.md). Choose a mirror axis, keep device footprints clear, route with the fewest bends, and reserve label boxes. Reopen the actual PPTX. For mapped slides run `verify_drawing.py` against a separate approved revision. A clean JSON file alone cannot clear an edited drawing.
+5. For design alternatives change the reading order or abstraction level while preserving the circuit and data. Compare at equal **physical width**. Once the user selects a layout, preserve its good decisions and edit the requested scope. For a whole paper use one shared style and device dictionary.
+6. Build grouped native primitives by default for editable schematics. Generate the PDF from the same geometry. Keep real traces reproducible from source values. Match panel letters, variable case, units and numerical claims to captions, tables and text.
+7. Inspect every new render at the final column width and at 3–4×. Trace each path, including returns, against the source. Inspect type baselines, ports, line joins, overlaps, edge clipping and available white space. Fix source and re-export. Distinguish script checks from actual visual and electrical review.
+8. Follow [the proof checks](references/proofs.md). Run `print_audit.py` on native FigFET figures with the actual width and matching PDF. Review reported overlaps against the image. For revisions compare both proofs at a fixed origin. Preserve the approved masters.
 
 ## Hand off
 
@@ -55,6 +55,7 @@ Use Python 3.9+ and `python-pptx==1.0.2`. Run this example from the project dire
 FIGFET="${FIGFET:-$PWD/skills/figfet}"
 python3 "$FIGFET/scripts/studio.py" build --only ota
 python3 "$FIGFET/scripts/check_wiring.py" build/ota.json
+python3 "$FIGFET/scripts/verify_drawing.py" build/ota.pptx --example ota
 python3 "$FIGFET/scripts/inspect_pptx.py" build/ota.pptx --native --clean --width-mm 177.8
 python3 "$FIGFET/scripts/render.py" --check --proof-px 880 build/ota.pptx
 ```

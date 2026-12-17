@@ -8,7 +8,7 @@
 python skills/figfet/scripts/studio.py build --category library
 ```
 
-All drawings use editable PowerPoint groups. Values come from analytical models or synthetic examples.
+All drawings use editable PowerPoint groups. The examples use analytic models, synthetic data or illustrative ngspice runs.
 
 ## 6T SRAM stability, readout and write timing
 
@@ -17,6 +17,14 @@ All drawings use editable PowerPoint groups. Values come from analytical models 
 [PowerPoint](../examples/sram.pptx) · [PDF](../examples/sram.pdf) · [PNG](../examples/sram.png) · [sram source](../skills/figfet/scripts/sram.py)
 
 The largest squares show 354 mV hold and 178 mV read margins for a matched square-law cell. For the DC read test both lines stay high. In the timing panel they float after precharge, develop a differential signal and then receive the write data.
+
+## Dual-supply level shifter and edge delay
+
+[![Dual-supply level shifter and edge delay](../examples/shifter.png)](../examples/shifter.pdf)
+
+[PowerPoint](../examples/shifter.pptx) · [PDF](../examples/shifter.pdf) · [PNG](../examples/shifter.png) · [Source](../skills/figfet/scripts/shifter.py) · [SPICE](../skills/figfet/scripts/shifter.cir) · [Pin map](../examples/shifter.json)
+
+Follow the 0.9 V input through the cross-coupled PMOS pair to the 1.8 V output. At 20 fF the simulated rising and falling delays are 62.9 ps and 196.5 ps, measured at half of each local supply. The node sketches use the same rising-edge samples as the full traces.
 
 ## Transmission gates and a positive-edge register
 

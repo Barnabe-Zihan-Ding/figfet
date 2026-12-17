@@ -8,7 +8,7 @@
 python skills/figfet/scripts/studio.py build --category library
 ```
 
-所有图都可在 PowerPoint 中分组编辑。示例采用解析模型或合成数据。
+所有图都可在 PowerPoint 中分组编辑。示例采用解析模型、合成数据或教学电路的 ngspice 仿真。
 
 ## 6T SRAM 稳定性与读写时序
 
@@ -17,6 +17,14 @@ python skills/figfet/scripts/studio.py build --category library
 [可编辑 PPTX](../../../examples/sram.pptx) · [PDF](../../../examples/sram.pdf) · [PNG](../../../examples/sram.png) · [生成代码](../../../skills/figfet/scripts/sram.py)
 
 匹配的平方律模型给出保持和读取时的静态噪声容限，分别为 354 mV 和 178 mV。直流读测试将两条位线钳在高电平。时序图中预充后位线浮置，读出差分信号，再由写驱动器施加数据。
+
+## 双电源电平转换器与边沿延迟
+
+[![双电源电平转换器与边沿延迟](../../../examples/shifter.png)](../../../examples/shifter.pdf)
+
+[PowerPoint](../../../examples/shifter.pptx) · [PDF](../../../examples/shifter.pdf) · [PNG](../../../examples/shifter.png) · [源码](../../../skills/figfet/scripts/shifter.py) · [网表](../../../skills/figfet/scripts/shifter.cir) · [接线表](../../../examples/shifter.json)
+
+从 0.9 V 输入沿交叉耦合 PMOS 对追踪至 1.8 V 输出。在各自电源幅值的一半处读数，20 fF 负载的上升和下降延迟分别为 62.9 ps、196.5 ps。节点小波形与完整图采用同一次仿真的上升沿样本。
 
 ## 传输门与上升沿触发寄存器
 

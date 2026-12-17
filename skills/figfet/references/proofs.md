@@ -16,6 +16,8 @@ Use the actual manuscript width. Without a width, a 1008 pt editing page is plac
 - Supply the matching PDF to check the interiors of selectable word boxes against each other and straight named conductors. Coordinates are printed points from the upper left. Poppler metrics approximate ink. Review findings at 3–4×. Grid lines, masking, rotated text and intentional overlays need judgment. The check does not recognize every curve, custom symbol or unnamed wire. `--strict` also fails on warnings.
 - Print in grayscale and follow one branch through all panels. Match signs, the visible trace, the direct label and the caption. Inspect rails, no-dot crossings and scripts. A clean geometry report cannot establish polarity or stability.
 
+For a standalone view exported by `--panel`, pass `--panel` to `print_audit.py` too. This mode checks relative device dimensions, using the median of named lengths or strokes to estimate panel scaling and the same stroke limits as the extractor. It still checks base type at placed size. A relative check cannot detect uniform rescaling of the whole library. Use the original full slide for absolute checks.
+
 ## Compare revisions
 
 The reference stays fixed. The candidate must share its page size, origin and rotation. Poppler renders both PDFs at 144 dpi by default, equivalent to 288 dpi when a two-times editing page is printed at half size. The default channel tolerance is 8 out of 255. Use `--strict --tolerance 0` only on a controlled renderer and font set.
