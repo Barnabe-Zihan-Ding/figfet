@@ -15,7 +15,7 @@ from emphasize_mos import emphasize  # noqa: E402
 from native_page import read_page  # noqa: E402
 from panels import _leaves  # noqa: E402
 from print_audit import check_geometry  # noqa: E402
-from symbols import canvas, fet, group, label, line, sub  # noqa: E402
+from symbols import canvas, circle, dot, fet, group, label, line, sub  # noqa: E402
 
 
 class EmphasizeMosTests(unittest.TestCase):
@@ -96,6 +96,34 @@ class EmphasizeMosTests(unittest.TestCase):
             with self.subTest(group=group_name, scale=scale), self.assertRaises(ValueError):
                 emphasize(self.mixer, self.out, group_name, scale)
             self.assertFalse(self.out.exists())
+
+    def test_gate_clearance_stops_at_tap_or_port_but_not_bare_crossing(self):
+        for feature in ("junction", "tee", "port", "crossing"):
+            with self.subTest(feature=feature):
+                deck, shapes = canvas(100, 120)
+                device = group(shapes, "M1")
+                pins = fet(device, 60, 50)
+                label(device, 75, 50, sub("M", "1"))
+                line(shapes, pins["D"], (60, 10))
+                line(shapes, pins["S"], (60, 90))
+                line(shapes, pins["G"], (10, 50))
+                # The pin at x=45 moves to 41.25. A tap at 38 loses 3.75 pt of clearance.
+                if feature == "port":
+                    circle(shapes, 38, 50)
+                else:
+                    line(shapes, (38, 25), (38, 50 if feature == "tee" else 75))
+                    if feature == "junction":
+                        dot(shapes, 38, 50)
+                src = self.root / (feature + ".pptx")
+                out = self.root / feature
+                deck.save(src)
+                if feature == "crossing":
+                    result = emphasize(src, out, "M1", 1.25, width_mm=120 * 25.4 / 72)
+                    self.assertEqual(result["terminals"]["G"]["far"], (10, 50))
+                else:
+                    with self.assertRaisesRegex(ValueError, "G: insufficient lead clearance"):
+                        emphasize(src, out, "M1", 1.25, width_mm=120 * 25.4 / 72)
+                    self.assertFalse(out.exists())
 
     def test_refuse_bad_master_and_discard_failed_proof(self):
         deck = Presentation(self.mixer)

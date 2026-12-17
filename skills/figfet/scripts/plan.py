@@ -50,6 +50,8 @@ def plan(paths, factor=None):
             r = record(path)
             mode = r.config["analysis"]
             q = QUESTIONS[r.config.get("event") or mode]
+            if "band_1_variance_pct" in r.metrics:
+                q = "Which offset band contributes most to random jitter variance?"
             if "settling_s" in r.metrics:
                 q = "Does the output settle and remain in band through the readout?"
             candidates.append(

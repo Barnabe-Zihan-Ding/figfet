@@ -34,6 +34,7 @@ jobs:
           . .venv/bin/activate
           python research/circuits/run.py build/data
           python research/evaluate.py build/data build/trials --render
+          python research/jitter.py build/jitter --width double --render
           python skills/figfet/scripts/netlist.py research/circuits/sha.cir build/sha.json --draw build/sha.pptx
           python skills/figfet/scripts/netlist.py research/circuits/sha.cir build/check.json --verify build/sha.pptx
       - name: Rebuild the system and independent paper figures

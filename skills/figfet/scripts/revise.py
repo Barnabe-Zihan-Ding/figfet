@@ -10,7 +10,7 @@ from pptx.enum.shapes import MSO_SHAPE_TYPE
 
 from colors import INK, BLUE, RED, ORANGE
 from evidence import digest
-from native_page import read_page
+from native_page import _semantic, read_page
 from publish import record, build, dump, proof
 
 LABELS = {"metric", "quantity", "axis", "key.0", "key.1"}
@@ -68,6 +68,8 @@ def validate(inputs, manifest, *, refresh=False):
             "xlabel",
             "ylabel",
         )
+        if old["analysis"] == "phase_noise":
+            stable += ("band_edges_hz", "start", "stop", "carrier_hz", "spur_policy")
         for name in stable:
             if old.get(name) != cur.get(name):
                 raise ValueError(
@@ -109,6 +111,14 @@ def validate(inputs, manifest, *, refresh=False):
             raise ValueError("panel count changed; re-plan")
         for view in item["views"]:
             p = r.panels[int(view["id"].split(".")[1])]
+            # With no explicit limits the offset sweep itself defines the band.
+            if old["analysis"] == "phase_noise" and view["domain"] != [
+                min(p.x),
+                max(p.x),
+            ]:
+                raise ValueError(
+                    "phase-noise frequency range changed. Build a new figure"
+                )
             if (view["x"], view["y"], view["metric"]) != (
                 p.xlabel,
                 p.ylabel,
@@ -133,6 +143,33 @@ def native(prs):
                     raise ValueError("duplicate annotation")
                 index[group.name][obj.name] = obj
     return index
+
+
+def _check_legend_colors(marks):
+    inks = {(m.groups, m.name): m.ink for m in marks}
+    for m in marks:
+        if m.name not in ("key.0", "key.1"):
+            continue
+        series = m.name.split(".")[-1]
+        line = inks.get((m.groups, "Legend " + series))
+        trace = inks.get((m.groups, "trace." + series))
+        if (
+            not line
+            or line != trace
+            or any(run[-1] not in ("#" + INK, line) for run in m.runs)
+        ):
+            raise ValueError(
+                f"{m.name} legend text must be black or match its line sample and trace"
+            )
+
+
+def _edit_label(shape, mod):
+    shape.left += mod["dx"]
+    shape.top += mod["dy"]
+    if mod["color"]:
+        shape.text_frame.paragraphs[0].runs[0].font.color.rgb = RGBColor.from_string(
+            mod["color"]
+        )
 
 
 def patches(base, edited, width):
@@ -177,7 +214,14 @@ def patches(base, edited, width):
             color = new.runs[0][-1][1:]
         if not (dx or dy or color):
             raise ValueError(f"unrecognized change to {old.name}")
-        changes.append(dict(panel=key, label=old.name, dx=dx, dy=dy, color=color))
+        change = dict(panel=key, label=old.name, dx=dx, dy=dy, color=color)
+        # Replay only supported edits on the in-memory original. A legal move
+        # must not conceal a changed fill, paragraph alignment or other styling.
+        _edit_label(a, change)
+        if _semantic(a._element) != _semantic(b._element):
+            raise ValueError(f"unsupported styling or geometry on {old.name}")
+        changes.append(change)
+    _check_legend_colors(marks)
     return changes
 
 
@@ -185,16 +229,11 @@ def apply(path, changed, width):
     prs = Presentation(str(path))
     targets = native(prs)
     for mod in changed:
-        q = targets[mod["panel"]][mod["label"]]
-        q.left += mod["dx"]
-        q.top += mod["dy"]
-        if mod["color"]:
-            q.text_frame.paragraphs[0].runs[0].font.color.rgb = RGBColor.from_string(
-                mod["color"]
-            )
+        _edit_label(targets[mod["panel"]][mod["label"]], mod)
     if changed:
         prs.save(path)
     (w, h), marks = read_page(path, width)
+    _check_legend_colors(marks)
     # Header and abscissa shifts must stay in the original annotation bands.
     for change in changed:
         same = [m for m in marks if m.groups == (change["panel"],)]

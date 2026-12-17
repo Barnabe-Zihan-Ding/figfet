@@ -48,26 +48,47 @@ def select(slide, names):
     return kept, chosen
 
 
-def _terminal_leads(marks, selected):
-    """Keep only existing straight lead segments adjacent to selected device terminals."""
+def _terminal_pins(marks, selected):
+    """Find the outer anchors of the library MOS, source and capacitor symbols."""
     pins = set()
+    plates = set()
+    inner = set()
     for m in marks:
-        if m.id not in selected or m.kind != "line":
+        if m.id not in selected:
             continue
-        if m.name == "Gate lead":
+        if (m.name, m.kind) in (("Source", "ellipse"), ("Dependent source", "custom")):
+            pins.update((m.center[0], y) for y in (m.box[1], m.box[3]))
+        elif m.kind != "line":
+            continue
+        elif m.name == "Gate lead":
             pins.add(m.b)
         elif (
             m.name in ("Drain", "Source") and abs(m.length - 1.2) < 0.002
-        ) or m.name in ("Source lead", "Capacitor lead"):
+        ) or m.name == "Source lead":
             pins.add(m.a)
+        elif m.name in ("Plate", "Capacitor plate", "Power plate"):
+            plates.add(m.center)
+        elif m.name == "Capacitor lead":
+            # power_cap draws out from the plate, grid_cap draws in from the pin.
+            plate, pin = (m.a, m.b) if abs(m.length - 0.6) < 0.002 else (m.b, m.a)
+            inner.add(plate)
+            pins.add(pin)
+    return pins | (plates - inner)
+
+
+def _wire(m):
+    return (
+        m.kind == "line"
+        and m.name in ("Conductor", "Signal", "Wire", "Supply rail")
+        and m.solid
+        and m.length > 0
+    )
+
+
+def _terminal_leads(marks, selected, pins):
+    """Keep only existing straight lead segments adjacent to selected device terminals."""
     for m in marks:
-        if (
-            m.id in selected
-            or m.name not in ("Conductor", "Signal", "Wire")
-            or m.kind != "line"
-            or not m.solid
-            or m.length == 0
-        ):
+        if m.id in selected or not _wire(m) or m.name == "Supply rail":
             continue
         if m.a not in pins and m.b not in pins:
             continue
@@ -77,6 +98,89 @@ def _terminal_leads(marks, selected):
         p, q = (m.a, m.b) if m.a in pins else (m.b, m.a)
         end = tuple(x + (y - x) * 8 / m.length for x, y in zip(p, q))
         yield replace(m, b=end) if m.a in pins else replace(m, a=end)
+
+
+def _pin_nets(marks, pins):
+    """Trace only explicit endpoints, pins and dots. A bare crossing adds no join."""
+    wires = [m for m in marks if _wire(m)]
+    points = pins | {m.center for m in marks if m.name == "Junction"}
+    points.update(p for m in wires for p in (m.a, m.b))
+    adjacent = {p: set() for p in points}
+    for m in wires:
+        adjacent[m.a].add(m.b)
+        adjacent[m.b].add(m.a)
+        x, y, u, v = m.box
+        if x != u and y != v:
+            continue
+        for p in points:
+            if x <= p[0] <= u and y <= p[1] <= v:
+                adjacent[m.a].add(p)
+                adjacent[p].add(m.a)
+
+    nets = set()
+    reachable = set()
+    remaining = set(pins)
+    while remaining:
+        pending = {remaining.pop()}
+        visited = set()
+        while pending:
+            p = pending.pop()
+            visited.add(p)
+            pending.update(adjacent[p] - visited)
+        reachable.update(visited)
+        remaining.difference_update(visited)
+        nets.add(frozenset(visited & pins))
+    return nets, reachable
+
+
+def _unrelated_wiring(shapes, chosen, expected, reachable):
+    """Trim only additional wire-only context for an isolated MOS selection."""
+    if len(chosen) < 2 or not reachable:
+        return set()
+    context = {item["id"] for item in chosen[1:]}
+    original = chosen[0]["id"]
+    eligible = set()
+    protected = set()
+    for obj, _ in groups(shapes):
+        if obj.shape_id not in context | {original}:
+            continue
+        ids = {leaf.shape_id for leaf in _leaves(obj.shapes)}
+        if obj.shape_id == original or any(
+            not _wire(expected[i]) and expected[i].name != "Junction" for i in ids
+        ):
+            protected.update(ids)
+        else:
+            eligible.update(ids)
+    # Do not infer terminals for a mixed circuit or trim an explicitly chosen group.
+    eligible -= protected
+    mos = {"Channel", "Gate", "Gate lead", "Drain", "Source", "Source arrow"}
+    if not any(expected[i].name == "Gate lead" for i in protected) or any(
+        not expected[i].text and expected[i].name not in mos for i in protected
+    ):
+        return set()
+    return {
+        i
+        for i in eligible
+        if (expected[i].a if _wire(expected[i]) else expected[i].center)
+        not in reachable
+    }
+
+
+def _lost_junction(marks, expected):
+    """An original dot is still required when at least three arms survive."""
+    wires = [m for m in expected.values() if _wire(m)]
+    for m in marks:
+        if m.id in expected or m.name != "Junction":
+            continue
+        x, y = m.center
+        arms = 0
+        for wire in wires:
+            a, b, u, v = wire.box
+            if (a == u or b == v) and a <= x <= u and b <= y <= v:
+                arms += 1 if (x, y) in (wire.a, wire.b) else 2
+        if arms >= 3:
+            return True
+    return False
 
 
 def _prune(shapes, keep):
@@ -150,10 +254,22 @@ def focus(source, out, group, scale, *, context=(), width_mm=None, render=False)
     # Reject transformed hierarchies before calculating local coordinates.
     list(_leaves(shapes))
     selected, chosen = select(shapes, [group, *context])
-    leads = {m.id: m for m in _terminal_leads(marks, selected)}
+    pins = _terminal_pins(marks, selected)
+    leads = {m.id: m for m in _terminal_leads(marks, selected, pins)}
     expected = {
         m.id: leads.get(m.id, m) for m in marks if m.id in selected or m.id in leads
     }
+    original_nets, _ = _pin_nets(marks, pins)
+    kept_nets, reachable = _pin_nets(expected.values(), pins)
+    trimmed = _unrelated_wiring(shapes, chosen, expected, reachable)
+    if trimmed:
+        expected = {i: m for i, m in expected.items() if i not in trimmed}
+        kept_nets, _ = _pin_nets(expected.values(), pins)
+    if _lost_junction(marks, expected) or original_nets != kept_nets:
+        raise ValueError(
+            "cropping would lose a junction or change a selected connection. "
+            "Include the wiring group with --context or redraw the branch"
+        )
     _prune(shapes, expected)
     tree = shapes._spTree
     ids = {n.get("id") for n in tree.xpath(".//p:cNvPr")}
@@ -189,9 +305,11 @@ def focus(source, out, group, scale, *, context=(), width_mm=None, render=False)
             raise ValueError("select unrotated device groups")
         m = expected[obj.shape_id]
         x, y, u, v = m.box
-        a, b = transform((x, y))
-        obj.left, obj.top = Pt(a), Pt(b)
-        obj.width, obj.height = Pt((u - x) * scale), Pt((v - y) * scale)
+        # Round both endpoints in native EMUs so neighboring shapes still meet.
+        a, b = (round(t * 12700) for t in transform((x, y)))
+        r, d = (round(t * 12700) for t in transform((u, v)))
+        obj.left, obj.top = a, b
+        obj.width, obj.height = r - a, d - b
         for query, attr in [(".//a:rPr[@sz]", "sz"), ("./p:spPr/a:ln[@w]", "w")]:
             for el in obj._element.xpath(query):
                 el.set(attr, str(round(int(el.get(attr)) * ratio)))
@@ -221,6 +339,7 @@ def focus(source, out, group, scale, *, context=(), width_mm=None, render=False)
             scale=scale,
             page_pt=page_size,
             groups=chosen,
+            omitted_context_wires_and_dots=sorted(trimmed),
             native_marks=len(actual),
             omitted_marks=len(marks) - len(actual),
             retained_leads=[dict(id=m.id, a=m.a, b=m.b) for m in leads.values()],

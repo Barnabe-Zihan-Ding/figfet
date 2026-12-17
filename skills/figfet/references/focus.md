@@ -14,7 +14,7 @@ python "$S/emphasize_mos.py" examples/mixer.pptx build/mixer-emphasis --group M1
 
 This writes a complete editable copy, `emphasis.pptx`, a terminal report in `emphasis.json` and rendered proofs. It keeps the original label size, wire weights, other devices and the remote endpoints of the three leads. Inspect the original at placement first. The special check compares the selected MOS to the library, reads back the change, checks its surroundings and verifies the three connections. A standard-size audit still flags the intentional size exception on the copy. Keep the report with that copy and retain the original.
 
-The automatic edit supports a single native group containing a standard upright three-terminal MOS with three unambiguous outward straight leads. Use one explicit scale greater than 1 and at most 1.35. The available space can impose a lower limit. If it fails, correct the source layout or offer an inset. Never suppress the failure by editing the size profile. For a different symbol, larger change, mirrored pair or branch movement, edit the generator and repeat the placement and connectivity checks. Compare signs, dot locations, port names, relative sizes and paths against the source. For a label-only change, leave the device geometry intact.
+The automatic edit supports a single native group containing a standard upright three-terminal MOS with three unambiguous outward straight leads. Use one explicit scale greater than 1 and at most 1.35. Keep at least 6 pt of gate lead to the nearest connection, including any intervening junction or port. The available space can impose a lower limit. If it fails, correct the source layout or offer an inset. Never suppress the failure by editing the size profile. For a different symbol, larger change, mirrored pair or branch movement, edit the generator and repeat the placement and connectivity checks. Compare signs, dot locations, port names, relative sizes and paths against the source. For a label-only change, leave the device geometry intact.
 
 ## Export a separate enlarged detail
 
@@ -38,5 +38,11 @@ python "$S/focus_device.py" research/figures/current_mode.pptx build/bridge \
 ```
 
 The new folder contains a grouped `detail.pptx` and a `detail.json` with source and output hashes, scale, page dimensions, selected paths, omitted object count and retained terminal leads. Rendering also writes vector PDF and PNG proofs. The script checks the full source at placement, validates selected native marks after scaling and rejects missing MOS gate wires and dangling PowerPoint connector references.
+
+For a pair, include the group that connects the two devices. The extractor checks explicit endpoints and dots on recognized orthogonal wiring. It stops when an intervening connection would disappear. A plain crossing leaves nets separate. When extracting only MOS devices with a separate wiring group, the exporter drops disconnected wiring islands from that extra group and lists their native IDs in `omitted_context_wires_and_dots`. Review the open ends of the remaining branches. This trimming does not apply to mixed device groups.
+
+```sh
+python "$S/focus_device.py" examples/pair.pptx build/pair --group M1 --context M2 --context Conductors --scale 1.5 --render
+```
 
 **Treat this as an inset.** The script retains up to 8 original points of straight wire at recognized external MOS, source and capacitor terminals. It never extrapolates a missing wire. Other external branches can end at the group boundary. Review all boundaries against the original, including junctions, named nets and supplies. If the detail is ambiguous, select more context or redraw with explicit ports. Keep the master available beside it. These geometry checks cannot prove the electrical function of a partial circuit.

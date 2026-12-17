@@ -10,6 +10,7 @@ import math
 import statistics
 
 from artwork_text import require_english
+from noise_bands import analyze_noise, integrate_noise as integrate_noise
 
 
 def digest(data):
@@ -61,6 +62,16 @@ def column(table, key):
 def suggest(table):
     """Offer questions, never infer provenance or measurements from a filename."""
     by_lower = {s.lower(): s for s in table}
+    for standard, headers in [
+        ("offset_hz", ("offset frequency (hz)", "offset (hz)", "offset_frequency_hz")),
+        (
+            "noise_dbc_hz",
+            ("phase noise (dbc/hz)", "ssb phase noise (dbc/hz)", "phase_noise_dbc_hz"),
+        ),
+    ]:
+        matches = [by_lower[h] for h in headers if h in by_lower]
+        if len(matches) == 1 and standard not in by_lower:
+            by_lower[standard] = matches[0]
     options = []
     for axis, mode, response, question in [
         (
@@ -116,6 +127,7 @@ def paired(a, b, factor):
         "phase_deg",
         "carrier_hz",
         "spur_policy",
+        "band_edges_hz",
         "sample_rate_hz",
         "tone_hz",
         "pin_w",
@@ -236,19 +248,6 @@ def spectrum(x, y, sample_rate_hz, tone_hz):
     )
 
 
-def integrate_noise(x, y, carrier, spur_policy):
-    if carrier <= 0 or spur_policy != "continuous_only" or min(x) <= 0:
-        raise ValueError(
-            "require positive carrier and offsets plus continuous_only SSB data"
-        )
-    # Linear interpolation of SSB power density vs linear Hz.
-    density = [10 ** (v / 10) for v in y]
-    cumulative = [0.0]
-    for i, dx in enumerate(b - a for a, b in zip(x, x[1:])):
-        cumulative.append(cumulative[-1] + (density[i] + density[i + 1]) * dx)
-    return [math.sqrt(p) / (math.tau * carrier) for p in cumulative]
-
-
 @dataclass
 class Panel:
     x: list
@@ -292,6 +291,7 @@ def analyze(path, cfg):
     xu, yu = units[cfg["x"]], units[cfg["y"]]
     if not all(isinstance(v, str) and v.strip() for v in (xu, yu, cfg["source"])):
         raise ValueError("declare source and units")
+    source_rows = len(x)
     m = {"min": min(y), "max": max(y), "p2p": max(y) - min(y)}
     a, b = cfg.get("xlabel"), cfg.get("ylabel")
     panels = []
@@ -315,6 +315,10 @@ def analyze(path, cfg):
         if all(k in cfg for k in fields):
             need("s", "V")
             start, stop, target, tol = [number(cfg[k]) for k in fields]
+            if cfg.get("trigger"):
+                missing.append(
+                    "The settling view omits the trigger. Plot the trigger separately without the settling fields."
+                )
             m.update(settled(x, y, start, stop, target, tol))
             cfg.update(start=start, stop=stop, target=target, tolerance=tol)
             if cfg.get("end_error"):
@@ -326,9 +330,9 @@ def analyze(path, cfg):
                 idx = [i for i in idx if i > outside[-1]]
             panels.append(
                 Panel(
-                    [x[i] for i in idx],
+                    [x[i] - start for i in idx],
                     [y[i] - target for i in idx],
-                    "Time",
+                    "Elapsed time",
                     "Output error",
                     "s",
                     "V",
@@ -462,41 +466,36 @@ def analyze(path, cfg):
         )
     elif mode == "phase_noise":
         need("Hz", "dBc/Hz")
-        if min(x) <= 0:
-            raise ValueError("offset must be positive")
+        axis, db, trace, noise = analyze_noise(x, y, cfg, missing)
+        m.update(noise, min=min(db), max=max(db), p2p=max(db) - min(db))
+        key = "dominant_variance_pct" if "dominant_variance_pct" in noise else "max"
         panels.append(
             Panel(
-                x,
-                y,
+                axis,
+                db,
                 "Offset frequency",
                 "SSB phase noise",
                 xu,
                 yu,
                 True,
                 "curve",
-                "max",
+                key,
             )
         )
-        if cfg.get("carrier_hz") and cfg.get("spur_policy"):
-            cfg["carrier_hz"] = number(cfg["carrier_hz"])
-            j = integrate_noise(x, y, cfg["carrier_hz"], cfg["spur_policy"])
-            m["jitter_s"] = j[-1]
+        if trace:
+            absolute = "jitter_s" in noise
             panels.append(
                 Panel(
-                    x,
-                    j,
+                    axis,
+                    trace,
                     "Offset frequency",
-                    "Integrated jitter",
+                    "Integrated jitter" if absolute else "Cumulative variance",
                     xu,
-                    "s",
+                    "s" if absolute else "%",
                     True,
                     "curve",
-                    "jitter_s",
+                    "jitter_s" if absolute else "variance_pct",
                 )
-            )
-        else:
-            missing.append(
-                "Jitter needs a carrier and continuous SSB spectrum free of discrete lines."
             )
     elif mode == "spectrum":
         need("s", "V")
@@ -567,4 +566,4 @@ def analyze(path, cfg):
         if not all(math.isfinite(v) for v in panel.x + panel.y):
             raise ValueError("non-finite derived value")
     json.dumps(m, allow_nan=False)
-    return Record(cfg, m, panels, missing, h, len(x))
+    return Record(cfg, m, panels, missing, h, source_rows)

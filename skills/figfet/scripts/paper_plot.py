@@ -4,9 +4,9 @@ import math
 from pptx.enum.dml import MSO_LINE_DASH_STYLE
 from pptx.enum.text import PP_ALIGN
 from pptx.enum.shapes import MSO_SHAPE
-from colors import BLUE, RED, INK, WHITE, ORANGE
+from colors import BLUE, RED, INK, WHITE, ORANGE, GREY
 from plot_grid import draw_grid
-from symbols import canvas, group, label, line, path, circle, dashed, rgb, unit
+from symbols import canvas, group, label, line, path, circle, dashed, rgb, unit, shade
 
 WIDTHS = {"single": 252, "double": 504, "transactions": 7.16 * 72}
 PREFIX = {
@@ -35,8 +35,30 @@ def fmt(v, digits=4):
     return f"{v:.{digits}g}".replace("-", "−")
 
 
+def quantity_text(value, unit):
+    scale, unit = engineering(value, unit)
+    return fmt(value / scale, 7) + " " + unit
+
+
+def frequency_text(value):
+    return quantity_text(value, "Hz")
+
+
+def band_text(metrics):
+    a, b = (
+        frequency_text(metrics["dominant_" + edge + "_hz"]) for edge in ("low", "high")
+    )
+    if a == b:
+        raise ValueError("use more widely separated band labels")
+    return f"{a}–{b}"
+
+
 def summary(panel, metrics):
     key = panel.highlight
+    if key == "dominant_variance_pct":
+        return f"{fmt(metrics[key])}% of variance"
+    if key == "variance_pct" and "band_1_high_hz" in metrics:
+        return f"{fmt(metrics['band_1_variance_pct'])}% at {frequency_text(metrics['band_1_high_hz'])}"
     if key == "p2p":
         value = max(panel.y) - min(panel.y)
     else:
@@ -66,6 +88,7 @@ def summary(panel, metrics):
         "settling_s": "Settling ",
         "sfdr_db": "SFDR ",
         "jitter_s": "RMS ",
+        "variance_pct": "Total ",
     }.get(key, "")
     return (
         prefix
@@ -184,11 +207,14 @@ def _free_slot(frame, width, height, segments):
     return None
 
 
-def _legend_layout(frame, labels, segments):
+def _legend_layout(frame, labels, segments, heading=None):
     """Prefer stacked rows. If dense, grow the y domain for a clear in-frame key."""
     left, top, right, bottom = frame
     paired = len(labels) == 2
     widths = [_text_span(t) + (18 if paired else 0) for t in labels]
+    heading_height = 11 if heading else 0
+    if heading:
+        widths[0] = max(widths[0], _text_span(heading))
     padding = 5
     if max(widths) + 2 * padding > right - left - 6:
         raise ValueError("shorten legend key or use a wider panel")
@@ -196,7 +222,7 @@ def _legend_layout(frame, labels, segments):
     if paired and sum(widths) + 12 + 2 * padding <= right - left - 6:
         layouts.append((sum(widths) + 12, 13, [0, widths[0] + 12]))
     for width, height, offsets in layouts:
-        w, h = width + 2 * padding, height + 4
+        w, h = width + 2 * padding, height + 4 + heading_height
         origin = _free_slot(frame, w, h, segments)
         if origin:
             break
@@ -206,7 +232,7 @@ def _legend_layout(frame, labels, segments):
         extra = h + 7
     x, y = origin
     rows = [
-        (x + padding + dx, y + 8.5 + (0 if dx else 13 * i), widths[i])
+        (x + padding + dx, y + 8.5 + heading_height + (0 if dx else 13 * i), widths[i])
         for i, dx in enumerate(offsets)
     ]
     return (x, y, w, h), rows, extra
@@ -262,12 +288,16 @@ def draw_panel(parent, records, index, x0, y0, width, height, letter, keys):
     if len(name) > 30 or len(p.xlabel) > 32:
         raise ValueError("shorten the axis title")
     place(g, "quantity", left + 65, top - 11, name, 130, PP_ALIGN.LEFT, size=8.2)
-    trigger = (
-        index == 0 and len(records[0].panels) > 1 and records[0].config.get("trigger")
-    )
+    trigger = index == 0 and p.highlight == "trigger_p2p"
     colors = [RED, BLUE] if double else [ORANGE if trigger else BLUE]
     notes = [summary(d, r.metrics) for d, r in zip(data, records)]
+    heading = None
+    if not double and p.highlight == "dominant_variance_pct":
+        heading = band_text(records[0].metrics)
     if double:
+        for i, (d, r) in enumerate(zip(data, records)):
+            if d.highlight == "dominant_variance_pct":
+                notes[i] = f"{fmt(r.metrics[d.highlight])}% in {band_text(r.metrics)}"
         notes = [f"{key}  ({note})" for key, note in zip(keys, notes)]
     # Retain data coordinates until the y range is final. The same simplified
     # paths and guide endpoints drive both clearance testing and native export.
@@ -276,12 +306,27 @@ def draw_panel(parent, records, index, x0, y0, width, height, letter, keys):
     markers = []
     if p.kind == "band":
         for value in (-tol, tol):
-            guides.append(((left, value), (right, value), RED, 0.65))
-        if not double and records[0].metrics["settling_s"] is not None:
-            xx0 = X(records[0].config["start"] + records[0].metrics["settling_s"])
-            guides.append(((xx0, hi * ys), (xx0, lo * ys), INK, 0.55))
+            guides.append(
+                ((left, value), (right, value), GREY if double else RED, 0.65)
+            )
     for i, (d, record, col) in enumerate(zip(data, records, colors)):
-        if len(d.x) <= 24 and p.kind != "step":
+        if not double and "dominant_variance_pct" in record.metrics:
+            for edge in ("low", "high"):
+                t = record.metrics[f"dominant_{edge}_hz"]
+                if d.x[0] < t < d.x[-1]:
+                    markers.append(
+                        (X(t), d.y[d.x.index(t)], 1.95, col, "Band boundary")
+                    )
+        if p.kind == "band" and record.metrics["settling_s"] is not None:
+            j = d.x.index(record.metrics["settling_s"])
+            px, py = X(d.x[j]), d.y[j]
+            guides.append(((px, lo * ys), (px, py), INK, 0.55))
+            markers.append((px, py, 2, col, f"Settled {i}"))
+        if (
+            len(d.x) <= 24
+            and p.kind != "step"
+            and record.config.get("analysis") != "phase_noise"
+        ):
             for j, (px, y) in enumerate(curves[i]):
                 markers.append((px, y, 1.65, col, f"sample.{i}.{j}"))
         if not double and p.highlight == "undershoot_v":
@@ -306,10 +351,20 @@ def draw_panel(parent, records, index, x0, y0, width, height, letter, keys):
         segments.extend(zip(pts, pts[1:]))
     segments.extend(((x, Y(y)), (u, Y(v))) for (x, y), (u, v), *_ in guides)
     segments.extend(((x, Y(y)), (x, Y(y))) for x, y, *_ in markers)
-    area, rows, extra = _legend_layout((left, top, right, bottom), notes, segments)
+    area, rows, extra = _legend_layout(
+        (left, top, right, bottom), notes, segments, heading
+    )
     if extra:
         hi += (hi - lo) * extra / (bottom - top - extra)
     place(g, "axis", (left + right) / 2, bottom + 22, p.xlabel + " (" + xu + ")", 185)
+    dominant = records[0].metrics.get("dominant_variance_pct") if not double else None
+    if dominant is not None:
+        begin, end = (
+            X(records[0].metrics["dominant_" + key + "_hz"]) for key in ("low", "high")
+        )
+        shade(
+            g, begin, top, end - begin, bottom - top, good=True, subtle=True
+        ).name = "Largest variance band"
     draw_grid(
         g,
         (left, top, right, bottom),
@@ -318,6 +373,10 @@ def draw_panel(parent, records, index, x0, y0, width, height, letter, keys):
         log_x=(u, v) if p.log else None,
         transient=p.xu == "s",
     )
+    if dominant is not None:
+        for px in (begin, end):
+            if left + 1 < px < right - 1:
+                dashed(g, (px, top), (px, bottom), ORANGE, 0.85)
     labels = [xt(t) for t in ticks]
     if len(set(labels)) != len(ticks) or any(len(s) > 6 for s in labels):
         raise ValueError("tick ambiguity; use a stated offset or rescale the abscissa")
@@ -358,6 +417,17 @@ def draw_panel(parent, records, index, x0, y0, width, height, letter, keys):
                 PP_ALIGN.LEFT,
             )
         else:
+            if heading:
+                place(
+                    g,
+                    "Band limits",
+                    x + span / 2,
+                    y - 11,
+                    heading,
+                    span,
+                    PP_ALIGN.CENTER,
+                    INK,
+                )
             place(g, "metric", x + span / 2, y, text, span, PP_ALIGN.CENTER, col)
     for (x, y), (u0, y1), col, weight in guides:
         dashed(g, (x, Y(y)), (u0, Y(y1)), col, weight)
@@ -401,6 +471,8 @@ def chart(records, width="single", keys=None, only=None):
     h = (146 if len(idx) > 1 else (166 if w < 300 else 181)) + (
         13 if len(records) > 1 else 0
     )
+    if records[0].config.get("analysis") == "phase_noise" and len(idx) == 2:
+        h += 25
     prs, root = canvas(h * len(idx) / cols, w)
     for j, i in enumerate(idx):
         letter = f"({chr(97 + j)})  " if len(idx) > 1 else ""

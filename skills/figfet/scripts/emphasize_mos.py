@@ -71,6 +71,25 @@ def _pins(body):
     return {body[3].name[0]: body[3].a, "G": body[2].b, body[5].name[0]: body[5].a}
 
 
+def _gate_clearance(marks, selected, wire, pin, far):
+    """Measure to the first tap or port, leaving undotted interior crossings alone."""
+    length = wire.length
+    x, y = pin
+    for m in marks:
+        if m.id in selected or m.id == wire.id:
+            continue
+        if m.name in ("Junction", "Port", "Contact"):
+            points = (m.center,)
+        elif m.kind == "line" and m.solid:
+            points = (m.a, m.b)
+        else:
+            continue
+        for u, v in points:
+            if abs(v - y) <= 0.0002 and (u - x) * (u - far[0]) <= 0:
+                length = min(length, abs(u - x))
+    return length
+
+
 def _leads(marks, selected, body, center):
     leads = {}
     for name, pin in _pins(body).items():
@@ -92,7 +111,9 @@ def _leads(marks, selected, body, center):
         ):
             raise ValueError(f"{name}: require an outward standard straight lead")
         minimum = 4 * body[2].length if name == "G" else 2
-        if wire.length + 0.0002 < minimum:
+        if wire.length + 0.0002 < minimum or (
+            name == "G" and _gate_clearance(marks, selected, wire, pin, far) + 0.0002 < 6
+        ):
             raise ValueError(f"{name}: insufficient lead clearance")
         leads[name] = wire, far
     return leads

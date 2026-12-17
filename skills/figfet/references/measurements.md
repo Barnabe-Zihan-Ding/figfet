@@ -28,11 +28,11 @@ Inputs must be finite numeric samples on a strictly increasing axis. Split repea
 
 | Analysis | Additional fields and scope |
 |---|---|
-| `transient` | Time in s. Optional `trigger` names an aligned input column. Set `trigger_label`. For settling in V supply `start`, `stop`, `target` and absolute `tolerance`. The stop must be sampled. Time is measured from start to the first in-band sample after the final violation through stop. Null means unsettled. The detail expands the tail after the last six-tolerance excursion when possible. The left panel retains the complete record. Set `end_error` only if the final sample represents the held output. |
+| `transient` | Time in s. Optional `trigger` names an aligned input column. Set `trigger_label`. For settling in V supply `start`, `stop`, `target` and absolute `tolerance`. The stop must be sampled. Time is measured from start to the first in-band sample after the final violation through stop. Null means unsettled. The detail expands the tail after the last six-tolerance excursion when possible. The first panel retains the complete record. A separate trigger view needs its own request. Compared error curves use elapsed time from the same start and a common tail window. Hollow circles mark the observed settling samples. The gray dashed limits distinguish the tolerance band from the red reference curve. Set `end_error` only if the final sample represents the held output. |
 | `transient` with `event` | Choose `undershoot` relative to the initial value, `average` by trapezoidal integration, `period` between the first two rising crossings or `hysteresis` for one inverting input cycle. The last two require `threshold` in V. Hysteresis needs a voltage `trigger`. Inspect finite ramp effects. Keep event and settling requests separate. |
 | `ac` | Frequency in Hz, gain in dB and optional unwrapped `phase_deg` column in deg. Interpolate the unique 0 dB crossing on log frequency. For multiple or absent crossings inspect the curves. Report phase at unity only where resolved. Phase margin needs a verified return ratio. |
 | `spectrum` | Uniform time in s, signal in V. Set `sample_rate_hz`, coherent `tone_hz` and `noise` to enabled, disabled or unknown. One rectangular power-of-two record. One-sided power, DC excluded, Nyquist counted once, all other non-carrier bins counted for SNDR. Display relative to the carrier with a −300 dBc floor. No noise deduction or averaging. |
-| `phase_noise` | Positive offset in Hz and continuous SSB density in dBc/Hz. For integrated jitter set `carrier_hz` and `spur_policy` to `continuous_only` after separating discrete spurs. Integrate twice the linear density on a linear Hz axis with trapezoids over the full supplied band, take the square root and divide by 2π times the carrier. |
+| `phase_noise` | Positive offset in Hz and continuous SSB density in dBc/Hz. For integrated jitter set `carrier_hz` and `spur_policy` to `continuous_only` after separating discrete spurs. Integrate twice the linear density on a linear Hz axis with trapezoids over the selected band (default full sweep), take the square root and divide by 2π times the carrier. |
 | `sweep` | Provide `xlabel`, `ylabel` and units. Show observed excursion. A temperature coefficient requires a separate definition. |
 | `statistics` | Unique numeric sample IDs, finite y. Exact empirical CDF with repeated values and sample standard deviation. Report nonconvergence separately. |
 | `power` | Load in A, total output power in W and column `pin_w` in W. Both powers must share boundaries, sign, averaging interval and bias accounting. |
@@ -42,3 +42,27 @@ Export plots independently of the circuit and model. Each key and its matching s
 For matched overlays declare exactly one changing `--factor` in `conditions`. Use two short `--keys` in record order. The checker compares supplied metadata, not unrecorded bench settings. Verify that the keys describe the actual records, sign convention, stimulus and observation intervals. A material second difference warrants separate plots. A changed sweep or missing control cannot support a causal improvement claim.
 
 For multiple alternatives, use the same full-resolution inputs. Compare a combined two-panel view, stacked column view or isolated detail with its companion. Keep filenames, panel selection, definitions, provenance and hashes together. Verify axes against actual sample coordinates, inspect proof sizes and check labels against the independent source.
+
+## Which offset range contributes the most random jitter?
+
+Use one continuous SSB record at one operating point. Confirm that the user has separated discrete lines before setting `continuous_only`. A complete measurement definition for an illustrative spectrum might read
+
+```json
+{
+  "analysis": "phase_noise",
+  "csv": "sweep.csv",
+  "source": "synthetic oscillator",
+  "x": "offset_hz",
+  "y": "phase_noise_dbc_hz",
+  "units": {"offset_hz": "Hz", "phase_noise_dbc_hz": "dBc/Hz"},
+  "carrier_hz": 5000000000,
+  "spur_policy": "continuous_only",
+  "start": 100000,
+  "stop": 10000000,
+  "band_edges_hz": "decades"
+}
+```
+
+Use the declared limits in Hz. For explicit regions, replace `"decades"` with a list such as `[100000, 300000, 1000000, 10000000]`. Its endpoints define the window and must agree with any supplied `start` and `stop`. The integrator interpolates linear power density against linear Hz at missing boundaries. It rejects extrapolation. Check convergence on a finer sweep where the density changes rapidly. [Analog Devices MT-008, Fig. 4](https://www.analog.com/media/en/training-seminars/tutorials/MT-008.pdf#page=3) illustrates integration by offset region.
+
+Each region's contribution is its share of the integrated variance. Combine RMS values in quadrature. Do not sum them or infer a circuit mechanism from the largest region. For relative shares alone omit `carrier_hz`. The second panel then shows cumulative variance in percent. Equal largest contributions have no unique highlight. Keep all regions in `metrics.csv`, including those outside the highlighted interval. To change the band, carrier or treatment of spurs, build a fresh plot.

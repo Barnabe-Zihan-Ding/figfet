@@ -19,7 +19,7 @@ Treat the following as questions to try on the author's inputs. They do not impl
 | Buck · where does adaptation help? | Efficiency vs load | Switching frequency on the same abscissa | Same operating points and bias boundary. |
 | Multi-output · where is power lost? | Efficiency by load split | Loss stack | Simultaneous rail powers. State source of each loss estimate. |
 | Multiphase · ripple cancellation? | Individual and summed currents | Ripple vs duty ratio | Synchronized sign and phase references. |
-| PLL · which offsets dominate? | SSB phase noise | Cumulative jitter | Positive carrier, limits and treatment of discrete lines. |
+| PLL · which offsets dominate? | SSB phase noise | Cumulative jitter and [variance by band](measurements.md#which-offset-range-contributes-the-most-random-jitter) | Confirm offsets and spur handling. Absolute jitter requires the carrier. |
 | PLL · reference spur? | Carrier and sidebands | Spur vs reference rate | Resolution bandwidth and frequency offset. |
 | VCO · tuning gaps? | Frequency vs control voltage by code | Tuning sensitivity | Preserve overlapping and missing bands. |
 | Mixer · flat conversion? | Gain vs RF frequency | Differential output spectrum | Define IF, ports, power vs voltage and folding. |

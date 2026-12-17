@@ -4,13 +4,14 @@ import argparse
 import csv
 import math
 import json
+from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from artwork_text import require_english
 from evidence import analyze, digest, paired, read_table, suggest
 from native_page import read_page
-from paper_plot import chart, summary, WIDTHS
+from paper_plot import band_text, chart, frequency_text, quantity_text, summary, WIDTHS
 
 
 def dump(path, obj):
@@ -36,11 +37,18 @@ def caption(r, panels):
     s = s[0].upper() + s[1:]
     if c["analysis"] == "spectrum":
         s += f" One coherent {r.rows}-point record with a rectangular window and DC excluded. Noise {c['noise']}. The display floor is −300 dBc."
-    if c["analysis"] == "phase_noise" and panels[-1].highlight == "jitter_s":
+    if c["analysis"] == "phase_noise" and len(r.panels) > 1:
         x = r.panels[0].x
-        s += f" Continuous SSB noise integrated from {x[0]:g} to {x[-1]:g} Hz at a {c['carrier_hz']:g} Hz carrier."
+        s += f" The continuous SSB spectrum was integrated from {frequency_text(x[0])} to {frequency_text(x[-1])}"
+        if "jitter_s" in r.metrics:
+            s += f" at a carrier frequency of {frequency_text(c['carrier_hz'])}"
+        s += "."
+        if "dominant_variance_pct" in r.metrics:
+            s += f" The {band_text(r.metrics)} band accounts for {summary(r.panels[0], r.metrics)}."
     if "settling_s" in r.metrics and panels[-1].kind == "band":
-        s += f" The ±{c['tolerance']:g} V band is relative to {c['target']:g} V from {c['start']:g} to {c['stop']:g} s."
+        tol, target = (quantity_text(c[k], "V") for k in ("tolerance", "target"))
+        start, stop = (quantity_text(c[k], "s") for k in ("start", "stop"))
+        s += f" Elapsed time starts at {start}. Settling requires the sampled output to remain within ±{tol} of {target} through the readout at {stop}."
     if c.get("event") == "undershoot" and panels[-1].highlight == "undershoot_v":
         s += " The dip is relative to the initial sample."
     if panels[-1].highlight in ("period_s", "hyst_v"):
@@ -80,10 +88,30 @@ def comparison(records, factor, keys=None):
         raise ValueError("a comparison needs two complete records")
 
 
+def aligned_settling(records):
+    """Give both error curves the same zoom, preserving the unabridged inputs."""
+    if len(records) != 2 or records[0].panels[-1].kind != "band":
+        return records
+    first = min(r.panels[-1].x[0] for r in records)
+    aligned = []
+    for r in records:
+        c = r.config
+        full, band = r.panels
+        pairs = [
+            (t - c["start"], v - c["target"])
+            for t, v in zip(full.x, full.y)
+            if first <= t - c["start"] and t <= c["stop"]
+        ]
+        detail = replace(band, x=[t for t, _ in pairs], y=[v for _, v in pairs])
+        aligned.append(replace(r, panels=[full, detail]))
+    return aligned
+
+
 def build(
     records, out, *, width="single", factor=None, keys=None, only=None, render=False
 ):
     comparison(records, factor, keys)
+    records = aligned_settling(records)
     out = Path(out).resolve()
     if out.exists():
         raise FileExistsError("choose a fresh output directory")
@@ -138,13 +166,15 @@ def build(
                     )
                 )
                 name = keys[j] if keys else "A"
-                details = ". ".join(v["text"] for v in bindings)
+                details = ". ".join(
+                    v["text"]
+                    for v in bindings
+                    if v["metric"] != "dominant_variance_pct"
+                )
                 captions.append(
                     (name + ". " if keys else "")
                     + caption(r, shown)
-                    + " "
-                    + details
-                    + "."
+                    + (" " + details + "." if details else "")
                 )
                 for key, value in r.metrics.items():
                     unit = {
@@ -161,6 +191,8 @@ def build(
                         if key in ("n", "unity_crossings")
                         else r.config["units"][r.config["y"]],
                     )
+                    if key == "p2p" and r.config["analysis"] == "phase_noise":
+                        unit = "dB"
                     if key == "trigger_p2p":
                         unit = r.config["units"][r.config["trigger"]]
                     writer.writerow(

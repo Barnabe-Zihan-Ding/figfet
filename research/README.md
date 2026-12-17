@@ -86,3 +86,11 @@ Run `python research/revisions.py build/data build/trials build/revisions` after
 In 24 separate trials the script overwrote a numerical label. Each conflicted and no merged file was issued. An initial evaluation used the wrong editing scale for the four single-column oscillator cases. Correcting the evaluator to read placement width changed the measured displacement from 12 to 6 pt. The drawings did not change. These repeated scripted interventions exercise one operation, not 24 independent usability ratings. A [separate check](../tests/test_circuit_review.py) changes a load value that is absent from the visible circuit labels.
 
 [Revision guide](../skills/figfet/references/revisions.md) · [Reader study materials](adaptation/readers.md) · [What remains untested](protocol.md#future-external-evaluation)
+
+## Check a frequency window against a closed form
+
+```sh
+python research/jitter.py build/jitter --width double --render
+```
+
+The [oscillator check](jitter.py) generates a synthetic 1 kHz to 100 MHz SSB sweep and integrates only 100 kHz to 10 MHz. It compares RMS time jitter and the variance shares below and above 1 MHz against independent integrals of the model. The script then reads back the native PowerPoint and checks the source, caption and metric file. This numerical example is separate from the transistor-level trials. See the [measurement guide](../skills/figfet/references/measurements.md#which-offset-range-contributes-the-most-random-jitter) for the JSON fields.

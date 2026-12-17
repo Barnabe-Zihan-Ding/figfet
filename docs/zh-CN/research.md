@@ -75,3 +75,13 @@ python "$S/revise.py" build/second "$T/loaded.json"
 `circuit_review.py` 负责核对网表中的器件、端口、模型、名称与参数。依赖的结果由作者明确列出。`paper_values.py` 根据指定标记把已验证的指标填入另存的正文或表格草稿。它不会改动原文或自动识别未标记数字。
 
 24 组工况替换均能更新数据并保留脚本模拟的 6 pt 横轴标题位移。24 次刻意改错指标均被拦下。该测试尚未覆盖真实作者在不同版本 Office 中的全部操作。
+
+## 用解析模型核对积分频带
+
+```sh
+python research/jitter.py build/jitter --width double --render
+```
+
+[振荡器示例](../../research/jitter.py)生成 1 kHz 至 100 MHz 的合成单边带相位噪声谱，只积分 100 kHz 至 10 MHz。程序分别核对抖动有效值、1 MHz 两侧的方差占比，再回读可编辑图、指标和图注。这项数值校验单独列出，不计入晶体管级仿真实验。
+
+处理自己的记录时，先分离离散杂散，再将 `spur_policy` 设为 `continuous_only`。用 `start` 和 `stop` 指定频偏上下限，单位为 Hz。可用 `"band_edges_hz": "decades"` 按十倍频划分，也可给出含两端的递增频率列表。缺少载频时只报告方差占比。各段抖动有效值要按平方和开方合并。修改积分区间、分段、载频或杂散处理方式时，重新生成图和图注。
