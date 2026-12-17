@@ -8,3 +8,7 @@
 examples/** linguist-generated
 gallery/**/*.json linguist-generated
 docs/media/** linguist-generated
+*.csv text eol=lf
+*.yaml text eol=lf
+*.cir text eol=lf
+*.json text eol=lf

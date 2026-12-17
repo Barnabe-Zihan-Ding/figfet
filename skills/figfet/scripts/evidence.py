@@ -336,15 +336,18 @@ def analyze(path, cfg):
             )
             if cfg.get("trigger"):
                 name = cfg["trigger"]
+                signal = column(table, name)
+                m["trigger_p2p"] = max(signal) - min(signal)
                 panels.insert(
                     0,
                     Panel(
                         x,
-                        column(table, name),
+                        signal,
                         "Time",
                         cfg.get("trigger_label", "Input"),
                         "s",
                         units[name],
+                        highlight="trigger_p2p",
                     ),
                 )
         event = cfg.get("event")

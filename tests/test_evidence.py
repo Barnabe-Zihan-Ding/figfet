@@ -42,6 +42,40 @@ class Analysis(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     read_table(p)
 
+    def test_unequal_bands_and_trigger_units(self):
+        with tempfile.TemporaryDirectory() as temp:
+            p = Path(temp) / "noise.csv"
+            cfg = dict(
+                x="f",
+                y="L",
+                units=dict(f="Hz", L="dBc/Hz"),
+                source="simulation",
+                analysis="phase_noise",
+                carrier_hz="1e9",
+                spur_policy="continuous_only",
+            )
+            records = []
+            for i in (10, 100):
+                p.write_text(f"f,L\n1,-100\n{i},-100")
+                records.append(analyze(p, dict(cfg, conditions={"load": i})))
+            with self.assertRaisesRegex(ValueError, "ranges"):
+                build(records, Path(temp) / "match", keys=["A", "B"], factor="load")
+            p.write_text("t,v,i\n0,1,0\n1,0.5,0.001")
+            d = analyze(
+                p,
+                dict(
+                    x="t",
+                    y="v",
+                    trigger="i",
+                    analysis="transient",
+                    source="example",
+                    units={"t": "s", "v": "V", "i": "A"},
+                ),
+            )
+            case = Path(temp) / "out"
+            build([d], case)
+            self.assertIn("trigger_p2p,0.001,A", (case / "metrics.csv").read_text())
+
     def test_reentry(self):
         for y, expect in [([1, 1, 0, 1, 1], 3), ([1, 1, 1, 1, 0], None), ([1] * 5, 0)]:
             self.assertEqual(

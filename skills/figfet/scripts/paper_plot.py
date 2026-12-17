@@ -70,7 +70,7 @@ def summary(panel, metrics):
         + fmt(value / scale)
         + (" " if u != "°" else "")
         + u
-        + (" p–p" if key == "p2p" else "")
+        + (" p–p" if key in ("p2p", "trigger_p2p") else "")
     )
 
 

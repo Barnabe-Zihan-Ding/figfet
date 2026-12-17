@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import math
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -58,6 +59,14 @@ def build(
         if records[0].digest == records[1].digest:
             raise ValueError(
                 "identical data bytes; confirm the second run independently"
+            )
+        primary = [next(p for p in r.panels if p.kind != "band") for r in records]
+        if records[0].config["analysis"] not in ("statistics",) and not all(
+            math.isclose(primary[0].x[j], primary[1].x[j], rel_tol=1e-10, abs_tol=1e-18)
+            for j in (0, -1)
+        ):
+            raise ValueError(
+                "different observation ranges; specify matched records or separate panels"
             )
         if len(records[0].panels) != len(records[1].panels):
             raise ValueError("comparison panels differ")
@@ -148,6 +157,8 @@ def build(
                         if key in ("n", "unity_crossings")
                         else r.config["units"][r.config["y"]],
                     )
+                    if key == "trigger_p2p":
+                        unit = r.config["units"][r.config["trigger"]]
                     writer.writerow(
                         [
                             chr(65 + j),
