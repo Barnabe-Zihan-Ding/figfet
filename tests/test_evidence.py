@@ -35,8 +35,19 @@ class Analysis(unittest.TestCase):
             p.write_text("time_s\tvout_v\n0\t0\n1\tnan")
             with self.assertRaisesRegex(ValueError, "source hash"):
                 read_table(p, h)
-            with self.assertRaisesRegex(ValueError, "invalid value"):
+            with self.assertRaisesRegex(ValueError, "units"):
                 analyze(p, dict(x="time_s", y="vout_v"))
+            with self.assertRaisesRegex(ValueError, "invalid value"):
+                analyze(
+                    p,
+                    dict(
+                        x="time_s",
+                        y="vout_v",
+                        units={"time_s": "s", "vout_v": "V"},
+                        source="test",
+                        analysis="transient",
+                    ),
+                )
             for bad in ("t,t\n0,0\n1,1", "t,y\n0,0\n1", "t,y\n0,0"):
                 p.write_text(bad)
                 with self.assertRaises(ValueError):
