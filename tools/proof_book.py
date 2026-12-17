@@ -15,7 +15,7 @@ def assemble():
     toc = []
     for section, keys in CATEGORIES.items():
         catalog = (ROOT / "gallery" / (section + ".md")).read_text(encoding="utf-8")
-        titles = re.findall(r"^##? (.*?) · ", catalog, re.MULTILINE)
+        titles = re.findall(r"^##? (.+)$", catalog, re.MULTILINE)
         toc.append([1, titles[0], len(doc) + 1])
         if len(keys) != len(titles) - 1:
             raise ValueError("gallery and builder counts differ")
@@ -30,8 +30,8 @@ def assemble():
     doc.set_toc(toc, collapse=1)
     doc.set_metadata(
         {
-            "title": "IC Paper Figures | Print proofs",
-            "author": "IC Paper Figures",
+            "title": "FigFET | IC paper figures at print size",
+            "author": "FigFET contributors",
             "subject": "Original circuit illustrations and synthetic examples at 177.8 mm",
         }
     )

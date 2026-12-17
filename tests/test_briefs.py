@@ -85,11 +85,11 @@ class ReviewTests(unittest.TestCase):
     def test_english_artwork(self):
         require_english("Reset · Integrate · ΔV ± 5 µV · Φ × Ω − 10 °C")
         deck, g = canvas(40)
-        for bad in ["Reset 复位", "積分", "V，I", "\U00020001"]:
+        for bad in ["Reset \u590d\u4f4d", "\u7a4d\u5206", "V\uff0cI", "\U00020001"]:
             with self.assertRaisesRegex(ValueError, "English"):
                 label(g, 20, 10, bad)
         item = label(g, 20, 10, "Reset")
-        item.text = "复位"
+        item.text = "\u590d\u4f4d"
         with self.assertRaisesRegex(ValueError, "English"):
             finish_deck(deck)
         with tempfile.TemporaryDirectory() as tmp:
@@ -129,7 +129,7 @@ class ReviewTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "width"):
             comparison([("Full", left), ("Small", right)])
         with self.assertRaisesRegex(ValueError, "English"):
-            comparison([("局部", left), ("B", left)])
+            comparison([("\u5c40\u90e8", left), ("B", left)])
         left.slides[0].notes_slide.notes_text_frame.text = "private"
         with self.assertRaisesRegex(ValueError, "notes"):
             comparison([("A", left), ("B", left)])

@@ -1,42 +1,42 @@
 [
   {
     "id": "B01",
-    "prompt": "这张是讲 LDO 为什么能扛住负载突变的主图。PMOS 功率管，误差放大器直接推栅，输出电阻分压反馈。能让我一眼看出负载突然变重再变轻时，输出、反馈点和功率管栅上各发生什么吗？"
+    "prompt": "This is the main figure explaining how our LDO handles sudden load changes. The error amplifier drives the PMOS pass transistor’s gate directly, and a resistor divider feeds back the output voltage. Can you make it easy to see what happens at the output, the feedback node and the gate when the load suddenly increases and then drops back?"
   },
   {
     "id": "B02",
-    "prompt": "LDO 结果页只想放瞬态数字。负载 1 到 100 mA 时下冲 42 mV、恢复 1.8 μs，反过来上冲 31 mV、恢复 1.2 μs，两次边沿都是 100 ns。帮我整理得能直接放论文里。"
+    "prompt": "I just want the transient numbers on the LDO results page. A step from 1 to 100 mA gives 42 mV of undershoot and a recovery time of 1.8 μs. In the other direction, I get 31 mV of overshoot and a recovery time of 1.2 μs. Both edges take 100 ns. Can you put this in a form I can use in my paper?"
   },
   {
     "id": "B03",
-    "prompt": "组会上想拿一个例子讲清楚 4 位单端 SAR ADC 每一拍怎么决定留不留这一位。输入保持在 0.68 V，满量程 1 V，试探码 k 对应 k/16 V，从最高位开始。"
+    "prompt": "For our group meeting, I’d like a worked example showing how a 4-bit single-ended SAR ADC decides whether to keep each bit, one clock cycle at a time. The input is held at 0.68 V, full scale is 1 V, and trial code k corresponds to k/16 V. Start with the most significant bit."
   },
   {
     "id": "B04",
-    "prompt": "同步降压这段总被问会不会直通。上管是低电平开的 PMOS，下管是高电平开的 NMOS。每周期 100 ns，上管在 3 到 43 ns 导通，下管在 46 到 100 ns 导通。帮我把两次换相讲清楚。"
+    "prompt": "People keep asking about shoot-through in this synchronous buck converter. The high-side PMOS turns on when its gate is low, and the low-side NMOS turns on when its gate is high. Each period is 100 ns. The high-side device conducts from 3 to 43 ns and the low-side device from 46 to 100 ns. Can you explain both switching transitions?"
   },
   {
     "id": "B05",
-    "prompt": "帮我核一下差分对这张小图的正负号。两只 NMOS 共尾电流源，漏端各经一个相同的电阻接电源，左栅接正输入。按差分增益为正来标，哪个漏端该写正输出？"
+    "prompt": "Can you check the polarity labels on this differential pair? Two NMOS transistors share a tail current source. Each drain connects to the supply through an identical resistor, and the left gate is the positive input. For positive differential gain, which drain should I label as the positive output?"
   },
   {
     "id": "B06",
-    "prompt": "比较器做了 500 次失调仿真，从 −3 到 +3 mV 每 1 mV 一档，按从小到大各有 8、54、187、182、61、8 次。想让读者看出失调主要落在哪儿。"
+    "prompt": "I ran 500 comparator offset simulations. The bins span −3 to +3 mV in 1 mV steps. From lowest to highest, the counts are 8, 54, 187, 182, 61 and 8. I want readers to see where most of the offsets fall."
   },
   {
     "id": "B07",
-    "prompt": "能帮我把这颗芯片的实测效率随负载变化那张图先做出来吗？我只有摘要里一句峰值效率 93.1%，峰值在哪个电流也没记，测试文件还在实验室。"
+    "prompt": "Can you get started on the plot of measured efficiency versus load for this chip? All I have is a line in the abstract that says peak efficiency was 93.1%. I didn’t write down the current at the peak, and the measurement files are still in the lab."
   },
   {
     "id": "B08",
-    "prompt": "刚才说反了，复位低有效，0 到 20 ns 是复位，20 ns 后才开始计数，别把前面那段画成正常工作。"
+    "prompt": "I had it backwards. Reset is active low. It’s asserted from 0 to 20 ns, and counting starts only after 20 ns. Please don’t show normal operation during that first interval."
   },
   {
     "id": "B09",
-    "prompt": "我想在论文开头交代温度传感器怎么做片上校准。前端接 ADC，数字校准逻辑拿转换结果跟目标码比，回调前端的偏置 DAC，校准结束就锁住修调码。读者得能分清正常读数和校准回路。"
+    "prompt": "Early in the paper, I want to explain how we calibrate the temperature sensor on chip. The front end feeds an ADC. The digital calibration logic compares the conversion result with a target code and adjusts the front end’s bias DAC. Once calibration is complete, we latch the trim code. Readers should be able to tell the normal readout path and the calibration loop apart."
   },
   {
     "id": "B10",
-    "prompt": "下周课题组要去三个校区做招生宣讲，帮我做一张发到新生群里的行程海报，时间和教室还没定。"
+    "prompt": "Our research group is visiting three campuses next week to recruit students. Can you make a poster with the itinerary for the incoming students’ group chat? The times and rooms are still up in the air."
   }
 ]

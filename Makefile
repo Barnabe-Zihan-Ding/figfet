@@ -1,6 +1,6 @@
 PYTHON ?= python3
 TOOLS := skills/ic-paper-figures/scripts
-EXAMPLES := comparator sar pipeline mdac sampler charge amplifier filter chopper ota pair hybrid buck interlock ldo ldo_nodes performance scope settling variation design_map losses budget section matching symbols notation
+EXAMPLES := adc_system comparator sar pipeline mdac sampler charge pll quadrature amplifier filter chopper ota pair interleaved hybrid buck interlock ldo ldo_nodes link performance scope settling variation design_map losses budget imager section matching register symbols notation
 
 .PHONY: demo test render
 

@@ -6,13 +6,13 @@
 </p>
 
 <p align="center">
-  <strong>An agent skill for analog, mixed-signal and power IC paper figures</strong><br>
-  Turn circuits and data into editable PowerPoint figures, vector PDFs and PNG previews.
+  <strong>Editable figures for integrated circuit papers</strong><br>
+  An agent skill that turns circuits and data into grouped PowerPoint slides, vector PDFs and PNGs.
 </p>
 
 <p align="center">
   <a href="https://github.com/Barnabe-Zihan-Ding/figfet/actions/workflows/test.yml"><img src="https://github.com/Barnabe-Zihan-Ding/figfet/actions/workflows/test.yml/badge.svg?branch=main" alt="Figure tests"></a>
-  <a href="https://github.com/Barnabe-Zihan-Ding/figfet/releases/latest"><img src="https://img.shields.io/github/v/release/Barnabe-Zihan-Ding/figfet?label=release&amp;color=193fe8" alt="Latest release"></a>
+  <a href="https://github.com/Barnabe-Zihan-Ding/figfet/releases/latest"><img src="docs/media/release.svg" alt="Latest release"></a>
   <a href="requirements.txt"><img src="https://img.shields.io/badge/Python-3.9%2B-285a94" alt="Python 3.9+"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-167565" alt="MIT"></a>
 </p>
@@ -20,27 +20,28 @@
 <p align="center">
   <a href="README.zh-CN.md">简体中文</a> &nbsp;·&nbsp;
   <a href="#install">Install</a> &nbsp;·&nbsp;
-  <a href="gallery/IC-Paper-Figures.pdf">27 print proofs</a> &nbsp;·&nbsp;
+  <a href="gallery/README.md">Gallery</a> &nbsp;·&nbsp;
+  <a href="gallery/IC-Paper-Figures.pdf">34 print proofs</a> &nbsp;·&nbsp;
   <a href="gallery/options/README.md">Layout options</a> &nbsp;·&nbsp;
   <a href="https://github.com/Barnabe-Zihan-Ding/figfet/releases/latest">Downloads</a>
 </p>
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/workflow.png">
-  <img src="docs/media/workflow.gif" width="100%" alt="FigFET routes a design brief to figure selection, device symbols and print style. Native layers form a StrongARM comparator. Wiring and print checks feed revisions back into composition before export.">
+  <img src="docs/media/workflow.gif" width="100%" alt="A design brief feeds figure selection, symbols and print style. Layers of a stacked sensor assemble, pass through checks and revision, then export in three formats.">
 </picture>
 
 [Static view](docs/media/workflow.png) · [How the modules work](docs/workflow.md) · [Animation source](tools/demo.py)
 
-## A figure you can take apart
+## From pixel array to sampled voltage
 
-> Draw my StrongARM comparator at two-column width. Keep the transistor IDs. Show how the first discharge becomes a decision, and carry the node colors into the timing diagram.
+> Draw a two-column figure of a stacked sensor. Explode the die stack on the left. Follow one 4T pixel to both column capacitors on the right and show when each capacitor samples the column voltage.
 
-[![StrongARM schematic and waveforms during reset, discharge and regeneration](examples/comparator.png)](examples/comparator.pdf)
+[![Exploded sensor stack, four-transistor pixel and correlated double sampling](examples/imager.png)](examples/imager.pdf)
 
-[Edit the PPTX](examples/comparator.pptx) · [Inspect the vector PDF](examples/comparator.pdf) · [Trace the pins](examples/comparator.json) · [Read the generator](skills/ic-paper-figures/scripts/comparator.py)
+[Edit the PPTX](examples/imager.pptx) · [Vector PDF](examples/imager.pdf) · [Generator](skills/ic-paper-figures/scripts/imager.py) · [Sensors and layout](gallery/physical.md)
 
-Follow the blue branch from the input pair to the falling output. The latch and its time traces share the same node names. In PowerPoint you can move a transistor group, edit a subscript or change a waveform without redrawing the rest.
+Orange identifies the reset sample and blue the signal sample. Follow either switch to its timing window and the voltage it captures. The die layers, transistor groups and timing traces can all be edited independently in PowerPoint.
 
 ## Install
 
@@ -61,22 +62,24 @@ For an open design, compare the alternatives at the same physical width. Reply w
 
 ## Explore the gallery
 
-Each entry includes an editable slide, vector proof, PNG and source. Examples use original drawings with analytical or synthetic data.
+[All collections](gallery/README.md) · [Featured RF receiver](examples/quadrature.pdf) · [Choose a figure by topic](skills/ic-paper-figures/references/briefs.md)
 
-| [Data converters](gallery/converters.md) | [Analog circuits](gallery/analog.md) |
+Each drawing includes an editable slide, vector proof, PNG and generator. The examples use analytical models or synthetic data.
+
+| [Data converters](gallery/converters.md) | [Analog and RF circuits](gallery/analog.md) |
 |:---|:---|
-| [![Two-phase MDAC](examples/mdac.png)](gallery/converters.md) | [![Folded cascode with common-mode feedback](examples/amplifier.png)](gallery/analog.md) |
-| **6 figures** · Comparators, SAR, pipeline, MDAC and sampling errors | **5 figures** · OTAs, compensation, feedback, filtering and chopping |
+| [![Differential SAR conversion](docs/media/collections/converters.png)](gallery/converters.md) | [![Charge-pump PLL and edge alignment](docs/media/collections/analog.png)](gallery/analog.md) |
+| **7 figures** · SAR switching, comparison, pipelining and charge injection | **7 figures** · PLL timing, I/Q imbalance, CMFB, filtering and compensation |
 
 | [Power management](gallery/power.md) | [Performance and statistics](gallery/results.md) |
 |:---|:---|
-| [![Hybrid power converter](examples/hybrid.png)](gallery/power.md) | [![Settling surface and bias limits](examples/design_map.png)](gallery/results.md) |
-| **5 figures** · Hybrid and buck converters, gate timing and LDOs | **7 figures** · ADC tests, transients, mismatch, sweeps and power |
+| [![Ripple cancellation in a two-phase buck](docs/media/collections/power.png)](gallery/power.md) | [![Timing margin of a 112 Gb/s PAM4 link](docs/media/collections/results.png)](gallery/results.md) |
+| **6 figures** · Interleaving, hybrid conversion, dead time and LDO response | **8 figures** · PAM4, spectral purity, settling, variation and power budgets |
 
-| [Devices and layout](gallery/physical.md) | [Reusable artwork](gallery/library.md) |
+| [Sensors and layout](gallery/physical.md) | [Digital timing and symbols](gallery/library.md) |
 |:---|:---|
-| [![Photodiode and readout circuit](examples/section.png)](gallery/physical.md) | [![Reusable device symbols](examples/symbols.png)](gallery/library.md) |
-| **2 figures** · Device cross-section, readout and matching | **2 sheets** · 24 symbol cells, signal paths, status marks and timing bands |
+| [![Stacked CMOS sensor and correlated double sampling](docs/media/collections/physical.png)](gallery/physical.md) | [![Transmission gates and a positive-edge register](docs/media/collections/library.png)](gallery/library.md) |
+| **3 figures** · Stacked dies, device cross-sections and capacitor matching | **3 figures** · Registers, reusable device symbols and annotation weights |
 
 ## Run without an agent
 
@@ -91,7 +94,7 @@ Open `build/adc/compare.pptx`. Each option also has its own clean slide. The CLI
 
 ## Check a figure before submission
 
-- **Connections.** Inspect the [pin and polarity rules](skills/ic-paper-figures/references/circuits.md). Six examples provide orthogonal wire maps. The checker detects breaks, shorts and missing junctions against declared pins. Verify the source circuit and operating states independently.
+- **Connections.** Inspect the [pin and polarity rules](skills/ic-paper-figures/references/circuits.md). The inspector checks for a visible wire at each standard MOS gate. Six examples provide orthogonal wire maps. The checker detects breaks, shorts and missing junctions against declared pins. Verify the source circuit and operating states independently.
 - **Print size.** Use the [geometry and color guide](skills/ic-paper-figures/references/style.md) at the actual inclusion width. The default decks use a 2× editing canvas. The [proof book](gallery/IC-Paper-Figures.pdf) places the examples at 177.8 mm.
 - **Evidence.** Supply the raw values and test conditions for quantitative plots. The [results guide](skills/ic-paper-figures/references/results.md) distinguishes conceptual waveforms from numerical claims.
 

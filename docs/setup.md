@@ -1,6 +1,6 @@
 # Set up FigFET
 
-[Home](../README.md) · [简体中文](../README.zh-CN.md) · [Workflow](workflow.md)
+[Home](../README.md) · [简体中文](zh-CN/setup.md) · [Workflow](workflow.md)
 
 ## Use with an agent
 

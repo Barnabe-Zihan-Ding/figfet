@@ -1,4 +1,4 @@
-"""Render the FigFET workflow. The miniature is the native StrongARM builder.
+"""Render the FigFET workflow. The three die layers are native FigFET groups.
 
 Development dependencies beyond requirements.txt: resvg-py and Pillow >= 10.
 Run python tools/demo.py from a checkout. The installed skill needs neither
@@ -20,8 +20,7 @@ import resvg_py
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills/ic-paper-figures"
 sys.path.insert(0, str(SKILL / "scripts"))
-from comparator import comparator, comparator_spec  # noqa: E402
-from check_wiring import audit  # noqa: E402
+from imager import imager  # noqa: E402
 
 W, H = 1440, 690
 DEST = ROOT / "docs/media"
@@ -68,46 +67,6 @@ def wrap(d, alpha=1, transform=""):
 
 def halo(x, y, r, c, strength):
     return dot(x, y, r, "url(#" + c + ")", strength)
-
-
-@lru_cache(maxsize=1)
-def latch():
-    """Read the actual native groups. Keep labels in the full-size gallery file."""
-    spec = comparator_spec()
-    if audit(spec):
-        raise ValueError("check comparator wiring first")
-    slide = comparator().slides[0]
-    shapes = {g.name: g.shapes for g in slide.shapes}
-    layers = []
-    for name in ["Conductors"] + [f"M{i}" for i in range(1, 12)]:
-        strokes = []
-        for s in shapes[name]:
-            if s._element.tag.endswith("cxnSp"):
-                a, b = (s.begin_x / 25400, s.begin_y / 25400), (s.end_x / 25400, s.end_y / 25400)
-                width = (
-                    3.9
-                    if s.name == "Supply rail"
-                    else 2.8
-                    if s.name in ("Channel", "Gate", "Ground")
-                    else 1.9
-                )
-                strokes.append(path(f"M{a[0]:g} {a[1]:g}L{b[0]:g} {b[1]:g}", "#203764", width))
-            elif s.name == "Source arrow":
-                pts = " ".join(
-                    f"{(s.left + int(p.get('x'))) / 25400:.2f},{(s.top + int(p.get('y'))) / 25400:.2f}"
-                    for p in s._element.xpath(".//a:pt")
-                )
-                strokes.append(
-                    f'<polygon points="{pts}" fill="#203764" stroke="#203764" stroke-width="1.3"/>'
-                )
-        layers.append("".join(strokes))
-    for x, y in spec["dots"]:
-        layers[0] += dot(x, y, 3.2, "#203764")
-    for key, (x, y) in spec["pins"].items():
-        if key.startswith(("CLK", "IN", "O")):
-            col = "#E4751C" if key == "O+" else "#0A5AF5"
-            layers[0] += dot(x, y, 4.7, col) + dot(x, y, 2.1, "white")
-    return layers
 
 
 def gradient(name, one, two):
@@ -242,37 +201,68 @@ def module(i, t):
     return art
 
 
+@lru_cache(maxsize=1)
+def sensor_layers():
+    """Extract the three real editable die layers from the imager generator."""
+    groups = imager().slides[0].shapes
+    layers = []
+    for g in list(groups)[:3]:
+        shapes = []
+        for obj in g.shapes:
+            if obj.name not in {
+                "Die region",
+                "Facet",
+                "Pixel die",
+                "Column readout die",
+                "Bond interface",
+            }:
+                continue
+            points = " ".join(
+                f"{(obj.left + int(p.get('x'))) / 25400:.2f},{(obj.top + int(p.get('y'))) / 25400:.2f}"
+                for p in obj._element.xpath(".//a:pt")
+            )
+            color = obj.fill.fore_color.rgb
+            border = obj.line.color.rgb
+            shapes.append(
+                f'<polygon points="{points}" fill="#{color}" stroke="#{border}" stroke-width="{obj.line.width / 25400:.2f}" />'
+            )
+        if len(shapes) < 60:
+            raise ValueError("check the native imager layers")
+        layers.append("".join(shapes))
+    return layers
+
+
 def composition(t):
-    k = shine(t, 3.9, 6.5) + shine(t, 8.6, 9.75)
-    # Fan out three pages as the agent composes alternatives.
-    a = 1 - ease(ramp(t, 4.05, 4.65)) + ease(ramp(t, 5.5, 6.15))
-    lift = 6 * k
-    art = halo(764, 268, 245, "blue", 0.45 + 0.41 * k)
-    for s in [-1, 1]:
-        art += wrap(
-            box(644, 169, 240, 210, 14, "url(#page)", "#619DF9", 2.1),
-            1,
-            f"translate({s * 18 * a} 0) rotate({s * 8 * a} 764 270)",
+    # Keep each native plane rigid. Separate the three layers to show
+    # their registration, then bring them back to the nominal pitch.
+    k = shine(t, 3.95, 6.35) + shine(t, 8.6, 9.75)
+    assemble = 1 - ease(ramp(t, 3.87, 4.51)) + ease(ramp(t, 4.51, 5.93))
+    pitch = 47 + 37 * assemble + 6 * shine(t, 8.72, 9.22)
+    cx, cy = 764, 265
+    art = halo(cx, cy, 252, "blue", 0.41 + 0.28 * k)
+    # Paths stop at the central registration guides.
+    for side in [-1, 1]:
+        x = cx + side * 128.74
+        art += path(
+            f"M{x} {cy - pitch} V{cy + pitch + 7}", "#71ACE2", 1.8, 'stroke-dasharray="5 7"'
         )
-    sheet = box(638, 155, 252, 224, 13, "url(#sheet)", "#B2CEFF", 2)
-    # The circuit is always recognizable. During composition the layers
-    # light up in symmetric pairs, from the tail to the precharge network.
-    order = [0, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 1]
-    ink = ""
-    for n, body in enumerate(latch()):
-        show = 1 - 0.88 * shine(t, 4.15, 4.28 + order[n] * 0.186)
-        ink += wrap(body, show)
-    sheet += wrap(ink, 1, "translate(639.6 156) scale(.87)")
-    if 4.4 < t < 5.87:
-        y = 363 - 193 * ease(ramp(t, 4.4, 5.87))
-        sheet += path(f"M649 {y}H878", "#457CFF", 2.4)
+    for n, body in enumerate(sensor_layers()):
+        y = cy + (1 - n) * pitch
+        a = 1 - 0.77 * shine(t, 4.10, 4.34 + n * 0.47)
+        art += wrap(
+            body,
+            a,
+            f"translate({cx} {y}) scale(1.49 1.15) translate(-108 {-([183, 108, 32][n] + 31.68)})",
+        )
     if 8.4 < t < 9.89:
-        for px, py in [(650, 167), (878, 167), (650, 367), (878, 367)]:
-            sheet += box(px - 5, py - 5, 10, 10, 1, "white", "#2553DC", 2.6)
-    art += wrap(sheet, 1, f"translate(0 {-lift})")
-    art += txt(764, 443, "Compose", 28) + txt(
-        764, 476, "Editable layers", 22, "#94AFD0", weight=500
-    )
+        for px, py in [
+            (cx - 129, cy - pitch),
+            (cx + 129, cy - pitch),
+            (cx - 129, cy + pitch),
+            (cx + 129, cy + pitch),
+        ]:
+            art += box(px - 5, py - 5, 10, 10, 1, "white", "#2553DC", 2.6)
+    art += txt(cx, 443, "Compose", 28) + txt(cx, 476, "Editable layers", 22, "#94AFD0", weight=500)
     return art
 
 
@@ -362,9 +352,9 @@ def scene(t):
                 MINT,
             )
         )
-    parts.append(wire([(887, 279), (981, 279)], t, [(5.88, 6.56), (9.2, 9.95)]))
+    parts.append(wire([(899, 279), (981, 279)], t, [(5.88, 6.56), (9.2, 9.95)]))
     parts.append(
-        wire([(1069, 200), (1069, 82), (764, 82), (764, 138)], t, [(7.38, 8.72)], GOLD, True)
+        wire([(1069, 200), (1069, 82), (764, 82), (764, 133)], t, [(7.38, 8.72)], GOLD, True)
     )
     parts.append(
         box(860, 58, 119, 47, 22, "#121F3B", "#705A46", 1.5) + txt(919.5, 90, "Refine", 23, GOLD)
@@ -376,14 +366,14 @@ def scene(t):
     ]
     parts.append(box(0, 560, 1440, 130, 0, "#0B1529"))
     parts.append(path("M0 560H1440", "#293B58", 2))
-    mark = (SKILL / "assets/figfet.svg").read_text()
+    mark = (SKILL / "assets/figfet.svg").read_text(encoding="utf-8")
     parts.append(
         wrap(mark[mark.index("<rect") : mark.index("</svg>")], 1, "translate(47 592) scale(.51)")
     )
     captions = [
         (0, "Read the brief", "Identify the claim and inspect the supplied circuit or data."),
         (1.55, "Choose the view", "Select a figure type, symbols and print dimensions."),
-        (3.99, "Build the figure", "Route connections and group each editable element."),
+        (3.99, "Build the figure", "Align the layers and group the drawing elements."),
         (6.53, "Check the drawing", "Match the wires to the pin map and inspect the print proof."),
         (7.70, "Refine the layout", "Adjust spacing, then check the revised figure again."),
         (10.57, "Export the files", "Save the editable slide, vector artwork and preview."),

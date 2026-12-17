@@ -8,10 +8,17 @@ python3 scripts/inspect_pptx.py build/hybrid.pptx --width-mm 177.8 --native --cl
 python3 scripts/render.py --check --proof-px 880 build/hybrid.pptx
 ```
 
-Use `python3 scripts/studio.py --list` for the catalogue. Select a group with `python3 scripts/studio.py build --category results`. The six groups are `converters`, `analog`, `power`, `results`, `physical` and `library`. Omit both selectors to generate all 27 examples. Rebuilding writes files of the same stem. Keep manual revisions in a separate directory. Export only trusted decks. Verify that the PNG and PDF correspond to the current source. For multi-version export, see [Compare layouts](briefs.md#compare-layouts). The default preview is 1600 px wide. The vector PDF uses the 2× working page size. Set explicit inclusion width in LaTeX.
+Use `python3 scripts/studio.py --list` for the catalogue. Select a group with `python3 scripts/studio.py build --category results`. The six groups are `converters`, `analog`, `power`, `results`, `physical` and `library`. Omit both selectors to generate all 34 examples. Rebuilding writes files of the same stem. Keep manual revisions in a separate directory. Export only trusted decks. Verify that the PNG and PDF correspond to the current source. For multi-version export, see [Compare layouts](briefs.md#compare-layouts). The default preview is 1600 px wide. The vector PDF uses the 2× working page size. Set explicit inclusion width in LaTeX.
 
 | Key | Where to adapt | What is modeled |
 |---|---|---|
+| `imager` | `imager.py` | Stacked sensor, 4T pixel, electron transfer, column follower and reset and signal samples. SEL stays high. Assume complete transfer and negligible sampling kickback. |
+| `adc_system` | `adc_system.py` | Differential arrays, midrail initialization, bit sequence and a zoom of the final comparisons. Each side totals 32C including its dummy. Illustrative settling between exact levels. |
+| `pll` | `pll.py` | Integer-N charge-pump PLL. Match UP and DN to edge order, reset delay and net charge. Equal currents cancel during overlap. The passive loop filter has two capacitor branches. |
+| `quadrature` | `quadrature.py` | Low-IF I/Q paths, residual vector, signed complex spectrum and image rejection map. Distinguish ideal rejection from an estimate in a finite noisy record. |
+| `interleaved` | `interleaved.py` | Two buck states with aligned switch nodes and inductor currents. Exact cancellation assumes equal uncoupled inductors, 50% duty, half-cycle interleaving and continuous conduction without dead time. |
+| `link` | `link.py` | Gray-coded PAM4, eye overlays, level distributions, bathtub curves and shared slicer offset. Use model integrals for rare events. Record symbol rate, jitter, voltage noise and the target BER. |
+| `register` | `register.py` | Transmission gate with both polarities, complementary clocks, two feedback paths, captured data and clock-to-Q delay. Ideal clock complements and illustrative delays. |
 | `hybrid` | `power.py` | Ideal 2:1 front end feeding two independent synchronous buck cells. Named controls link each controller to its own leg. |
 | `buck` | `power.py` | Two ideal CCM states, D = 3/8, shared time base. No dead time or parasitics. |
 | `ldo_nodes` | `ldo_nodes.py` | Direct-drive PMOS or NMOS with local voltage and current traces. Choose a pulse, load increase or release and one or two columns. See [the brief guide](briefs.md). |

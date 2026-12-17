@@ -200,6 +200,27 @@ class ModelTests(unittest.TestCase):
                     self.assertTrue(public.with_suffix(".pdf").read_bytes().startswith(b"%PDF"))
                     self.assertTrue(public.with_suffix(".png").read_bytes().startswith(b"\x89PNG"))
 
+    def test_gallery_languages(self):
+        for file in [
+            ROOT / "README.md",
+            ROOT / "CONTRIBUTING.md",
+            *(ROOT / "gallery").rglob("*.md"),
+            *(ROOT / "docs").glob("*.md"),
+            *SKILL.rglob("*.md"),
+            *(ROOT / "evals").glob("*.*"),
+        ]:
+            text = file.read_text(encoding="utf-8").replace("\u7b80\u4f53\u4e2d\u6587", "")
+            self.assertNotRegex(text, r"[\u3400-\u9fff]", str(file))
+        from studio import CATEGORIES
+
+        for section, keys in CATEGORIES.items():
+            for folder in ("gallery", "docs/zh-CN/gallery"):
+                page = (ROOT / folder / (section + ".md")).read_text(encoding="utf-8")
+                self.assertEqual(
+                    re.findall(r"!\[[^\n]+?\]\([./]*examples/(\w+)\.png", page), list(keys)
+                )
+            self.assertTrue((ROOT / "docs/media/collections" / (section + ".png")).is_file())
+
     def test_bundle(self):
         md = (SKILL / "SKILL.md").read_text(encoding="utf-8")
         self.assertIn("name: " + SKILL.name, md.split("---")[1])
@@ -208,6 +229,8 @@ class ModelTests(unittest.TestCase):
             SKILL / "SKILL.md",
             *SKILL.glob("references/*.md"),
             *ROOT.glob("README*.md"),
+            ROOT / "CONTRIBUTING.md",
+            *(ROOT / "docs").rglob("*.md"),
             *(ROOT / "gallery").rglob("*.md"),
             ROOT / "evals" / "README.md",
         ]:

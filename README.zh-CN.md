@@ -6,13 +6,13 @@
 </p>
 
 <p align="center">
-  <strong>面向模拟、混合信号与电源管理 IC 论文的绘图 Skill</strong><br>
+  <strong>面向集成电路论文的可编辑绘图技能</strong><br>
   从电路与数据出发，生成可编辑的 PowerPoint、矢量 PDF 和 PNG 预览。
 </p>
 
 <p align="center">
-  <a href="https://github.com/Barnabe-Zihan-Ding/figfet/actions/workflows/test.yml"><img src="https://github.com/Barnabe-Zihan-Ding/figfet/actions/workflows/test.yml/badge.svg?branch=main" alt="Figure tests"></a>
-  <a href="https://github.com/Barnabe-Zihan-Ding/figfet/releases/latest"><img src="https://img.shields.io/github/v/release/Barnabe-Zihan-Ding/figfet?label=release&amp;color=193fe8" alt="Latest release"></a>
+  <a href="https://github.com/Barnabe-Zihan-Ding/figfet/actions/workflows/test.yml"><img src="https://github.com/Barnabe-Zihan-Ding/figfet/actions/workflows/test.yml/badge.svg?branch=main" alt="绘图测试"></a>
+  <a href="https://github.com/Barnabe-Zihan-Ding/figfet/releases/latest"><img src="docs/media/release.svg" alt="最新版本"></a>
   <a href="requirements.txt"><img src="https://img.shields.io/badge/Python-3.9%2B-285a94" alt="Python 3.9+"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-167565" alt="MIT"></a>
 </p>
@@ -20,27 +20,28 @@
 <p align="center">
   <a href="README.md">English</a> &nbsp;·&nbsp;
   <a href="#安装">安装</a> &nbsp;·&nbsp;
-  <a href="gallery/IC-Paper-Figures.pdf">27 张矢量图册</a> &nbsp;·&nbsp;
-  <a href="gallery/options/README.md">多版对照</a> &nbsp;·&nbsp;
+  <a href="docs/zh-CN/gallery/README.md">分类画廊</a> &nbsp;·&nbsp;
+  <a href="gallery/IC-Paper-Figures.pdf">34 张矢量图册</a> &nbsp;·&nbsp;
+  <a href="docs/zh-CN/gallery/options.md">多版对照</a> &nbsp;·&nbsp;
   <a href="https://github.com/Barnabe-Zihan-Ding/figfet/releases/latest">下载</a>
 </p>
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="docs/media/workflow.png">
-  <img src="docs/media/workflow.gif" width="100%" alt="FigFET routes a design brief to figure selection, device symbols and print style. Native layers form a StrongARM comparator. Wiring and print checks feed revisions back into composition before export.">
+  <img src="docs/media/workflow.gif" width="100%" alt="从需求、选图、器件符号和印刷样式，到芯片分层构图、检查、修订与导出。">
 </picture>
 
-[静态流程图](docs/media/workflow.png) · [各模块如何配合](docs/workflow.md) · [动图源码](tools/demo.py)
+[静态流程图](docs/media/workflow.png) · [各模块如何配合](docs/zh-CN/workflow.md) · [动图源码](tools/demo.py)
 
-## 打开一张图，试着改一个器件
+## 从像素阵列到两次采样
 
-> 把这张 StrongARM 比较器画成双栏图，保留管号。让人能从输入差分对的放电过程，一直读到输出判决。电路和时序里同一节点用同一种颜色。
+> 画一张双栏图。左边展开堆叠式传感器，右边从一个 4T 像素追到列采样电容。让读者一眼看出，复位和信号各在哪个时刻采样。
 
-[![StrongARM 比较器及复位、放电、再生过程](examples/comparator.png)](examples/comparator.pdf)
+[![堆叠式传感器、四管像素与相关双采样时序](examples/imager.png)](examples/imager.pdf)
 
-[可编辑 PPTX](examples/comparator.pptx) · [矢量 PDF](examples/comparator.pdf) · [引脚清单](examples/comparator.json) · [生成代码](skills/ic-paper-figures/scripts/comparator.py)
+[可编辑 PPTX](examples/imager.pptx) · [矢量 PDF](examples/imager.pdf) · [生成代码](skills/ic-paper-figures/scripts/imager.py) · [浏览传感器与版图](docs/zh-CN/gallery/physical.md)
 
-从蓝色支路可以一路追踪到先翻转的输出。打开 PowerPoint，选中一个晶体管组，修改下标或移动某一段波形，其余部分会保持原样。
+橙色和蓝色分别标出复位与信号采样。两条支路、对应的采样窗口和列电压上的采样点一一对应。芯片分层、像素电路和时序均由原生 PowerPoint 对象组成，能单独调整。
 
 ## 安装
 
@@ -51,7 +52,7 @@ npx skills add Barnabe-Zihan-Ding/figfet --skill ic-paper-figures
 python -m pip install python-pptx==1.0.2
 ```
 
-将 Python 依赖装在智能体实际使用的环境中。导出 PDF 与 PNG 还需要 [LibreOffice 和 Poppler](docs/setup.md#rendering)。没有 Node.js 时，可以把[独立技能包](https://github.com/Barnabe-Zihan-Ding/figfet/releases/latest/download/figfet-skill.zip)内的整个文件夹解压到客户端的技能目录。[安装和排错说明](docs/setup.md)
+将 Python 依赖装在智能体实际使用的环境中。导出 PDF 与 PNG 还需要 [LibreOffice 和 Poppler](docs/zh-CN/setup.md#导出-pdf-和-png)。没有 Node.js 时，可以把[独立技能包](https://github.com/Barnabe-Zihan-Ding/figfet/releases/latest/download/figfet-skill.zip)内的整个文件夹解压到客户端的技能目录。[安装和排错说明](docs/zh-CN/setup.md)
 
 新开一个会话，附上网表、草图或数据。调用名保留为 `ic-paper-figures`，可以用中文提需求，所有图内文字都用英文。
 
@@ -61,38 +62,40 @@ python -m pip install python-pptx==1.0.2
 
 ## 分类画廊
 
-每张图都附可编辑源文件、矢量 PDF、PNG 和生成代码。画廊使用原创电路插图、解析模型和合成数据。
+[查看完整画廊](docs/zh-CN/gallery/README.md) · [低中频接收机的镜像抑制](examples/quadrature.pdf) · [按绘图需求选图](docs/zh-CN/references/briefs.md)
 
-| [数据转换](gallery/converters.md) | [模拟电路](gallery/analog.md) |
-|:---|:---|
-| [![两相 MDAC](examples/mdac.png)](gallery/converters.md) | [![全差分折叠共源共栅与共模反馈](examples/amplifier.png)](gallery/analog.md) |
-| **6 张** · 比较器、SAR、流水线、MDAC 与采样误差 | **5 张** · OTA、补偿、反馈、滤波与斩波 |
+每张图提供可编辑的 PPTX、矢量 PDF、PNG 和生成代码。示例使用解析模型或合成数据。
 
-| [电源管理](gallery/power.md) | [性能与统计](gallery/results.md) |
+| [数据转换器](docs/zh-CN/gallery/converters.md) | [模拟与射频电路](docs/zh-CN/gallery/analog.md) |
 |:---|:---|
-| [![混合变换器](examples/hybrid.png)](gallery/power.md) | [![建立时间与偏置电流](examples/design_map.png)](gallery/results.md) |
-| **5 张** · 混合变换器、Buck、栅极时序和 LDO | **7 张** · ADC 测试、瞬态、失配、参数扫描与功耗 |
+| [![差分 SAR 的逐次逼近过程](docs/media/collections/converters.png)](docs/zh-CN/gallery/converters.md) | [![电荷泵锁相环与边沿对齐](docs/media/collections/analog.png)](docs/zh-CN/gallery/analog.md) |
+| **7 张** · 逐次逼近、动态比较、流水线与电荷注入 | **7 张** · 锁相、正交失配、共模反馈、滤波与补偿 |
 
-| [器件与版图](gallery/physical.md) | [可复用图元](gallery/library.md) |
+| [电源管理](docs/zh-CN/gallery/power.md) | [性能结果与统计](docs/zh-CN/gallery/results.md) |
 |:---|:---|
-| [![光电二极管及读出电路](examples/section.png)](gallery/physical.md) | [![器件符号](examples/symbols.png)](gallery/library.md) |
-| **2 张** · 器件剖面、读出电路与匹配阵列 | **2 张** · 24 种符号示例、信号流、勾叉与时序色带 |
+| [![双相交错降压变换器的纹波抵消](docs/media/collections/power.png)](docs/zh-CN/gallery/power.md) | [![112 Gb/s PAM4 链路的采样裕量](docs/media/collections/results.png)](docs/zh-CN/gallery/results.md) |
+| **6 张** · 交错并联、混合变换、死区与稳压器响应 | **8 张** · 四电平信号、频谱、建立、失配与功耗分布 |
+
+| [传感器与版图](docs/zh-CN/gallery/physical.md) | [数字时序与器件符号](docs/zh-CN/gallery/library.md) |
+|:---|:---|
+| [![堆叠式 CMOS 图像传感器与相关双采样](docs/media/collections/physical.png)](docs/zh-CN/gallery/physical.md) | [![传输门与上升沿触发寄存器](docs/media/collections/library.png)](docs/zh-CN/gallery/library.md) |
+| **3 张** · 芯片堆叠、器件剖面与电容匹配 | **3 张** · 寄存器、可复用器件符号与标注线宽 |
 
 ## 直接用 Python 出图
 
-在仓库根目录下[配置环境](docs/setup.md)，再执行以下命令。只需 PowerPoint 时可以去掉 `--render`。
+在仓库根目录下[配置环境](docs/zh-CN/setup.md)，再执行以下命令。只需 PowerPoint 时可以去掉 `--render`。
 
 ```sh
 python skills/ic-paper-figures/scripts/studio.py --list
 python skills/ic-paper-figures/scripts/studio.py build/adc --only performance --variants --render
 ```
 
-打开 `build/adc/compare.pptx` 可以同时看三版，单图另存。ADC 性能图与 LDO 节点响应图有内置三版命令。其他题材由智能体根据电路构图，再用[对照页工具](skills/ic-paper-figures/references/briefs.md#compare-layouts)汇总。
+打开 `build/adc/compare.pptx` 可以同时看三版，单图另存。ADC 性能图与 LDO 节点响应图有内置三版命令。其他题材由智能体根据电路构图，再用[对照页工具](docs/zh-CN/references/briefs.md#比较多种构图)汇总。
 
 ## 投稿前核对
 
-- **电路连接。** 六张示例附正交布线清单，可据此检查开路、短路和缺少的连接点。仍需结合真实电路核对[端口极性和工作状态](skills/ic-paper-figures/references/circuits.md)。
-- **印刷尺寸。** 示例采用两倍编辑画布，[图册](gallery/IC-Paper-Figures.pdf)按 177.8 mm 排版。请在实际栏宽下检查[线宽、字号、颜色与留白](skills/ic-paper-figures/references/style.md)。
-- **数据口径。** 定量结果要提供原始数据、单位和测试条件。示意波形只用于解释机制。[结果图说明](skills/ic-paper-figures/references/results.md)
+- **电路连接。** 检查器会核对标准 MOS 符号是否引出真实的栅极导线。六张示例附正交布线清单，可据此检查开路、短路和缺少的连接点。仍需结合真实电路核对[端口极性和工作状态](docs/zh-CN/references/circuits.md)。
+- **印刷尺寸。** 示例采用两倍编辑画布，[图册](gallery/IC-Paper-Figures.pdf)按 177.8 mm 排版。请在实际栏宽下检查[线宽、字号、颜色与留白](docs/zh-CN/references/style.md)。
+- **数据口径。** 定量结果要提供原始数据、单位和测试条件。示意波形只用于解释机制。[结果图说明](docs/zh-CN/references/results.md)
 
-[参与开发](CONTRIBUTING.md) · [选图盲测](evals/README.md) · [引用信息](CITATION.cff) · [MIT 许可](LICENSE)
+[参与开发](docs/zh-CN/contributing.md) · [选图盲测](docs/zh-CN/evaluation.md) · [引用信息](CITATION.cff) · [MIT 许可](LICENSE)

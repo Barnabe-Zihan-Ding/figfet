@@ -1,10 +1,14 @@
 # Figure planning trial
 
-An agent with the standalone skill received [ten Chinese requests](prompts.json) with the answer key withheld. We compared its proposed actions and technical reasoning with the [rubric](rubric.json). **All ten plans passed in this run.** The trial produced text decisions only. It did not test rendered artwork, editability or export quality.
+[Home](../README.md) · [简体中文](../docs/zh-CN/evaluation.md) · [English prompts](prompts.json) · [Rubric](rubric.json)
+
+**All ten plans passed in one trial using the [original Chinese prompts](../docs/zh-CN/prompts.json).** The agent had access to the standalone skill. We withheld the answer key, then compared its proposed actions and technical reasoning with the [rubric](rubric.json). The trial assessed written plans only. Rendering, editability and export quality were outside its scope.
+
+The [English prompts](prompts.json) are translations for readers and future trials. The recorded score applies only to the Chinese prompts.
 
 ## Replay
 
-1. Start a fresh session with only the [skill directory](../skills/ic-paper-figures/) and `prompts.json`. Keep this page, the rubric and the rest of the repository out of the session.
+1. Start a fresh session with only the [skill directory](../skills/ic-paper-figures/) and the [original prompt file](../docs/zh-CN/prompts.json). Keep this page, the rubric and the rest of the repository out of the session. For a separate English trial, substitute the [translated file](prompts.json) and record the language with the results.
 2. Send the instruction below with the prompt file. Save the response before revealing the key.
 3. Match responses by ID. Award one point when the plan covers every required detail and avoids every listed error. Accept equivalent wording and layouts. Record omissions and contradictions for each failed item.
 

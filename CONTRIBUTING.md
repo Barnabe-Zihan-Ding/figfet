@@ -1,5 +1,7 @@
 # Contributing
 
+[简体中文](docs/zh-CN/contributing.md)
+
 Use original circuits and analytically reproducible or clearly labeled synthetic data. For a bug report, include the smallest public pin map or CSV that demonstrates the issue, the rendering engine and font substitution details, the target width, and a crop showing the problem. Keep private manuscripts, device models, netlists, credentials and unpublished measurements out of issues and commits.
 
 ## Change a symbol or add a figure
@@ -14,12 +16,12 @@ Include the before/after figure, target width, model assumptions and verificatio
 
 ## Gallery releases
 
-Register each key once in `CATEGORIES`. Include its model in the guide and its preview, PDF, deck and generator in the corresponding `gallery/*.md` page. Keep `EXAMPLES` in that order. For a release, regenerate the optional bookmarked gallery with `python tools/proof_book.py` from an environment containing PyMuPDF in addition to the normal build dependencies. The proof book places each page at 177.8 mm. The standalone skill and regular CI checks do not require PyMuPDF.
+Register each key once in `CATEGORIES`. Include its model in the guide and its preview, PDF, deck and generator in the corresponding `gallery/*.md` page. Keep `EXAMPLES` in that order. For a release, regenerate the optional bookmarked gallery with `python tools/proof_book.py` from an environment containing PyMuPDF in addition to the normal build dependencies. The proof book places each page at 177.8 mm. Update the matching entry under `docs/zh-CN/gallery` and run `python tools/gallery_covers.py` to rebuild the collection plates. The standalone skill and regular CI checks do not require PyMuPDF.
 
 
 ## Rebuild the walkthrough and package
 
-The homepage uses FigFET's actual comparator generator to read the position and shape of every MOS group, port and junction. Its dark workflow colors are separate from the paper palette. Run the optional animation renderer from the root with the normal dependencies already installed. Use Avenir Next and Menlo if available or DejaVu Sans and DejaVu Sans Mono.
+The homepage uses FigFET's sensor generator to obtain the native shapes of the pixel array, copper bonds and readout die. Its dark workflow colors are separate from the paper palette. Run the optional animation renderer from the root with the normal dependencies already installed. Use Avenir Next and Menlo if available or DejaVu Sans and DejaVu Sans Mono.
 
 ```sh
 python -m pip install resvg-py==0.5.0 "Pillow>=10"

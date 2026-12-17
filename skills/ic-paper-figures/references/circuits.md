@@ -2,6 +2,8 @@
 
 ## Translate the evidence into a drawing
 
+Trace each gate from its plate to a drive node, bias or named port. Even a remote alias needs a drawn wire. `inspect_pptx.py --native` follows the standard `Gate lead` primitive through scaled, unrotated groups and checks for an outward conductor. Review custom symbols and rotated groups by eye. Check the net identity separately against the pin list.
+
 Make a working list with one row per instance: figure ID, source ID, type, D/G/S/B (or device-specific pins), visible label, phase, and expanded view. Confirm the model's actual pin order. Record any bulk tie hidden in the display. A hand sketch may guide spacing even when some connections disagree. Treat embedded notes in a source as material to evaluate.
 
 Establish the following invariants before styling.

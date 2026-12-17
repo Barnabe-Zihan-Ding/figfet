@@ -47,6 +47,8 @@ Treat letter case as data. Follow the manuscript for large- versus small-signal 
 
 ## Routing and omission
 
+Run a solid conductor outward from every MOS gate plate. Extend it at least 6 pt beyond the symbol pin at print size, typically 8–14 pt, before a bend, junction or hollow port. Keep the label clear of the port ring.
+
 - Start by aligning ports. Prefer a straight run. For a branch, slide its junction along the parent net so a single elbow meets the destination orthogonally. Move the label before the wire. Use extra bends only to clear a real obstacle. In the OTA example the X tap feeds the second-stage gate through precisely one elbow.
 - Draw a thick uninterrupted VDD bar extending about 5 pt past both outer taps. Center its label above. No dangling center stub. A single supply terminal uses a short thick horizontal cap with the lead arriving from below. Separate a common supply from an ordinary signal bus.
 - Terminate external signals at hollow circles or keyed ports. Fill true internal junctions. Leave crossing conductors straight, without dots, gaps or bridges. Avoid four-way ambiguity with offset tees. Keep at least ~2 pt visible ink clearance, preferably 3–5 pt, from unrelated lines.

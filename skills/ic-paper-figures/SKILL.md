@@ -1,12 +1,12 @@
 ---
 name: ic-paper-figures
-description: Choose, draw or check analog, mixed-signal and power IC paper figures from plain-language requests, circuits, manuscript claims or data. Use for schematics, node waveforms, timing, ADC decisions, LDO feedback, converter phases, performance plots and editable grouped PowerPoint with vector PDF. 可根据口语描述选图并绘制集成电路论文主图、节点小波形、时序与结果图，或核对已有图。
+description: Choose, draw or review figures for analog, mixed-signal, power, RF and digital IC papers from plain-language requests, circuits, manuscript claims or data. Use for schematics, imager readout, high-speed links, node waveforms, timing diagrams, ADC decisions, PLLs, LDO feedback, converter phases, performance plots and editable grouped PowerPoint figures with vector PDF export.
 license: MIT
 ---
 
 # FigFET · IC paper figures
 
-Start from the paper's claim and the electrical connections. Discuss the work in the user's language. **All visible figure text must be English**, including phase names, headings, legends, callouts, axes, insets, comparisons and option titles. Translate Chinese brief text into concise technical English. Preserve conventional variables, Greek symbols, units and subscripts. Review raster and outlined text visually too.
+Start from the paper's claim and the electrical connections. Discuss the work in the user's language. **All visible figure text must be English**, including phase names, headings, legends, callouts, axes, insets, comparisons and option titles. Translate labels supplied in other languages into concise technical English. Preserve conventional variables, Greek symbols, units and subscripts. Review raster and outlined text visually too.
 
 ## Interpret the brief
 
@@ -34,7 +34,7 @@ Render every candidate, inspect it and give a common-scale A/B/C preview with th
 
 1. Establish the one question the figure answers. Check the manuscript's actual inclusion width and adjacent figures. If unknown, start at 88.9 or 177.8 mm and state the assumption. Read the netlist, tables, equations, phase schedule or data as appropriate. Do not reuse labels or results from sample decks.
 2. Map figure IDs to instances, visible pin names and corresponding local views. Keep a short table of what connects in each phase. Check the output sign by perturbing one input. Resolve discrepancies using the technical source. Flag a consequential ambiguity that remains after inspection.
-3. Draw the dominant path first. Reserve corridors for bias, clocks and feedback before adding labels. Show a mechanism once in full. Keep consequential boundaries on the overview when moving internals into a local panel. Use functional silhouettes, aligned ports and compact white space. Avoid line hops, broken frames and labels that cover wires.
+3. Draw the dominant path first. Reserve corridors for bias, clocks and feedback before adding labels. Show a mechanism once in full. Keep consequential boundaries on the overview when moving internals into a local panel. Use functional silhouettes, aligned ports and compact white space. Avoid line hops, broken frames and labels that cover wires. Extend each MOS gate with at least 6 pt of straight external wire at print scale before a bend, junction or named port. A label alone leaves the gate unconnected. Inspect the leads after export.
 4. For design alternatives change the reading order or abstraction level while preserving the circuit and data. Compare at equal **physical width**. Once the user selects a layout, preserve its good decisions and edit the requested scope. For a whole paper use one shared style and device dictionary.
 5. Build grouped native primitives by default for editable schematics. Generate the PDF from the same geometry. Keep real traces reproducible from source values. Match panel letters, variable case, units and numerical claims to captions, tables and text.
 6. Inspect every new render at the final column width and at 3–4×. Trace each path, including returns, against the source. Inspect type baselines, ports, line joins, overlaps, edge clipping and available white space. Fix source and re-export. Distinguish script checks from actual visual and electrical review.

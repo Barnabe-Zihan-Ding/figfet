@@ -1,59 +1,61 @@
-# Power management · 电源管理
+# Power management
 
-[Home](../README.md) · [中文首页](../README.zh-CN.md) · [PDF](IC-Paper-Figures.pdf)
+[Home](../README.md) · [All collections](README.md) · [Print proofs](IC-Paper-Figures.pdf) · [简体中文](../docs/zh-CN/gallery/power.md)
 
-[Data converters](converters.md) · [Analog circuits](analog.md) · **Power management** · [Performance and statistics](results.md) · [Device structure and layout](physical.md) · [Reusable symbols and annotations](library.md)
+[Data converters](converters.md) · [Analog and RF circuits](analog.md) · **Power management** · [Performance and statistics](results.md) · [Sensors and layout](physical.md) · [Digital timing and symbols](library.md)
 
 ```sh
 python skills/ic-paper-figures/scripts/studio.py build --category power
 ```
 
-Original illustrative circuits and synthetic or analytical data. All diagrams use editable PowerPoint objects.<br>
-所有示例均为原创，使用解析模型或合成数据，预览来自同一份可编辑源文件。
+All drawings use editable PowerPoint groups. Values come from analytical models or synthetic examples.
 
-## Two-output hybrid converter · 双输出混合变换器
+## Ripple cancellation in a two-phase buck
 
-![Two-output hybrid converter](../examples/hybrid.png)
+[![Ripple cancellation in a two-phase buck](../examples/interleaved.png)](../examples/interleaved.pdf)
+
+[PowerPoint](../examples/interleaved.pptx) · [PDF](../examples/interleaved.pdf) · [PNG](../examples/interleaved.png) · [interleaved source](../skills/ic-paper-figures/scripts/interleaved.py)
+
+Each current keeps its color through both switching states. With equal uncoupled inductors, continuous conduction, 50% duty and a half-period phase shift, the two ideal ripple currents cancel. The model neglects dead time.
+
+## Two-output hybrid converter
+
+[![Two-output hybrid converter](../examples/hybrid.png)](../examples/hybrid.pdf)
 
 [PowerPoint](../examples/hybrid.pptx) · [PDF](../examples/hybrid.pdf) · [PNG](../examples/hybrid.png) · [hybrid source](../skills/ic-paper-figures/scripts/power.py)
 
-A 2:1 switched-capacitor divider feeds independently regulated buck cells.<br>
-共享开关电容分压级，两路降压级各自闭环。
+A 2:1 switched-capacitor divider feeds independently regulated buck cells.
 
-## Energy transfer and ripple · 能量传递与电感纹波
+## Energy transfer and ripple
 
-![Energy transfer and ripple](../examples/buck.png)
+[![Energy transfer and ripple](../examples/buck.png)](../examples/buck.pdf)
 
 [PowerPoint](../examples/buck.pptx) · [PDF](../examples/buck.pdf) · [PNG](../examples/buck.png) · [buck source](../skills/ic-paper-figures/scripts/power.py)
 
-Follow the colored current paths into the two slopes of one switching period.<br>
-按相位追踪续流路径，并核对同色的电感电流斜率。
+Follow the colored current paths into the two slopes of one switching period.
 
-## Gate overlap and dead time · 交叠导通与死区
+## Gate overlap and dead time
 
-![Gate overlap and dead time](../examples/interlock.png)
+[![Gate overlap and dead time](../examples/interlock.png)](../examples/interlock.pdf)
 
 [PowerPoint](../examples/interlock.pptx) · [PDF](../examples/interlock.pdf) · [PNG](../examples/interlock.png) · [interlock source](../skills/ic-paper-figures/scripts/interlock.py)
 
-Compare ideal active-high commands for positive inductor current. The check means only that the commands do not overlap.<br>
-假定电感电流为正，控制信号高电平有效。绿勾只表示两路指令无交叠。
+Compare ideal active-high commands for positive inductor current. The check means only that the commands do not overlap.
 
-## PMOS low-dropout regulator · PMOS 低压差稳压器
+## PMOS low-dropout regulator
 
-![PMOS low-dropout regulator](../examples/ldo.png)
+[![PMOS low-dropout regulator](../examples/ldo.png)](../examples/ldo.pdf)
 
 [PowerPoint](../examples/ldo.pptx) · [PDF](../examples/ldo.pdf) · [PNG](../examples/ldo.png) · [ldo source](../skills/ic-paper-figures/scripts/power.py)
 
-Verify feedback polarity and relate a load step to a normalized critically damped response.<br>
-检查反馈极性，观察负载阶跃与临界阻尼归一化响应的对应关系。
+Verify feedback polarity and relate a load step to a normalized critically damped response.
 
-## Load pulse at the regulator nodes · 负载脉冲与环路响应
+## Load pulse at the regulator nodes
 
-![PMOS LDO with five local waveforms](../examples/ldo_nodes.png)
+[![Load pulse at the regulator nodes](../examples/ldo_nodes.png)](../examples/ldo_nodes.pdf)
 
 [PowerPoint](../examples/ldo_nodes.pptx) · [PDF](../examples/ldo_nodes.pdf) · [PNG](../examples/ldo_nodes.png) · [ldo_nodes source](../skills/ic-paper-figures/scripts/ldo_nodes.py) · [Pin map](../examples/ldo_nodes.json) · [Three layouts](options/README.md)
 
-The orange load pulse lowers the sensed voltage. The error amplifier pulls the PMOS gate down and the pass current increases. Small traces show the direction of change on a common normalized time interval.<br>
-橙色负载脉冲使采样电压下降，误差放大器拉低 PMOS 栅压，调整管电流增大。小波形共用归一化时间区间，纵轴分别缩放。
+The orange load pulse lowers the sensed voltage. The error amplifier pulls the PMOS gate down and the pass current increases. Small traces show the direction of change on a common normalized time interval.
 
-[Data converters](converters.md) · [Analog circuits](analog.md) · **Power management** · [Performance and statistics](results.md) · [Device structure and layout](physical.md) · [Reusable symbols and annotations](library.md)
+[Data converters](converters.md) · [Analog and RF circuits](analog.md) · **Power management** · [Performance and statistics](results.md) · [Sensors and layout](physical.md) · [Digital timing and symbols](library.md)

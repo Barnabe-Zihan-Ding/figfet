@@ -28,7 +28,22 @@ import json
 from power import buck, ldo, hybrid
 from draw_examples import build
 
+from adc_system import adc_system
+from pll import pll
+from quadrature import quadrature
+from interleaved import interleaved
+from link import link
+from imager import imager
+from register import register
+
 BUILDERS = {
+    "adc_system": adc_system,
+    "pll": pll,
+    "quadrature": quadrature,
+    "interleaved": interleaved,
+    "link": link,
+    "imager": imager,
+    "register": register,
     "comparator": comparator,
     "ldo_nodes": ldo_nodes,
     "charge": charge,
@@ -86,12 +101,21 @@ def generate(folder, keys, *, ldo_options=None):
 
 
 CATEGORIES = {
-    "converters": ("comparator", "sar", "pipeline", "mdac", "sampler", "charge"),
-    "analog": ("amplifier", "filter", "chopper", "ota", "pair"),
-    "power": ("hybrid", "buck", "interlock", "ldo", "ldo_nodes"),
-    "results": ("performance", "scope", "settling", "variation", "design_map", "losses", "budget"),
-    "physical": ("section", "matching"),
-    "library": ("symbols", "notation"),
+    "converters": ("adc_system", "comparator", "sar", "pipeline", "mdac", "sampler", "charge"),
+    "analog": ("pll", "quadrature", "amplifier", "filter", "chopper", "ota", "pair"),
+    "power": ("interleaved", "hybrid", "buck", "interlock", "ldo", "ldo_nodes"),
+    "results": (
+        "link",
+        "performance",
+        "scope",
+        "settling",
+        "variation",
+        "design_map",
+        "losses",
+        "budget",
+    ),
+    "physical": ("imager", "section", "matching"),
+    "library": ("register", "symbols", "notation"),
 }
 ALL = [key for section in CATEGORIES.values() for key in section]
 

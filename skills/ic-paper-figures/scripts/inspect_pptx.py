@@ -11,6 +11,7 @@ from xml.etree import ElementTree as ET
 from zipfile import ZipFile, BadZipFile
 
 from artwork_text import flagged_text
+from gate_leads import check_gates
 
 NS = {
     "p": "http://schemas.openxmlformats.org/presentationml/2006/main",
@@ -58,6 +59,7 @@ def inspect(path, width_mm=None):
                     pictures=count("p:pic"),
                     text_runs=count("a:t"),
                     flagged_labels=flagged_text(slide),
+                    gate_issues=check_gates(slide),
                     subscripts=sum(
                         int(e.get("baseline")) < 0
                         for e in slide.findall(".//a:rPr[@baseline]", NS)
@@ -79,6 +81,8 @@ def issues(report, native=False, clean=False):
             problems.append(
                 slide["file"] + " needs English labels: " + repr(slide["flagged_labels"][:3])
             )
+        if native:
+            problems.extend(slide.get("gate_issues", []))
         if native and not (slide["groups"] and slide["text_runs"] and slide["shapes"]):
             problems.append(slide["file"] + " lacks groups, text or native shapes")
         if native and slide["pictures"]:
