@@ -54,15 +54,26 @@ Start a new session, attach your pin list, sketch or data and invoke `$figfet`. 
 
 ## Bring your own circuit or data
 
-> Use $figfet to draw the two sample paths in my netlist. I also have three AC runs. Which two can I compare, and what would the third tell a reviewer?
+> Use $figfet to draw my folded-cascode OTA and show why the unity-gain frequency falls as I increase the load. Put the circuit and the simulation results in one two-column figure.
 
-[![A differential track-and-hold drawn from its transistor netlist](research/figures/sha.png)](research/README.md)
+[![A folded-cascode OTA with its output model, simulated gain and phase, and a 17-point sweep of load capacitance](research/figures/folded.png)](research/figures/folded.pdf)
 
-[Edit this schematic](research/figures/sha.pptx) · [Supported netlists](skills/figfet/references/netlist.md) · [36 figure questions](skills/figfet/references/questions.md) · [Plot from CSV](skills/figfet/references/measurements.md)
+[Edit the figure](research/figures/folded.pptx) · [Vector PDF](research/figures/folded.pdf) · [SPICE netlist](research/transfer/folded.cir) · [Sweep data](research/transfer/sweep.csv) · [Reproduce it](research/transfer/README.md#build-the-paper-figure)
 
-[![Gain and phase of a folded-cascode OTA from two ngspice runs](research/figures/load.png)](research/transfer/README.md)
+The red and blue markers trace the same two loads through all three plots. Increasing the load from 2 to 8 pF lowers the simulated unity-gain frequency from **19.22 to 4.835 MHz**. The other 15 loads show how closely the first-order model follows the circuit.
 
-The two load cases share an input polarity. [Swapping the inputs](research/figures/polarity.pdf) leaves gain unchanged and shifts phase by 180°. Explore the [replayable studies](research/README.md) or [change the LO and reference resistor](skills/figfet/references/adapt.md).
+<details>
+<summary><strong>Time-domain example</strong> · Differential track-and-hold, acquisition and hold error</summary>
+
+> Keep both sampling paths visible. Show the sampling edge, settling to within 1 mV and the error after the switch opens.
+
+[![Two complementary switches and matched buffers with simulated differential voltages, acquisition and the hold transition](research/figures/sha_plate.png)](research/figures/sha_plate.pdf)
+
+[Editable slide](research/figures/sha_plate.pptx) · [Vector PDF](research/figures/sha_plate.pdf) · [SPICE netlist](research/circuits/sha.cir) · [Replay the transient](research/README.md#replay)
+
+</details>
+
+[Supported netlists](skills/figfet/references/netlist.md) · [36 figure questions](skills/figfet/references/questions.md) · [Plot from CSV](skills/figfet/references/measurements.md) · [Check input polarity](research/README.md#test-a-plausible-error)
 
 ## Redraw an existing schematic
 

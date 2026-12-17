@@ -54,15 +54,26 @@ python -m pip install python-pptx==1.0.2
 
 ## 从你的网表和仿真数据开始
 
-> 用 $figfet 把两路采样支路画清楚。另有三组交流仿真，帮我判断哪两组可以直接对比，另一组能说明什么。
+> 用 $figfet 画出这台折叠共源共栅 OTA，说明负载增大时单位增益频率为什么会下降。电路和仿真结果放在同一张双栏图里。
 
-[![从晶体管网表导入的全差分采样保持电路](research/figures/sha.png)](research/figures/sha.pdf)
+[![折叠共源共栅 OTA 电路、输出小信号模型、增益与相位响应及 17 个负载点](research/figures/folded.png)](research/figures/folded.pdf)
 
-[下载可编辑电路图](research/figures/sha.pptx) · [网表、性能图与实验复现](docs/zh-CN/research.md)
+[可编辑 PPTX](research/figures/folded.pptx) · [矢量 PDF](research/figures/folded.pdf) · [SPICE 网表](research/transfer/folded.cir) · [负载扫描数据](research/transfer/sweep.csv) · [复现步骤](docs/zh-CN/research.md#复现实验)
 
-[![折叠共源共栅 OTA 的两组负载对照](research/figures/load.png)](research/figures/load.pdf)
+三张曲线图中的红、蓝标记对应同一组负载。负载从 2 pF 增至 8 pF 时，仿真得到的单位增益频率从 **19.22 MHz 降至 4.835 MHz**。其余 15 个负载点展示了一阶估算与电路仿真的吻合程度。
 
-这两组只改变负载。再看[输入对调实验](research/figures/polarity.pdf)，增益曲线几乎完全重合，相位却相差 180°。图中数据来自公开示例网表的 ngspice 仿真。
+<details>
+<summary><strong>时域示例</strong> · 全差分采样保持电路、建立过程与保持误差</summary>
+
+> 保留两路采样通道，标出采样边沿、进入 ±1 mV 误差带的建立时间，以及开关断开后的误差。
+
+[![互补传输门、双通道缓冲器、差分波形、建立细节与保持误差](research/figures/sha_plate.png)](research/figures/sha_plate.pdf)
+
+[可编辑 PPTX](research/figures/sha_plate.pptx) · [矢量 PDF](research/figures/sha_plate.pdf) · [SPICE 网表](research/circuits/sha.cir) · [重跑瞬态仿真](docs/zh-CN/research.md#复现实验)
+
+</details>
+
+[网表导入](docs/zh-CN/research.md#只给网表) · [按问题选图](docs/zh-CN/research.md#还没想好画什么) · [仿真与复现](docs/zh-CN/research.md) · [输入极性对照](research/figures/polarity.pdf)
 
 ## 重绘已有电路图
 

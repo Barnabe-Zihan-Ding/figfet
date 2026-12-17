@@ -10,11 +10,23 @@
 
 [网表](../../research/circuits/sha.cir) · [原生 PPTX](../../research/figures/sha.pptx) · [LDO 图](../../research/figures/ldo.pdf) · [LDO 原稿](../../research/figures/ldo.pptx)
 
+## 电路和波形放在同一张图里
+
+[![全差分采样保持电路、差分瞬态波形、建立与保持误差](../../research/figures/sha_plate.png)](../../research/figures/sha_plate.pdf)
+
+[可编辑 PPTX](../../research/figures/sha_plate.pptx) · [矢量 PDF](../../research/figures/sha_plate.pdf) · [绘图脚本](../../research/sha_plate.py)
+
+负载为 3 pF 时，输入在 20 ns 开始跳变。输出在 80 ns 进入 ±1 mV 误差带，此后直到 395 ns 都在带内，由此读得建立时间 60.0 ns。开关从 400 ns 开始断开，450 ns 处的差分输出比 0.3 V 目标值高 1.257 mV。
+
 ## 还没想好画什么
 
 给出电路方向、CSV 或 TSV 文件和已知工况。技能会从 12 个方向的 36 个工程问题中选择主图和可选配图。七种计算流程覆盖瞬态、交流传递、相噪、相干频谱、扫描、统计与功率分析。单组数据可展示绝对表现，对照图需要核对其他工况是否相同。每次生成保留可编辑图、数据指纹、指标表和英文图注草稿。
 
-[![同一放大器的两档负载对照](../../research/figures/load.png)](../../research/figures/load.pdf)
+[![同一放大器的电路、输出模型、负载对照与扫描](../../research/figures/folded.png)](../../research/figures/folded.pdf)
+
+[可编辑 PPTX](../../research/figures/folded.pptx) · [交流响应单图](../../research/figures/load.pdf) · [绘图脚本](../../research/transfer/showcase.py) · [17 点负载扫描](../../research/transfer/sweep.csv)
+
+图中橙色箭头表示支路电流方向，两条小正弦波表示差分激励的相位关系。电路图采用针对这份网表设计的布局，脚本根据实际网表核对端子。小信号模型以正输入减负输入为控制电压，向下的受控源标为负值，正差分输入使输出上升。负载扫描中的实线是一阶估算，圆点是 ngspice 仿真。
 
 14 管折叠共源共栅 OTA 在负载从 2 pF 增加到 8 pF 后，单位增益频率从 19.22 MHz 降到 4.835 MHz。单看增益无法分辨输入接反。[对调输入后的相位对照](../../research/figures/polarity.pdf)能检出 180° 的变化。输出为开环传递特性，不能据此断言闭环稳定性。
 
@@ -28,6 +40,9 @@ python "$S/netlist.py" research/circuits/sha.cir build/sha.json --draw build/sha
 python "$S/render.py" --check build/sha.pptx
 python "$S/publish.py" research/transfer/nominal.json build/load --compare research/transfer/loaded.json --factor load_f --keys "2 pF" "8 pF" --width transactions --render
 python research/circuits/run.py build/data
+python research/sha_plate.py build/data build/sha-plate --render
+python research/transfer/replay.py build/ac
+python research/transfer/showcase.py build/ota-plate --records build/ac --sweep --render
 python research/evaluate.py build/data build/trials --render
 ```
 

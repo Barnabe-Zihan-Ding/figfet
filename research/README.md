@@ -10,11 +10,19 @@
 
 The track-and-hold uses complementary switches, two unity buffers and a common bias. Each switch symbol represents two MOS devices. Trace the output feedback to the input of each buffer. The wire map preserves the two gate signals and every boundary terminal. This example tests readable omission without losing electrical relationships.
 
+### Add the sampling and settling waveforms
+
+[![Differential track-and-hold, two complementary clocks and three time-domain views](figures/sha_plate.png)](figures/sha_plate.pdf)
+
+[Editable slide](figures/sha_plate.pptx) · [Vector PDF](figures/sha_plate.pdf) · [Figure generator](sha_plate.py)
+
+The 3 pF load case uses the same netlist as the schematic above. All plotted voltages are differential. The first step starts at 20 ns. The output reaches the ±1 mV band at 80 ns and remains there through the end of the evaluation window at 395 ns. The 60.0 ns label measures that interval from the input step to entry into the band. The switch starts to open at 400 ns. At 450 ns the output is 1.257 mV above its 0.3 V target.
+
 ## Change one condition
 
 [![Simulated gain and phase at 2 pF and 8 pF](figures/load.png)](figures/load.pdf)
 
-[14-MOS folded-cascode OTA](transfer/README.md) · [Native slide](figures/load.pptx) · [Vector proof](figures/load.pdf)
+[14-MOS OTA, output model and load sweep](transfer/README.md#build-the-paper-figure) · [Native slide](figures/load.pptx) · [Vector proof](figures/load.pdf)
 
 A fourfold increase in load reduces the unity frequency from 19.22 to 4.835 MHz. The points mark the same transfer on both panels. These are open-loop transfer phases. The stimulus does not establish a feedback loop for a phase-margin measurement.
 
@@ -36,6 +44,8 @@ python research/circuits/run.py build/data
 python research/evaluate.py build/data build/trials --render
 python research/circuits/validate.py > build/convergence.csv
 python research/transfer/replay.py build/folded
+python research/transfer/showcase.py build/ota-plate --records build/folded --sweep --render
+python research/sha_plate.py build/data build/sha-plate --render
 python "$S/netlist.py" research/circuits/sha.cir build/sha.json --draw build/sha.pptx
 python "$S/netlist.py" research/circuits/sha.cir build/check.json --verify build/sha.pptx
 python "$S/publish.py" build/data/sha_2.json build/settling --width double --render

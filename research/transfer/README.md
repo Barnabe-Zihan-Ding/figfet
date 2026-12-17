@@ -12,6 +12,25 @@ python research/transfer/replay.py build/transfer
 
 The three plotting inputs contain no reference answers. For the first input use [nominal.csv](nominal.csv) and [nominal.json](nominal.json). Repeat with [loaded.csv](loaded.csv) and [loaded.json](loaded.json). Those two use the same source and change only the output capacitance. The third input pairs [reversed.csv](reversed.csv) with [reversed.json](reversed.json) for the polarity control. Each JSON file identifies the bytes of the corresponding CSV, units, column names and conditions. The [solver report](report.json) supplies independent checks after plotting. Keep the freshly generated hashes with each local replay. Floating-point outputs can differ across platforms.
 
+## Build the paper figure
+
+[![Folded-cascode input pair and current mirrors alongside the output model and simulated load dependence](../figures/folded.png)](../figures/folded.pdf)
+
+[Native PowerPoint](../figures/folded.pptx) · [Vector PDF](../figures/folded.pdf) · [Reviewed layout and plot generator](showcase.py) · [17-point sweep](sweep.csv)
+
+In (a), the orange arrows show conventional branch current directions. The two small sinusoids indicate opposite input phases. The drawing uses a reviewed placement map for this netlist, with the voltage sources represented by labeled terminals. The generator reads the native slide back against the terminal assignments from the deck.
+
+In (b), the control voltage is the positive input minus the negative input. The downward source carries $-G_m v_{id}$, so a positive input drives the output up. The estimate assumes that the external load dominates the output capacitance. In (c) and (d), each marker denotes the unity crossing of the corresponding gain curve. In (e), the circles come from 17 ngspice runs from 1 to 12 pF. The line uses the input transconductance at the DC operating point. Red and blue identify the 2 and 8 pF loads throughout.
+
+Run the first command for the committed CSV files. For a new simulation, run the last two commands instead. These commands use a fresh output directory and leave the reference records intact.
+
+```sh
+python research/transfer/showcase.py build/plate --render
+
+python research/transfer/replay.py build/ac
+python research/transfer/showcase.py build/plate-new --records build/ac --sweep --render
+```
+
 ## Load perturbation
 
 Set the supply to 3.3 V at 27 °C. The 1.2 V common-mode inputs carry opposite 0.5 V AC phasors. For the transfer V(out) / [V(inp) − V(inn)] the differential stimulus is therefore 1 V. Export 721 logarithmically spaced points from 1 Hz through 1 GHz. Magnitude is in dB and phase in unwrapped degrees. The first point is at 1 Hz. Do not turn the open-loop gain into a claim about closed-loop phase margin.
