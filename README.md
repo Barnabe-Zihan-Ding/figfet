@@ -106,6 +106,7 @@ Open `build/adc/compare.pptx`. Each option also has its own clean slide. The CLI
 ## Check a figure before submission
 
 - **Connections.** Inspect the [pin and polarity rules](skills/figfet/references/circuits.md). The inspector checks for a visible wire at each standard MOS gate. Six examples provide orthogonal wire maps. The checker detects breaks, shorts and missing junctions against declared pins. Verify the source circuit and operating states independently.
+- **Changes.** [Check the placed figure and compare two PDFs](skills/figfet/references/proofs.md). The difference image shows moved strokes and recolored paths. A fixed master protects each of the 24 library symbols.
 - **Print size.** Use the [geometry and color guide](skills/figfet/references/style.md) at the actual inclusion width. The default decks use a 2× editing canvas. The [proof book](gallery/FigFET-gallery.pdf) places the examples at 177.8 mm.
 - **Evidence.** Supply the raw values and test conditions for quantitative plots. The [results guide](skills/figfet/references/results.md) distinguishes conceptual waveforms from numerical claims.
 

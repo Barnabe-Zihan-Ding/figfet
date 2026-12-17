@@ -106,6 +106,7 @@ python skills/figfet/scripts/studio.py build/panels --only pipeline --panel a --
 ## 投稿前核对
 
 - **电路连接。** 检查器会核对标准 MOS 符号是否引出真实的栅极导线。六张示例附正交布线清单，可据此检查开路、短路和缺少的连接点。仍需结合真实电路核对[端口极性和工作状态](docs/zh-CN/references/circuits.md)。
+- **版本差异。** [检查成图并对比两个 PDF](docs/zh-CN/references/proofs.md)。差异图会标出线条移位和颜色变化，24 组符号各有固定样张。
 - **印刷尺寸。** 示例采用两倍编辑画布，[图册](gallery/FigFET-gallery.pdf)按 177.8 mm 排版。请在实际栏宽下检查[线宽、字号、颜色与留白](docs/zh-CN/references/style.md)。
 - **数据口径。** 定量结果要提供原始数据、单位和测试条件。示意波形只用于解释机制。[结果图说明](docs/zh-CN/references/results.md)
 

@@ -43,6 +43,8 @@ Render every candidate, inspect it and give a common-scale A/B/C preview with th
 5. Build grouped native primitives by default for editable schematics. Generate the PDF from the same geometry. Keep real traces reproducible from source values. Match panel letters, variable case, units and numerical claims to captions, tables and text.
 6. Inspect every new render at the final column width and at 3–4×. Trace each path, including returns, against the source. Inspect type baselines, ports, line joins, overlaps, edge clipping and available white space. Fix source and re-export. Distinguish script checks from actual visual and electrical review.
 
+7. Follow [the proof checks](references/proofs.md). Run `print_audit.py` on native FigFET figures with the actual width and matching PDF. Review reported overlaps against the image. For revisions compare both proofs at a fixed origin. Preserve the approved masters.
+
 ## Hand off
 
 For a new figure with no other requested format, provide a grouped PPTX, a tight vector PDF and an inline PNG. Keep the generator and relevant pin or data mapping reproducible. Report the main design decision, source assumptions, exact checks run and remaining limitations briefly. Preserve previously approved or published files unless replacement is requested. No external upload is implied.

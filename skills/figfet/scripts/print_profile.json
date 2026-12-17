@@ -1,0 +1,94 @@
+{
+  "source": "FigFET v2.0.0; reference hierarchy in references/style.md",
+  "unit": "placed pt",
+  "gate_gap": 3.5,
+  "minimum_type": 6.5,
+  "rail_overhang": 1.5,
+  "conductors": [
+    0.75,
+    1.45
+  ],
+  "length": {
+    "Channel": 20.4,
+    "Gate": 13.6,
+    "Gate lead": 1.5
+  },
+  "stroke": {
+    "Channel": 1.35,
+    "Gate": 1.35,
+    "Gate lead": 0.75,
+    "Supply rail": 1.45,
+    "Ground": 1.3,
+    "Junction": 0.82,
+    "Port": 0.82,
+    "Contact": 0.82,
+    "Resistor": 1.17,
+    "Switch blade": 1.12,
+    "Inductor": 1.35,
+    "Capacitor plate": 1.35,
+    "Source arrow": 0.28
+  },
+  "arrows": {
+    "leader": 0.62,
+    "dimension": 0.6,
+    "flow": 0.8,
+    "signal": 1.05,
+    "current": 1.05,
+    "stronger": 1.65
+  },
+  "collision_roles": [
+    "Channel",
+    "Gate",
+    "Gate lead",
+    "Supply rail",
+    "Ground",
+    "Conductor",
+    "Wire",
+    "Signal",
+    "Source",
+    "Drain",
+    "Capacitor plate",
+    "Plate"
+  ],
+  "plates": {
+    "symbols": {
+      "pptx_sha256": "3d4c19db1030f8d70c8a197ea9fbc1dfbf0e3bf93e58230147186891e480271c",
+      "pdf_sha256": "cf50b43c5b9c74639739fd3fa43e4c7d35f5cf5324adadae1c11a6ff56bdfe30",
+      "groups": {
+        "NMOS": "bc8893f27bd29077ccae9e01a984f7c7323d6adcc4971c98476f2e35988a940f",
+        "PMOS": "b9cfa1166030bd7a0fd4fbc048e9ead363789dd8a7bd70820145978c1993ea6e",
+        "Body contact": "2685e11aa683939f0530ab18bdd3b2a327a703cc00e380308dd9575ded46b351",
+        "NMOS switch": "456b54f46275c1db5d2468c0725943b00aff8037d44741d91ac7188b5a659d94",
+        "PMOS pass": "57c9c4d4f3d9deaa1336defab5b3b80e899a16643b2c20107c5d270ac96a7057",
+        "Transmission gate": "2b979f1c2922db01ec514b4a080bf94e562e704b1ec35ba680dbe0a0f238d42e",
+        "(page)": "119dd75b7e2de6f7414652e25d6bac466966eaade085cf930924f771e0ef669b",
+        "Resistor": "669e16e8ea53b5ad97c98de3f47f5929e3f2208c88c504654c3b8fd31396a161",
+        "Capacitor": "b7ed7ee653f42013601aa0a6983ce6d8036e1be4a79672924652183057c58b01",
+        "Inductor": "5e50b5a5e4799c729a0d114dd90954870d20b53e0fd2795efb9b95651c79769c",
+        "Diode": "8c83bc69fa3f8c505680303c6a6146202992841392639d2151eac97302fa9ee7",
+        "NPN": "6ce2e13807cb61a4524657aff6d9f4b1450445ded28a1a91a5c5713898d328e7",
+        "PNP": "562cd635e1f83105ddc0170487cd5ac8f590ee390ab437cf2aad5c7df27cc39b",
+        "Current source": "31c4868b3df669766489b7b8883e01606171cd6963be450b684c861b5a63eec8",
+        "Voltage source": "8f0afc9b35b1ea38cf8380760c10888415676adec9eeafcc14ff9379713843db",
+        "Controlled I": "2c722e390e198680e83b8add38791802e7ad641e818a92c90a7d8dea89720fab",
+        "Controlled V": "e31344399dbf755f3cffbc0490745987134a436b83479d2fe8ad4a26f86d4742",
+        "Amplifier": "5e54d057f0e9369d8e5c9b6c73f5e3979f2a75e1ce95725a2fb1f4c27db6b5c3",
+        "Comparator": "4eac5863b4767b59bd4097be2782853b0fb5f30feb155d6ce9df9ececb263f1f",
+        "Open switch": "e21f3f4067e7234807b8ebf48657e7a7f4fe89f0b21f77bab8f449a96117ae00",
+        "Closed switch": "43564940526bbba158272efcbd40b8151a645376b5782602799a76236cac44d8",
+        "Supply rail": "587c73108367267c7680ae50ca0639a287415fa0a9dd529986ff99e450189975",
+        "Junction": "6315131cdb6ca336291c3dcc5cab5f64b655305b82419badb9c8ab3c83b45525",
+        "Crossing": "f236285c901e59116ac294d172b041479acdf29c697fc57135a0c203788e5eef",
+        "Ground": "4c462562a23bc77ee94690ec245758e8ebec8d78615c1617d98a669aa52025df"
+      }
+    },
+    "notation": {
+      "pptx_sha256": "de8ed9c1226d51c95b457c5bffeec76b134cb6f60088ecca894324d58e478200",
+      "pdf_sha256": "a5ae49741c9a21aa630691f84a98034a73162418f7e525a09b9ea43e89352005",
+      "groups": {
+        "Final-size line weights": "7c4a41cff7342ba4129f29286861589d47da815c1f93a3ac1ca55e0c47755ae3",
+        "Reference annotations": "9e63c381df004f67816db9c0bb8d5dd22fd4d80e630ef3e377e546528accea89"
+      }
+    }
+  }
+}

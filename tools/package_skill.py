@@ -8,7 +8,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills/figfet"
 REQUIRED = {"LICENSE", "SKILL.md", "agents/openai.yaml", "scripts/palette.json"}
-PATTERNS = ("references/*.md", "scripts/*.py", "assets/*.svg", "assets/*.png")
+PATTERNS = ("scripts/*.json", "references/*.md", "scripts/*.py", "assets/*.svg", "assets/*.png")
 
 
 def collect_files():
